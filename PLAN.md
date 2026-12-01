@@ -25,6 +25,18 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] Ajouter un `.gitattributes` (fins de ligne LF).
 - [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-12-01, branche `feature/01-choice-instruments`).
 
+**Poste de dev** (voir `PREREQUIS.md`) — vérifié le 2026-12-01 :
+
+- [x] WSL2 avec Ubuntu 22.04 (`PREREQUIS.md` recommande 24.04 ; 22.04 fonctionne, car le projet tourne dans Docker).
+- [x] PHP 8.5.12 (CLI), Composer 2.11.2 et Symfony CLI 5.22.2 installés dans WSL.
+- [ ] Extensions PHP `intl`, `mbstring`, `xml`, `pdo_mysql` : **absentes** du PHP CLI de WSL (seulement pour l'outillage local, le conteneur `php` aura les siennes).
+- [x] Docker Desktop avec intégration WSL (Docker 29.10.1, Compose v5.8.1).
+- [ ] Git : `core.autocrlf` **non défini** (à régler : `git config --global core.autocrlf input`).
+- [x] Clé SSH présente (`~/.ssh/id_rsa.pub`).
+- [x] Projet cloné dans `/home/webdev/...` (système de fichiers Linux).
+- [x] Claude Code installé et connecté.
+- [ ] Ports : `8000` et `8025` libres, mais **`8080` occupé par Apache** et **`3306` par un MariaDB local** dans WSL. Arrêter ces services (`sudo service apache2 stop`, `sudo service mariadb stop`) ou changer les ports dans `compose.yaml` avant l'étape 1.
+
 ## Étape 1 — Stack Docker de dev
 
 **Agent :** `devops` (Sonnet)
