@@ -9,7 +9,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Des langues étrangères pourront être ajoutées dans un second temps au projet.
+**Domaine** (choix de l'étape 0, source : `README.md`) : instruments de musique — **clarinettes et pianos** (instruments et matériel). Public cible : passionnés de musique et collectionneurs d'instruments rares. Ces choix guident le modèle de données, les fixtures et les textes.
+
+**Cahier des charges** (périmètre fonctionnel, modules attendus, critères) : `Cahier des charges — TP-WEB2026 Symfony With Claude.md`. **Feuille de route par étapes** (agent à utiliser pour chaque étape) : `PLAN.md`.
+
+**Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Traductions prévues dans un second temps : anglais et néerlandais.
 
 **État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (le squelette Symfony et `compose.yaml` ne sont pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 
@@ -85,10 +89,7 @@ Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exé
 
 ## 6. Agents spécialisés
 
-Déléguer aux sous-agents de `.claude/agents/` (règles de choix, enchaînements types et règles transverses : `.claude/models.md` ; en cas de doute entre deux niveaux, prendre le plus élevé) :
-- Haiku : `verificateur` (tests + lint), `redacteur-docs`, `admin-crud` (EasyAdmin simple)
-- Sonnet : `dev-symfony`, `migrations`, `testeur`, `devops`
-- Opus : `architecte`, `auditeur-securite`, `debogueur`
+Déléguer aux sous-agents de `.claude/agents/` (règles de choix, enchaînements types et règles transverses : `.claude/models.md` ; en cas de doute entre deux niveaux, prendre le plus élevé).
 
 Toute modification de code se termine par un passage de `verificateur`.
 

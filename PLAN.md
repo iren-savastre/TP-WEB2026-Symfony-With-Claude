@@ -18,23 +18,35 @@ Chaque étape indique l'agent à utiliser (voir `.claude/models.md`) et se termi
 
 Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : **à trancher avant l'étape 4**.
 
-- [ ] Choisir la **famille d'instruments** (remplacer `[VOTRE CHOIX]` dans le `README.md`).
-- [ ] Définir le **public cible**.
-- [ ] Lister les **langues étrangères** de la future traduction (peut attendre l'étape 13).
-- [ ] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions »).
+- [x] Choisir la **famille d'instruments** : clarinettes et pianos (instruments et matériel) — voir `README.md`.
+- [x] Définir le **public cible** : passionnés de musique et collectionneurs d'instruments rares.
+- [x] Lister les **langues étrangères** de la future traduction : anglais et néerlandais.
+- [x] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions ») et dans `CLAUDE.md` §1 (fait le 2026-12-01).
 - [x] Ajouter un `.gitattributes` (fins de ligne LF).
-- [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-11-27, branche `feature/03-install-prerequis`).
+- [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-12-01, branche `feature/01-choice-instruments`).
+
+**Poste de dev** (voir `PREREQUIS.md`) — vérifié le 2026-12-01 :
+
+- [x] WSL2 avec Ubuntu 22.04 (`PREREQUIS.md` recommande 24.04 ; 22.04 fonctionne, car le projet tourne dans Docker).
+- [x] PHP 8.5.12 (CLI), Composer 2.11.2 et Symfony CLI 5.22.2 installés dans WSL.
+- [ ] Extensions PHP `intl`, `mbstring`, `xml`, `pdo_mysql` : **absentes** du PHP CLI de WSL (seulement pour l'outillage local, le conteneur `php` aura les siennes).
+- [x] Docker Desktop avec intégration WSL (Docker 29.10.1, Compose v5.8.1).
+- [ ] Git : `core.autocrlf` **non défini** (à régler : `git config --global core.autocrlf input`).
+- [x] Clé SSH présente (`~/.ssh/id_rsa.pub`).
+- [x] Projet cloné dans `/home/webdev/...` (système de fichiers Linux).
+- [x] Claude Code installé et connecté.
+- [ ] Ports : `8000` et `8025` libres, mais **`8080` occupé par Apache** et **`3306` par un MariaDB local** dans WSL. Arrêter ces services (`sudo service apache2 stop`, `sudo service mariadb stop`) ou changer les ports dans `compose.yaml` avant l'étape 1.
 
 ## Étape 1 — Stack Docker de dev
 
 **Agent :** `devops` (Sonnet)
 
-- [ ] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
-- [ ] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`/`imagick` pour Liip, `opcache`, Composer), configuration Nginx.
-- [ ] Volumes persistants pour la base, healthcheck MariaDB.
-- [ ] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
-- [ ] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits).
-- [ ] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`).
+- [x] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
+- [x] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`, `zip`, `opcache`, Composer ; utilisateur UID/GID 1000), configuration Nginx.
+- [x] Volumes persistants pour la base, healthcheck MariaDB.
+- [x] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`, surchargeables par variables (`NGINX_PORT`, `PHPMYADMIN_PORT`, `MAILPIT_PORT`). MariaDB n'est pas publié sur l'hôte. Sur ce poste, 8080 est pris par Apache : lancer avec `PHPMYADMIN_PORT=8081`.
+- [x] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits).
+- [x] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`) — `verificateur` OK le 2026-12-01.
 
 ## Étape 2 — Squelette Symfony 7.4 LTS
 
