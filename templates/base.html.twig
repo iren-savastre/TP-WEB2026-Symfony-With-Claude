@@ -26,7 +26,15 @@
                         <li><a href="{{ path('app_catalog') }}"{% if route == 'app_catalog' and not famille %} aria-current="page"{% endif %}>Catalogue</a></li>
                         <li><a href="{{ path('app_catalog', {famille: 'clarinet'}) }}"{% if famille == 'clarinet' %} aria-current="page"{% endif %}>Clarinettes</a></li>
                         <li><a href="{{ path('app_catalog', {famille: 'piano'}) }}"{% if famille == 'piano' %} aria-current="page"{% endif %}>Pianos</a></li>
-                        {# Étapes 7-8 : <li>Connexion</li> <li>Panier</li> #}
+                        {# Étape 8 : <li>Panier</li> #}
+                        {% if is_granted('IS_AUTHENTICATED') %}
+                            {# Lien Administration masqué tant que /admin n'existe pas (étape 11) #}
+                            <li><a href="{{ path('app_account') }}"{% if route == 'app_account' %} aria-current="page"{% endif %}>Mon compte</a></li>
+                            <li><form method="post" action="{{ path('app_logout') }}" data-controller="csrf-protection" class="logout-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button type="submit" class="link-button">Déconnexion</button></form></li>
+                        {% else %}
+                            <li><a href="{{ path('app_login') }}"{% if route == 'app_login' %} aria-current="page"{% endif %}>Connexion</a></li>
+                            <li><a href="{{ path('app_register') }}"{% if route == 'app_register' %} aria-current="page"{% endif %}>Inscription</a></li>
+                        {% endif %}
                     </ul>
                 </nav>
             </div>

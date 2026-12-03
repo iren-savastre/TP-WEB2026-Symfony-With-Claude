@@ -87,3 +87,11 @@ h1, h2, h3 { line-height: 1.2; }
 @media (min-width: 760px) {
     .detail { grid-template-columns: 1fr 1fr; }
 }
+
+/* Formulaires d'authentification et bouton de déconnexion (en-tête) */
+.logout-form { margin: 0; display: inline; }
+.link-button { background: none; border: 0; padding: .25rem 0; font: inherit; color: var(--accent-fg); cursor: pointer; border-bottom: 2px solid transparent; }
+.link-button:hover { border-bottom-color: var(--accent-fg); }
+form label { font-weight: 600; }
+form input[type="email"], form input[type="password"], form input[type="text"] { width: 100%; max-width: 24rem; padding: .5rem; }
+form ul { color: #b00020; padding-left: 1rem; }

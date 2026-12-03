@@ -5,6 +5,13 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
+    rate_limiter:
+        # Inscription : au plus 10 soumissions par heure et par adresse IP.
+        registration:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+
     #esi: true
     #fragments: true
 
