@@ -31,8 +31,7 @@
 
             {% if product.stock > 0 %}
                 <p>{% if product.stock <= 3 %}Plus que {{ product.stock }} en stock.{% else %}En stock.{% endif %}</p>
-                {# Étape 8 : remplacer par le composant Live AddToCartButtonComponent #}
-                <button class="button" type="button" disabled aria-disabled="true">Ajouter au panier (bientôt disponible)</button>
+                <twig:AddToCartButtonComponent :product="product" />
             {% else %}
                 <p class="soldout">Épuisé</p>
                 <button class="button" type="button" disabled aria-disabled="true">Indisponible</button>

@@ -4,6 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
+- **2026-12-03** — Branche `feature/08-panier` (étape 7 commitée en `6cb1bfd`). Étape 8 faite : `CartService` (session `[uuid => int]`, vue en une requête via `ProductRepository::findByUuids()`), composants Live `AddToCartButtonComponent`, `CartLiveComponent` (`/panier`), `CartCounterComponent` (événement `cart:updated`), aucun `fetch()` (`dev-symfony`) ; 47 tests dont conservation du panier à la connexion (`testeur`) ; `verificateur` OK (141 tests, 2 ignorés). Prochaine étape : étape 9 (commande et workflow `order_process` : `architecte` d'abord, puis `dev-symfony`, `testeur`), sur une nouvelle branche après commit.
 - **2026-12-03** — Branche `feature/07-authentification` (étape 6 commitée en `75381e8`). Étape 7 faite : `/connexion`, `/deconnexion` (POST), `/inscription`, `/mon-compte`, rôles, throttling, remember_me, locale `fr` (`dev-symfony`) ; tests (`testeur`) ; audit (`auditeur-securite` : 0 critique/élevée) puis corrections M1-M3 et F1-F4 (`dev-symfony`, `devops`) ; `verificateur` OK (94 tests, 2 ignorés : `/admin`, à réactiver à l'étape 11). Prochaine étape : étape 8 (panier Live Components, `dev-symfony` puis `testeur`), sur une nouvelle branche après commit.
 - **2026-12-03** — Branche `feature/06-catalogue` (étapes 4-5 commitées en `eacee19` sur `feature/05-modele-donnees`). Étape 6 faite : layout « Maison Anche & Ivoire », routes `app_home` `/`, `app_catalog` `/catalogue` (filtres famille/catégorie, tri, 12 par page), `app_product_show` `/catalogue/{uuid}`, DTO `CatalogQuery`, `CatalogService`, `ProductRepository::searchCatalog()`, filtre Twig `price` (bug UTF-8 des milliers corrigé par `testeur`), 38 nouveaux tests ; `verificateur` OK (56 tests). Prochaine étape : étape 7 (authentification, `dev-symfony` puis `auditeur-securite`), sur une nouvelle branche après commit.
 - **2026-12-03** — Branche `feature/05-modele-donnees` (étapes 4 et 5 non encore commitées). Étape 5 faite : base `app_test` + droits via `docker/database/init/10-test-database.sh` (`devops` ; sur volume existant, rejouer `docker compose exec -T database bash /docker-entrypoint-initdb.d/10-test-database.sh`), factories Foundry, `AppStory` (8 catégories, 37 produits, 5 utilisateurs, 7 commandes), images sources dans `src/DataFixtures/images/` copiées dans `public/uploads/products/`, `AppStoryTest` (`testeur`), `verificateur` OK (21 tests). Comptes de démo : `admin@example.com` / `client@example.com`, mot de passe `password` (connexion possible seulement après l'étape 7). Prochaine étape : étape 6 (catalogue front public).
@@ -24,7 +25,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Étape 5 : factories et story Foundry de démo — agent `testeur`
 - [x] Étape 6 : catalogue (front public) — voir `PLAN.md`
 - [x] Étape 7 : authentification (inscription, connexion, rôles, CSRF) — `dev-symfony` puis `auditeur-securite`
-- [ ] Étape 8 : panier Symfony UX Live (`CartService`, `CartLiveComponent`, `AddToCartButtonComponent`) — `dev-symfony` puis `testeur`
+- [x] Étape 8 : panier Symfony UX Live (`CartService`, `CartLiveComponent`, `AddToCartButtonComponent`) — `dev-symfony` puis `testeur`
+- [ ] Étape 9 : commande et workflow `order_process` (marking store ADR 0004, snapshot, transaction, subscriber `completed.pay`) — `architecte` puis `dev-symfony`, `testeur`
 - [ ] Rédiger `docs/devops/docker-setup.md` (y inclure la commande ponctuelle du script d'init `app_test`) et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -52,4 +54,5 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
   - Pas de vérification d'e-mail : énumération possible à l'inscription (message « compte déjà existant »), risque accepté.
   - Exiger `IS_AUTHENTICATED_FULLY` pour les actions sensibles (paiement, profil).
 - CSRF stateless : connexion, inscription et déconnexion exigent JavaScript (contrôleur Stimulus `csrf-protection`).
+- Panier (étape 8) : stock non réservé (contrôle définitif à la commande, étape 9) ; le compteur d'en-tête (`count()` sans SQL) peut inclure un article devenu indisponible jusqu'au passage sur `/panier` ; pas de bouton d'ajout rapide sur les cartes du catalogue.
 - Tests `/admin` ignorés tant qu'EasyAdmin n'existe pas (`AccesTest`) : vérifier qu'ils passent à l'étape 11.

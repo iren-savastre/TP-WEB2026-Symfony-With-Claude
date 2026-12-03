@@ -112,9 +112,9 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `architecte` (si besoin) → `dev-symfony` → `testeur`
 
-- [ ] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
-- [ ] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel**.
-- [ ] Tests unitaires du `CartService`.
+- [x] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
+- [x] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel** — plus `CartCounterComponent` dans l'en-tête.
+- [x] Tests unitaires du `CartService` (et composants Live, page panier) — `verificateur` OK le 2026-12-03 (141 tests).
 
 ## Étape 9 — Commande et workflow `order_process`
 

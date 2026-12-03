@@ -8,8 +8,10 @@ use App\Dto\Catalog\CatalogQuery;
 use App\Entity\Product;
 use App\Enum\ProductSort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -53,6 +55,26 @@ class ProductRepository extends ServiceEntityRepository
         $paginator = new Paginator($qb, true);
 
         return [array_values(iterator_to_array($paginator, false)), count($paginator)];
+    }
+
+    /**
+     * Produits correspondant à une liste d'UUID, en une seule requête (colonnes BINARY(16)).
+     *
+     * @param list<Uuid> $uuids
+     *
+     * @return list<Product>
+     */
+    public function findByUuids(array $uuids): array
+    {
+        if ([] === $uuids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $uuid): string => $uuid->toBinary(), $uuids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->getResult();
     }
 
     /**
