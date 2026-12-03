@@ -58,3 +58,14 @@ branch `feature/04-install-symfony`
   claude
   -> Prochaine étap: 1l'étape 2, le squelette   
    
+Création d'un fichier de raccourci sous `wsl` (`/home/formaweb/TP-instruments-exemple-classe2`)
+
+```bash
+nano ~/.bashrc
+# Docker alias
+alias dup='docker compose up -d --build'
+alias ddo='docker compose down'
+alias uphp='docker compose exec php bash'
+```
+
+commande `ddo`
