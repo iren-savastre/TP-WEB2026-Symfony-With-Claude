@@ -13,9 +13,22 @@
 /public/assets/
 
 # Uploads produits (VichUploader) et miniatures (LiipImagine)
-/public/uploads/
+/public/uploads/*
+!/public/uploads/products/
+/public/uploads/products/*
+!/public/uploads/products/.gitkeep
 /public/media/
 
-# PHPUnit
-/.phpunit.cache/
+
+# Clé privée des secrets Symfony (prod)
+/config/secrets/prod/prod.decrypt.private.php
+
+###> phpunit/phpunit ###
 /phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###

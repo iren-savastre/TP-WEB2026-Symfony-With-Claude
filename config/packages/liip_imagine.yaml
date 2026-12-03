@@ -1,0 +1,27 @@
+liip_imagine:
+    driver: gd
+
+    # Les images sources (téléversées par Vich) sont lues depuis public/
+    loaders:
+        default:
+            filesystem:
+                data_root: "%kernel.project_dir%/public"
+
+    # Miniatures générées dans public/media/cache/ (ignoré par git)
+    resolvers:
+        default:
+            web_path:
+                web_root: "%kernel.project_dir%/public"
+                cache_prefix: media/cache
+
+    filter_sets:
+        # Vignette de liste / panier
+        product_thumb:
+            quality: 80
+            filters:
+                thumbnail: { size: [300, 300], mode: outbound }
+        # Image de la fiche produit
+        product_detail:
+            quality: 85
+            filters:
+                thumbnail: { size: [800, 800], mode: inset }

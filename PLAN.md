@@ -52,21 +52,22 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Générer le squelette `--webapp` **dans le conteneur `php`**.
-- [ ] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
-- [ ] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
-- [ ] Ne jamais committer `.env.local` ni de secrets.
+- [x] Générer le squelette `--webapp` **dans le conteneur `php`** (Symfony 7.4.25, Doctrine ORM 3.8, PHPUnit 13.4 ; configuration Docker des recettes Flex désactivée : `extra.symfony.docker = false`).
+- [x] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
+- [x] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
+- [x] Ne jamais committer `.env.local` ni de secrets.
+- [x] Relever la contrainte `"php": ">=8.2"` de `composer.json` à `>=8.5` (fait avec l'étape 3).
 
 ## Étape 3 — Installation des bundles
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] `vich/uploader-bundle`, `liip/imagine-bundle`
-- [ ] `easycorp/easyadmin-bundle` (v5)
-- [ ] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
-- [ ] `symfony/workflow`
-- [ ] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
-- [ ] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- [x] `vich/uploader-bundle` 3.0, `liip/imagine-bundle` 2.19 (configurés à la main : recettes contrib non appliquées ; mapping `products`, filtres `product_thumb` et `product_detail`, driver `gd`)
+- [x] `easycorp/easyadmin-bundle` (v5.10)
+- [x] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo` (3.8)
+- [x] `symfony/workflow` (7.4 ; `order_process` à configurer à l'étape 9)
+- [x] En `--dev` : `doctrine/doctrine-fixtures-bundle` 4.3, `zenstruck/foundry` 2.17
+- [x] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`) — OK le 2026-12-03.
 
 ## Étape 4 — Modèle de données
 

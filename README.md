@@ -10,7 +10,7 @@ Création d'un site d'e-commerce  sur les instruments de musique.
 ### Accès locaux :
 
 - Site Symfony : http://localhost:8000
-- phpMyAdmin : http://localhost:8080
+- phpMyAdmin : http://localhost:8081
 - Mailpit : http://localhost:8025
 
 ### Commandes disponibles

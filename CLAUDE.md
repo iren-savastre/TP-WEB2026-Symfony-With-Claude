@@ -15,7 +15,9 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Traductions prévues dans un second temps : anglais et néerlandais.
 
-**État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (le squelette Symfony et `compose.yaml` ne sont pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
+**État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. La stack Docker (`compose.yaml`, `docker/`), le squelette Symfony 7.4 `webapp` et les bundles du §2.2 sont installés (Vich et Liip configurés à la main dans `config/packages/`) ; les §4 et §5 décrivent l'architecture **cible** (entités, panier, workflow `order_process`, paiement, back-office pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
+
+**Commandes depuis Claude Code (Git Bash sous Windows) :** lancer Docker depuis WSL, sans passer la commande par une variable shell : `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 --cd /home/webdev/TP-WEB2026-Symfony-With-Claude -- docker compose exec -T php <commande>`. Sur ce poste, phpMyAdmin est sur le port 8081 (`PHPMYADMIN_PORT=8081`, 8080 étant pris par un Apache local).
 
 ---
 
