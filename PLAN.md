@@ -97,9 +97,9 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Layout Twig de base (AssetMapper, zéro Node.js).
-- [ ] Liste des produits, page détail (URL avec UUID), miniatures LiipImagine.
-- [ ] Contrôleurs maigres : la logique va dans des services / repositories.
+- [x] Layout Twig de base (AssetMapper, zéro Node.js).
+- [x] Liste des produits (filtres, tri, pagination), page détail (URL avec UUID), miniatures LiipImagine.
+- [x] Contrôleurs maigres : la logique va dans des services / repositories — `verificateur` OK le 2026-12-03 (56 tests).
 
 ## Étape 7 — Authentification
 

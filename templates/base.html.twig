@@ -1,24 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Maison Anche &amp; Ivoire{% endblock %} — Maison Anche &amp; Ivoire</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.1em%22 font-size=%22100%22>🎼</text></svg>">
         {% block stylesheets %}
         {% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+        <header class="site-header">
+            <div class="container header-inner">
+                <a class="brand" href="{{ path('app_home') }}">Maison Anche &amp; Ivoire</a>
+                <nav aria-label="Navigation principale">
+                    {% set route = app.request.attributes.get('_route') %}
+                    {% set famille = app.request.query.get('famille') %}
+                    <ul class="nav">
+                        <li><a href="{{ path('app_home') }}"{% if route == 'app_home' %} aria-current="page"{% endif %}>Accueil</a></li>
+                        <li><a href="{{ path('app_catalog') }}"{% if route == 'app_catalog' and not famille %} aria-current="page"{% endif %}>Catalogue</a></li>
+                        <li><a href="{{ path('app_catalog', {famille: 'clarinet'}) }}"{% if famille == 'clarinet' %} aria-current="page"{% endif %}>Clarinettes</a></li>
+                        <li><a href="{{ path('app_catalog', {famille: 'piano'}) }}"{% if famille == 'piano' %} aria-current="page"{% endif %}>Pianos</a></li>
+                        {# Étapes 7-8 : <li>Connexion</li> <li>Panier</li> #}
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main id="contenu" class="container">
+            <div class="flashes" aria-live="polite">
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <p class="flash flash-{{ type }}" role="status">{{ message }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p>Maison Anche &amp; Ivoire — clarinettes et pianos pour passionnés et collectionneurs.</p>
+                <p class="muted">Boutique de démonstration : aucun paiement réel n'est effectué.</p>
+            </div>
+        </footer>
     </body>
 </html>

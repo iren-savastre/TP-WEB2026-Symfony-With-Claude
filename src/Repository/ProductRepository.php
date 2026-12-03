@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Dto\Catalog\CatalogQuery;
 use App\Entity\Product;
+use App\Enum\ProductSort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,5 +19,56 @@ class ProductRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Product::class);
+    }
+
+    /**
+     * Produits actifs du catalogue, filtrés, triés et paginés.
+     *
+     * @return array{0: list<Product>, 1: int} [produits de la page, total]
+     */
+    public function searchCatalog(CatalogQuery $query, int $perPage): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->addSelect('c')
+            ->innerJoin('p.category', 'c')
+            ->andWhere('p.active = true');
+
+        if (null !== $query->famille) {
+            $qb->andWhere('p.family = :family')->setParameter('family', $query->famille);
+        }
+        if (null !== $query->categorie && '' !== $query->categorie) {
+            $qb->andWhere('c.slug = :category')->setParameter('category', $query->categorie);
+        }
+
+        match ($query->tri) {
+            ProductSort::PriceAsc => $qb->orderBy('p.priceInCents', 'ASC'),
+            ProductSort::PriceDesc => $qb->orderBy('p.priceInCents', 'DESC'),
+            ProductSort::Newest => $qb->orderBy('p.createdAt', 'DESC'),
+        };
+        // Ordre stable pour la pagination.
+        $qb->addOrderBy('p.id', 'DESC')
+            ->setFirstResult(($query->page - 1) * $perPage)
+            ->setMaxResults($perPage);
+
+        $paginator = new Paginator($qb, true);
+
+        return [array_values(iterator_to_array($paginator, false)), count($paginator)];
+    }
+
+    /**
+     * Produits actifs et en stock les plus récents (page d'accueil).
+     *
+     * @return list<Product>
+     */
+    public function findLatestActive(int $limit): array
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.active = true')
+            ->andWhere('p.stock > 0')
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 }

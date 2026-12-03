@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_catalog') }}">Catalogue</a> ›
+        <a href="{{ path('app_catalog', {famille: product.family.value}) }}">{{ product.family.label }}</a> ›
+        <span aria-current="page">{{ product.name }}</span>
+    </nav>
+
+    <article class="detail">
+        <div>
+            {% if product.imageFilename %}
+                <img src="{{ ('/uploads/products/' ~ product.imageFilename) | imagine_filter('product_detail') }}"
+                     alt="{{ product.name }}" width="800" height="800">
+            {% else %}
+                <div class="no-image" role="img" aria-label="Pas de photo pour {{ product.name }}">Pas de photo</div>
+            {% endif %}
+        </div>
+        <div>
+            <h1>{{ product.name }}</h1>
+            <dl class="specs">
+                <dt>Famille</dt><dd>{{ product.family.label }}</dd>
+                <dt>Catégorie</dt><dd>{{ product.category.name }}</dd>
+                {% if product.brand %}<dt>Marque</dt><dd>{{ product.brand }}</dd>{% endif %}
+                {% if product.yearOfManufacture %}<dt>Année de fabrication</dt><dd>{{ product.yearOfManufacture }}</dd>{% endif %}
+                <dt>État</dt><dd>{{ product.condition.label }}</dd>
+            </dl>
+            <p class="price price-large">{{ product.priceInCents | price }} <span class="muted">TTC</span></p>
+
+            {% if product.stock > 0 %}
+                <p>{% if product.stock <= 3 %}Plus que {{ product.stock }} en stock.{% else %}En stock.{% endif %}</p>
+                {# Étape 8 : remplacer par le composant Live AddToCartButtonComponent #}
+                <button class="button" type="button" disabled aria-disabled="true">Ajouter au panier (bientôt disponible)</button>
+            {% else %}
+                <p class="soldout">Épuisé</p>
+                <button class="button" type="button" disabled aria-disabled="true">Indisponible</button>
+            {% endif %}
+
+            <h2>Description</h2>
+            <p>{{ product.description | nl2br }}</p>
+        </div>
+    </article>
+{% endblock %}

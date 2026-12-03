@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <h1>Clarinettes et pianos, du studio à la vitrine de collection</h1>
+        <p>Maison Anche &amp; Ivoire sélectionne instruments, anches, becs et accessoires pour les musiciens exigeants et les collectionneurs d'instruments rares.</p>
+        <p>
+            <a class="button" href="{{ path('app_catalog') }}">Parcourir le catalogue</a>
+            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'clarinet'}) }}">Clarinettes</a>
+            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'piano'}) }}">Pianos</a>
+        </p>
+    </section>
+
+    <section aria-labelledby="nouveautes">
+        <h2 id="nouveautes">Dernières arrivées</h2>
+        {% if featured is empty %}
+            <p>Le catalogue est en cours de préparation.</p>
+        {% else %}
+            <div class="grid">
+                {% for product in featured %}
+                    {% include 'catalog/_card.html.twig' %}
+                {% endfor %}
+            </div>
+            <p><a href="{{ path('app_catalog') }}">Voir tout le catalogue</a></p>
+        {% endif %}
+    </section>
+{% endblock %}
