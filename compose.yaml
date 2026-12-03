@@ -39,6 +39,8 @@ services:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_dev_password}
     volumes:
       - database_data:/var/lib/mysql
+      # Scripts d'init (volume neuf uniquement) : création de la base de test.
+      - ./docker/database/init:/docker-entrypoint-initdb.d:ro
     # Port non publié par défaut (3306 souvent occupé sur l'hôte). Accès via phpMyAdmin ou le réseau Docker.
     # Pour l'exposer : ajouter "${DB_HOST_PORT:-3307}:3306".
     healthcheck:
