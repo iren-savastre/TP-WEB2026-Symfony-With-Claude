@@ -120,10 +120,10 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `testeur`
 
-- [ ] `state_machine` `order_process` : `cart` → `pending_payment` → `paid` → `shipped` (+ `cancelled`, `refunded`).
-- [ ] Création de la commande depuis le panier, avec snapshot des `OrderItem`, dans une transaction.
-- [ ] Interdiction de `$order->setStatus(...)` direct : uniquement des transitions.
-- [ ] Vérifier avec `workflow:dump order_process`.
+- [x] `state_machine` `order_process` : `cart` → `pending_payment` → `paid` → `shipped` (+ `cancelled`, `refunded`) — ADR 0005.
+- [x] Création de la commande depuis le panier, avec snapshot des `OrderItem`, dans une transaction (`CheckoutService`).
+- [x] Interdiction de `$order->setStatus(...)` direct : uniquement des transitions (marking store `OrderStatusMarkingStore`, ADR 0004).
+- [x] Vérifier avec `workflow:dump order_process` — `verificateur` OK le 2026-12-03 (289 tests).
 
 ## Étape 10 — Paiement factice
 

@@ -1,6 +1,6 @@
 # 0003 — Snapshot de commande et immutabilité
 
-- **Statut :** Proposé (à valider avec la conception de l'étape 4)
+- **Statut :** Accepté le 2026-12-03 (implémenté à l'étape 4, confirmé par la conception de l'étape 9 — voir ADR 0005)
 - **Date :** 2026-12-03
 - **Auteur :** agent `architecte`
 
@@ -28,3 +28,8 @@
   - pas de lien `product` (snapshot pur) : la décrémentation du stock devrait passer par un identifiant copié, sans intégrité référentielle ;
   - entité `Address` liée à la commande : une modification ultérieure de l'adresse réécrirait l'historique ;
   - copier l'image dans `public/uploads/orders/` à chaque commande : plus propre pour l'espace disque à long terme, mais une écriture de fichier dans la transaction de commande, inutile pour un bac à sable.
+
+## Précisions (étape 9, 2026-12-03)
+
+- Le snapshot est pris par `App\Service\Order\CheckoutService` au moment du passage de commande, à partir d'une lecture **rafraîchie** des produits (`Query::HINT_REFRESH`) : le prix copié est celui de la base à cet instant, pas celui d'une entité déjà chargée plus tôt dans la requête (affichage du panier).
+- Toutes les lignes sont ajoutées tant que la commande est dans la place `cart` (en mémoire, jamais persistée dans cet état par l'application), puis la transition `checkout` la fait passer en `pending_payment` : à partir de là, `addItem()` refuse toute nouvelle ligne. Voir ADR 0005.

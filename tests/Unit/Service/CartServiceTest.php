@@ -268,4 +268,33 @@ final class CartServiceTest extends TestCase
         self::assertSame(['La quantité de « Anche » a été ramenée à 2 (stock disponible).'], $vue->messages);
         self::assertSame([$produit->getId()->toRfc4122() => 2], $this->session->get('cart'));
     }
+
+    public function testAjoutEstPlafonneA99MemeAvecUnStockSuperieur(): void
+    {
+        $produit = $this->produit(stock: 500);
+
+        self::assertSame(99, $this->cart->add($produit, 150), 'Le plafond par ligne est de 99.');
+        self::assertSame(99, $this->cart->add($produit, 5), 'Un ajout supplémentaire ne dépasse pas 99.');
+        self::assertSame([$produit->getId()->toRfc4122() => 99], $this->session->get('cart'));
+    }
+
+    public function testSetQuantityEstPlafonneA99(): void
+    {
+        $produit = $this->produit(stock: 500);
+
+        self::assertSame(99, $this->cart->setQuantity($produit, 100));
+    }
+
+    public function testBuildViewRamene100A99EtLeSignale(): void
+    {
+        $produit = $this->produit(prix: 100, stock: 500, nom: 'Anche');
+        $this->session->set('cart', [$produit->getId()->toRfc4122() => 100]);
+
+        $vue = $this->cart->buildView();
+
+        self::assertSame(99, $vue->lines[0]->quantity);
+        self::assertSame(9900, $vue->subtotalInCents);
+        self::assertSame(['La quantité de « Anche » a été ramenée à 99 (maximum par article).'], $vue->messages);
+        self::assertSame([$produit->getId()->toRfc4122() => 99], $this->session->get('cart'), 'La session est corrigée.');
+    }
 }

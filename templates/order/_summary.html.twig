@@ -1,0 +1,40 @@
+{# Récapitulatif figé d'une commande (snapshot : nom, image et prix au moment de l'achat). #}
+<table class="cart-table">
+    <caption class="visually-hidden">Articles de la commande {{ order.reference }}</caption>
+    <thead>
+        <tr>
+            <th scope="col">Article</th>
+            <th scope="col">Prix unitaire</th>
+            <th scope="col">Quantité</th>
+            <th scope="col">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in order.items %}
+            <tr>
+                <td class="cart-product">
+                    {% if item.productImage %}
+                        <img src="{{ ('/uploads/products/' ~ item.productImage) | imagine_filter('product_thumb') }}"
+                             alt="" width="64" height="64" loading="lazy">
+                    {% else %}
+                        <div class="no-image cart-no-image" aria-hidden="true"></div>
+                    {% endif %}
+                    <span>{{ item.productName }}</span>
+                </td>
+                <td>{{ item.unitPriceInCents | price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.lineTotalInCents | price }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <th scope="row" colspan="3">Livraison</th>
+            <td>Offerte</td>
+        </tr>
+        <tr>
+            <th scope="row" colspan="3">Total TTC</th>
+            <td class="price">{{ order.totalInCents | price }}</td>
+        </tr>
+    </tfoot>
+</table>

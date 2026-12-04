@@ -64,7 +64,7 @@ final class AddToCartButtonComponent
     {
         $product = $this->getProduct();
 
-        return null !== $product && $product->isActive() ? $product->getStock() : 0;
+        return null !== $product && $product->isActive() ? min($product->getStock(), CartService::MAX_QUANTITY_PER_LINE) : 0;
     }
 
     #[LiveAction]
@@ -86,7 +86,7 @@ final class AddToCartButtonComponent
         $after = $this->cart->add($product, $quantity);
 
         if ($after < $before + $quantity) {
-            $this->feedback(\sprintf('Quantité limitée au stock disponible : %d dans votre panier.', $after), false);
+            $this->feedback(\sprintf('Quantité limitée (stock ou maximum par article) : %d dans votre panier.', $after), false);
         } else {
             $this->feedback(\sprintf('Ajouté au panier (%d dans votre panier).', $after), false);
         }

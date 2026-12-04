@@ -64,7 +64,8 @@ final class AppStoryTest extends KernelTestCase
             self::assertSame($somme, $order->getTotalInCents(), 'Total incohérent pour '.$order->getReference());
         }
 
-        self::assertContains(OrderStatus::Cart, $statuts, 'Un panier de démo est attendu.');
+        self::assertNotContains(OrderStatus::Cart, $statuts, 'Aucune commande « cart » n\'est persistée (le panier vit en session).');
+        self::assertContains(OrderStatus::PendingPayment, $statuts);
         self::assertContains(OrderStatus::Paid, $statuts);
         self::assertContains(OrderStatus::Shipped, $statuts);
         self::assertContains(OrderStatus::Cancelled, $statuts);

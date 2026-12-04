@@ -67,6 +67,9 @@ h1, h2, h3 { line-height: 1.2; }
 .card img { border-radius: 4px; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .no-image { aspect-ratio: 1; display: grid; place-items: center; background: #eee7dc; color: var(--muted); border-radius: 4px; }
 .badge { display: inline-block; background: #efe6d8; border-radius: 99px; padding: .1rem .6rem; font-size: .85rem; }
+.badge-pending_payment { background: #fbe8b5; }
+.badge-paid, .badge-shipped { background: #d3ecd0; }
+.badge-cancelled, .badge-refunded { background: #e6e0dc; }
 .price { font-weight: 700; font-size: 1.1rem; }
 .price-large { font-size: 1.6rem; }
 .soldout { color: #8a1f1f; font-weight: 700; }

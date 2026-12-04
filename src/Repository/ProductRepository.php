@@ -9,6 +9,7 @@ use App\Entity\Product;
 use App\Enum\ProductSort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
@@ -74,6 +75,27 @@ class ProductRepository extends ServiceEntityRepository
             ->andWhere('p.id IN (:ids)')
             ->setParameter('ids', array_map(static fn (Uuid $uuid): string => $uuid->toBinary(), $uuids), ArrayParameterType::BINARY)
             ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Comme findByUuids() mais relit les colonnes en base (HINT_REFRESH), sans se fier à l'identity map.
+     *
+     * @param list<Uuid> $uuids
+     *
+     * @return list<Product>
+     */
+    public function findByUuidsFresh(array $uuids): array
+    {
+        if ([] === $uuids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $uuid): string => $uuid->toBinary(), $uuids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
     }
 

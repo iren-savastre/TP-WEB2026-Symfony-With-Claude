@@ -8,15 +8,19 @@ use App\Entity\Embeddable\ShippingAddress;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
+use App\Workflow\OrderStatusMarkingStore;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Workflow\Marking;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
  * Commande de démonstration.
  *
- * Les lignes passent par Order::addItem() (snapshot + total en centimes) tant que la
- * commande est au statut « cart ». L'entité n'ayant volontairement aucun setStatus()
- * (ADR 0004), le statut final et les dates sont posés ensuite par réflexion : ce
- * contournement est réservé aux fixtures et aux tests, jamais au code applicatif.
+ * Les lignes passent par Order::addItem() (snapshot + total en centimes) tant que la commande est
+ * au statut « cart ». Le statut demandé est ensuite atteint en rejouant le chemin du workflow par
+ * OrderStatusMarkingStore (seul écrivain du statut, ADR 0004) avec une MockClock réglée sur la date
+ * de chaque étape : aucun événement n'est émis (ni stock décrémenté, ni e-mail). Seules createdAt et
+ * updatedAt sont posées par réflexion (date de création historique).
  *
  * Attribut « lines » : liste de [Product, quantité].
  *
@@ -46,9 +50,9 @@ final class OrderFactory extends PersistentObjectFactory
         ];
     }
 
-    public static function address(string $fullName, string $street, string $postalCode, string $city, ?string $complement = null): ShippingAddress
+    public static function address(string $fullName, string $street, string $postalCode, string $city, ?string $complement = null, string $countryCode = 'FR'): ShippingAddress
     {
-        return new ShippingAddress($fullName, $street, $complement, $postalCode, $city, 'FR');
+        return new ShippingAddress($fullName, $street, $complement, $postalCode, $city, $countryCode);
     }
 
     protected function initialize(): static
@@ -69,13 +73,24 @@ final class OrderFactory extends PersistentObjectFactory
                 $order->addItem($product, $quantity);
             }
 
-            $values = [
-                'status' => $a['status'],
-                'createdAt' => $a['createdAt'],
-                'updatedAt' => $a['shippedAt'] ?? $a['paidAt'] ?? $a['createdAt'],
-                'paidAt' => $a['paidAt'],
-                'shippedAt' => $a['shippedAt'],
-            ];
+            $createdAt = $a['createdAt'] ?? $order->getCreatedAt();
+            $paidAt = $a['paidAt'] ?? $createdAt;
+            $shippedAt = $a['shippedAt'] ?? $paidAt;
+
+            // Chemin du workflow jusqu'au statut demandé, avec la date de chaque étape.
+            $path = match ($a['status']) {
+                OrderStatus::Cart => [],
+                OrderStatus::PendingPayment => [[OrderStatus::PendingPayment, $createdAt]],
+                OrderStatus::Paid => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Paid, $paidAt]],
+                OrderStatus::Shipped => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Paid, $paidAt], [OrderStatus::Shipped, $shippedAt]],
+                OrderStatus::Cancelled => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Cancelled, $createdAt]],
+                OrderStatus::Refunded => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Paid, $paidAt], [OrderStatus::Refunded, $paidAt]],
+            };
+            foreach ($path as [$status, $at]) {
+                (new OrderStatusMarkingStore(new MockClock($at)))->setMarking($order, new Marking([$status->value => 1]));
+            }
+
+            $values = ['createdAt' => $a['createdAt'], 'updatedAt' => null === $a['createdAt'] ? null : ($order->getShippedAt() ?? $order->getPaidAt() ?? $a['createdAt'])];
             foreach ($values as $property => $value) {
                 if (null !== $value) {
                     (new \ReflectionProperty(Order::class, $property))->setValue($order, $value);

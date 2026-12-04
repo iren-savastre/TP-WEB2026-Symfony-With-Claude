@@ -111,6 +111,21 @@ class Order
         return $item;
     }
 
+    /**
+     * Seul code qui écrit le statut et les dates d'étape (ADR 0004) : appelé uniquement par
+     * App\Workflow\OrderStatusMarkingStore au moyen d'une fermeture liée à cette classe.
+     */
+    private function changeStatus(OrderStatus $status, \DateTimeImmutable $at): void
+    {
+        $this->status = $status;
+
+        match ($status) {
+            OrderStatus::Paid => $this->paidAt ??= $at,
+            OrderStatus::Shipped => $this->shippedAt ??= $at,
+            default => null,
+        };
+    }
+
     public function getId(): Uuid
     {
         return $this->id;

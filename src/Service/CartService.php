@@ -18,6 +18,9 @@ class CartService
 {
     private const SESSION_KEY = 'cart';
 
+    /** Quantité maximale par ligne (alignée sur OrderItem::snapshot(), ADR 0006). */
+    public const int MAX_QUANTITY_PER_LINE = 99;
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ProductRepository $productRepository,
@@ -68,7 +71,7 @@ class CartService
             return 0;
         }
 
-        $quantity = min($quantity, $product->getStock());
+        $quantity = min($quantity, $product->getStock(), self::MAX_QUANTITY_PER_LINE);
         $quantities = $this->getQuantities();
         $quantities[$key] = $quantity;
         $this->save($quantities);
@@ -146,7 +149,10 @@ class CartService
                 continue;
             }
 
-            if ($quantity > $product->getStock()) {
+            if ($quantity > self::MAX_QUANTITY_PER_LINE && $product->getStock() > self::MAX_QUANTITY_PER_LINE) {
+                $quantity = self::MAX_QUANTITY_PER_LINE;
+                $messages[] = \sprintf('La quantité de « %s » a été ramenée à %d (maximum par article).', $product->getName(), $quantity);
+            } elseif ($quantity > $product->getStock()) {
                 $quantity = $product->getStock();
                 $messages[] = \sprintf('La quantité de « %s » a été ramenée à %d (stock disponible).', $product->getName(), $quantity);
             }

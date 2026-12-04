@@ -1,8 +1,8 @@
 # Schéma de la base de données
 
-> **Statut : conception (étape 4), pas encore implémentée.** Rédigé par l'agent `architecte` le 2026-12-03.
-> La classification des produits (§2) est **à valider par l'utilisateur** : le schéma ci-dessous suit l'option recommandée (B) et indique ce qui changerait avec les autres.
-> Décisions associées : [ADR 0001](decisions/0001-uuid-v7-et-montants-en-centimes.md), [ADR 0002](decisions/0002-classification-des-produits.md), [ADR 0003](decisions/0003-snapshot-de-commande-et-immutabilite.md), [ADR 0004](decisions/0004-statut-de-commande-pilote-par-le-workflow.md).
+> **Statut : implémenté (étapes 4 et 5, migration `Version20261203103825`) ; règles de cycle de vie complétées à la conception de l'étape 9 (aucune migration).** Rédigé par l'agent `architecte` le 2026-12-03.
+> Classification des produits (§2) : **option B retenue** par l'utilisateur (ADR 0002).
+> Décisions associées : [ADR 0001](decisions/0001-uuid-v7-et-montants-en-centimes.md), [ADR 0002](decisions/0002-classification-des-produits.md), [ADR 0003](decisions/0003-snapshot-de-commande-et-immutabilite.md), [ADR 0004](decisions/0004-statut-de-commande-pilote-par-le-workflow.md), [ADR 0005](decisions/0005-workflow-order-process-et-cycle-de-vie-de-la-commande.md), [ADR 0006](decisions/0006-controle-du-stock-et-concurrence.md).
 
 Contexte technique : Symfony 7.4, PHP 8.5, Doctrine ORM 3.8 / DBAL 4.6, MariaDB 11.4 (`utf8mb4`). Mapping par attributs (`src/Entity/`), schéma modifié **uniquement par migrations**.
 
@@ -184,18 +184,18 @@ Index : `idx_product_catalogue (is_active, family)` pour la liste publique ; l'i
 
 | Propriété PHP | Type PHP | Colonne Doctrine | Null | Validation / remarque |
 | --- | --- | --- | --- | --- |
-| `id` | `Uuid` | `uuid` (BINARY(16)), PK | non | UUIDv7 ; URL `/commande/{id}` (accès contrôlé par voter à l'étape 9) |
+| `id` | `Uuid` | `uuid` (BINARY(16)), PK | non | UUIDv7 ; URL `/mon-compte/commandes/{id}` (accès contrôlé par `OrderVoter`, refus en 404 ; ADR 0005) |
 | `reference` | `string` | `string(16)`, **unique** | non | référence lisible `CMD-XXXXXXXX` (8 caractères base 32 Crockford tirés de `random_bytes()`), générée au constructeur ; **non séquentielle** (ne révèle pas le volume de ventes) |
 | `status` | `OrderStatus` | `string(20)`, `enumType`, indexé | non | initialisé à `OrderStatus::Cart` ; **aucun setter public** (voir §6 et ADR 0004) |
 | `user` | `?User` | ManyToOne, propriétaire, `JoinColumn(nullable: true, onDelete: 'SET NULL')` | oui | la commande survit à la suppression du compte |
 | `customerEmail` | `string` | `string(180)` | non | copie de l'e-mail au moment de la commande (destinataire de la confirmation) |
-| `shippingAddress` | `?ShippingAddress` | `#[ORM\Embedded(columnPrefix: 'shipping_')]` | oui | `null` tant que la commande est au statut `cart` (colonnes `shipping_*` nullable) ; obligatoire avant `pending_payment` (étape 9) ; adresse **figée** (voir 4.6) |
+| `shippingAddress` | `?ShippingAddress` | `#[ORM\Embedded(columnPrefix: 'shipping_')]` | oui | `null` tant que la commande est au statut `cart` (colonnes `shipping_*` nullable) ; obligatoire pour la transition `checkout` (garde, ADR 0005) ; adresse **figée** (voir 4.6) |
 | `totalInCents` | `int` | `integer` unsigned | non | somme des lignes, maintenue **uniquement** par `addItem()` ; aucun setter |
 | `items` | `Collection<OrderItem>` | OneToMany inverse (`mappedBy: 'order'`), `cascade: ['persist']`, `orphanRemoval: true`, `OrderBy(['id' => 'ASC'])` | — | pas de `removeItem()` |
 | `createdAt` | `\DateTimeImmutable` | `datetime_immutable` | non | constructeur |
 | `updatedAt` | `\DateTimeImmutable` | `datetime_immutable` | non | `PreUpdate` |
-| `paidAt` | `?\DateTimeImmutable` | `datetime_immutable` | oui | renseigné par l'abonné de la transition `pay` (étape 10) |
-| `shippedAt` | `?\DateTimeImmutable` | `datetime_immutable` | oui | renseigné par l'abonné de la transition `ship` (plus tard) |
+| `paidAt` | `?\DateTimeImmutable` | `datetime_immutable` | oui | écrit par le marking store à l'entrée dans `paid` (méthode privée `changeStatus()`, ADR 0004) |
+| `shippedAt` | `?\DateTimeImmutable` | `datetime_immutable` | oui | écrit par le marking store à l'entrée dans `shipped` (ADR 0004) |
 
 Index : unique `reference`, `idx_order_status (status)` ; l'index `user_id` vient de la clé étrangère.
 
@@ -249,8 +249,9 @@ Pourquoi un snapshot et pas une entité `Address` liée : une commande est une a
 1. **Montants** : uniquement des `int` en centimes ; aucune propriété, variable ni colonne `float` / `decimal` pour un prix. Formatage à l'affichage seulement (filtre Twig `format_currency` sur `montant / 100`, ou `MoneyField::new(...)->setStoredAsCents()` dans EasyAdmin). Prix TTC, pas de ventilation de TVA dans cette version.
 2. **Total de commande** : `Order::totalInCents` = Σ `OrderItem::getLineTotalInCents()`, garanti par construction (`addItem()` est le seul point d'entrée). Test unitaire dédié.
 3. **Snapshot** : une `OrderItem` n'est jamais modifiée après insertion (`readonly` PHP + `readOnly` Doctrine). Les prix, noms et images du catalogue peuvent évoluer sans changer l'historique.
-4. **Statut** : modifié **exclusivement** par le workflow `order_process` (`state_machine`). `Order` expose `getStatus(): OrderStatus` et **aucun** `setStatus()`. Le workflow écrit la propriété privée via un *marking store* personnalisé `App\Workflow\OrderStatusMarkingStore` (étape 9, voir ADR 0004).
-5. **Stock** : jamais négatif (validation + colonne `unsigned`). La décrémentation (étape 10, abonné à `workflow.order_process.completed.pay`) se fait par une requête atomique conditionnelle dans `ProductRepository` : `UPDATE product SET stock = stock - :q WHERE id = :id AND stock >= :q`, dans la même transaction que la transition ; 0 ligne modifiée = stock insuffisant. Une garde sur `workflow.order_process.guard.pay` vérifie la disponibilité avant de payer.
+4. **Statut** : modifié **exclusivement** par le workflow `order_process` (`state_machine`). `Order` expose `getStatus(): OrderStatus` et **aucun** `setStatus()`. Le workflow écrit la propriété privée via un *marking store* personnalisé `App\Workflow\OrderStatusMarkingStore`, qui appelle la méthode privée `Order::changeStatus()` (statut + date d'étape `paidAt` / `shippedAt`), voir ADR 0004. Transitions : `checkout` (`cart` → `pending_payment`), `pay` (→ `paid`), `ship` (→ `shipped`), `cancel` (`cart` | `pending_payment` → `cancelled`), `refund` (`paid` | `shipped` → `refunded`), voir ADR 0005.
+   - **Cycle de vie** : l'application ne persiste jamais de commande `cart` ; la commande naît au checkout (snapshot + transition `checkout` dans une transaction), d'où `createdAt` = date de commande. Une seule commande `pending_payment` par client (un nouveau checkout annule la précédente). Le panier en session n'est vidé qu'après paiement réussi.
+5. **Stock** : jamais négatif (validation + colonne `unsigned`). Contrôle sans verrou au checkout (lecture rafraîchie, refus si stock ou prix changé) ; au paiement (étape 10), dans une transaction : `SELECT … FOR UPDATE` des produits triés par `id`, garde `workflow.order_process.guard.pay` (rupture → `cancel` sans débit), puis décrémentation par l'abonné de `workflow.order_process.completed.pay` au moyen d'une requête atomique conditionnelle `UPDATE product SET stock = stock - :q WHERE id = :id AND stock >= :q` (0 ligne modifiée = exception, transaction annulée). Pas de remise en stock automatique au remboursement. Voir ADR 0006.
 6. **Suppressions** : catégorie avec produits → refusée (`RESTRICT`) ; produit vendu → lignes conservées (`SET NULL`), mais on préfère `active = false` ; utilisateur → commandes conservées (`SET NULL`, e-mail et adresse figés dans la commande) ; commande → jamais supprimée par l'application (le `CASCADE` vers les lignes n'est qu'un filet de cohérence).
 
 ---

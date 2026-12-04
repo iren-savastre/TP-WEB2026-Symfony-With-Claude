@@ -7,7 +7,10 @@ namespace App\Tests\Unit\Entity;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
+use App\Workflow\OrderStatusMarkingStore;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Workflow\Marking;
 use Symfony\Component\Uid\UuidV7;
 
 final class OrderTest extends TestCase
@@ -40,8 +43,8 @@ final class OrderTest extends TestCase
     public function testAddItemRefuseHorsStatutPanier(): void
     {
         $order = new Order();
-        $statut = new \ReflectionProperty(Order::class, 'status');
-        $statut->setValue($order, OrderStatus::Paid);
+        // Passage au statut « pending_payment » par le seul écrivain autorisé : le marking store.
+        (new OrderStatusMarkingStore(new MockClock()))->setMarking($order, new Marking([OrderStatus::PendingPayment->value => 1]));
 
         $this->expectException(\LogicException::class);
         $order->addItem((new Product())->setPriceInCents(100), 1);

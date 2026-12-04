@@ -65,8 +65,9 @@
 
         <div class="cart-actions">
             <button type="button" class="button button-secondary" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
-            {# Étape 9 : remplacer par le lien vers le tunnel de commande #}
-            <button type="button" class="button" disabled aria-disabled="true">Passer commande (bientôt disponible)</button>
+            {% if is_granted('IS_AUTHENTICATED') %}
+                <a class="button" href="{{ path('app_checkout') }}">Valider ma commande</a>
+            {% endif %}
         </div>
         {% if not is_granted('IS_AUTHENTICATED') %}
             <p class="muted">Connexion requise pour passer commande : <a href="{{ path('app_login') }}">se connecter</a> ou <a href="{{ path('app_register') }}">créer un compte</a>.</p>

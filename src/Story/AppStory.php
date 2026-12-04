@@ -125,9 +125,11 @@ final class AppStory extends Story
         $adresseLea = OrderFactory::address('Léa Dubois', '5 avenue du Conservatoire', '75009', 'Paris', 'Bâtiment B');
         $adresseMarc = OrderFactory::address('Marc Lefèvre', '8 place Saint-Lambert', '4000', 'Liège');
 
-        // Panier en cours : pas d'adresse de livraison.
+        // Commande en attente de paiement (le panier vit en session : aucune commande « cart » en base).
         OrderFactory::createOne([
             'user' => $client,
+            'status' => OrderStatus::PendingPayment,
+            'shippingAddress' => $adresseClient,
             'lines' => [[$p('anches-vandoren-v12-boite-de-10'), 2], [$p('metronome-wittner-mecanique-acajou'), 1]],
             'createdAt' => $ago('2 hours'),
         ]);
