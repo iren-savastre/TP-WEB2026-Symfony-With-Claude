@@ -13,6 +13,28 @@ Création d'un site d'e-commerce  sur les instruments de musique.
 - phpMyAdmin : http://localhost:8081
 - Mailpit : http://localhost:8025
 
+### Comptes de démo
+
+Créés par les fixtures (`src/Story/AppStory.php`). Mot de passe commun : **`password`**.
+
+| E-mail | Rôle | Nom |
+|---|---|---|
+| `admin@example.com` | `ROLE_ADMIN` (accès à `/admin`) | Camille Administrateur |
+| `client@example.com` | `ROLE_USER` | Julien Martin |
+| `lea.dubois@example.com` | `ROLE_USER` | Léa Dubois |
+| `marc.lefevre@example.com` | `ROLE_USER` | Marc Lefèvre |
+| `sofia.janssens@example.com` | `ROLE_USER` | Sofia Janssens |
+
+Connexion : http://localhost:8000/connexion — back-office : http://localhost:8000/admin.
+
+Recharger les fixtures (**vide la base de dev**) :
+
+```bash
+docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+```
+
+> Comptes de développement uniquement : ne jamais charger ces fixtures en préproduction ni en production.
+
 ### Commandes disponibles
 
 ### Raccoucis WSL
