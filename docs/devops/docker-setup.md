@@ -1,0 +1,121 @@
+# Stack Docker de développement
+
+Source de vérité : `compose.yaml` (projet `ecommerce-sandbox`) et le dossier `docker/`. Ce document décrit l'état de ces fichiers ; en cas d'écart, les fichiers font foi.
+
+## Services
+
+| Service | Image / build | Rôle | Port hôte |
+|---|---|---|---|
+| `nginx` | `nginx:1.27-alpine` | Sert `public/` et transmet le PHP à `php:9000` (FastCGI). Sert aussi `public/uploads/products/` directement. | `NGINX_PORT` (défaut `8000`) |
+| `php` | `docker/php/Dockerfile` (`php:8.5-fpm`) | PHP-FPM et CLI : Composer, Symfony Console, PHPUnit. Extensions `intl`, `pdo_mysql`, `zip`, `gd`, `opcache`. | aucun |
+| `worker` | même build que `php` (image `ecommerce-sandbox-php`) | Consommateur Messenger : `php bin/console messenger:consume async -vv --time-limit=3600 --memory-limit=256M`. Redémarre automatiquement (`restart: unless-stopped`). | aucun |
+| `database` | `mariadb:11.4` | Base applicative `app` (défaut) et base de test `app_test`. Healthcheck `healthcheck.sh`. | aucun (non publié) |
+| `phpmyadmin` | `phpmyadmin:5` | Interface web de la base (`PMA_HOST=database`). | `PHPMYADMIN_PORT` (défaut `8080`) |
+| `mailer` | `axllent/mailpit:latest` | Capture des e-mails. Interface web ; SMTP `mailer:1025` uniquement sur le réseau Docker. | `MAILPIT_PORT` (défaut `8025`) |
+
+Accès depuis l'hôte : site `http://localhost:8000`, phpMyAdmin `http://localhost:8081` sur ce poste, Mailpit `http://localhost:8025`.
+
+Sur ce poste, le port 8080 est occupé par un Apache local : phpMyAdmin est donc lancé sur `PHPMYADMIN_PORT=8081`. Les ports se surchargent par variables d'environnement, ou dans un fichier `.env.local` (non versionné) passé à Compose :
+
+```bash
+PHPMYADMIN_PORT=8081 docker compose up -d
+# ou
+docker compose --env-file .env.local up -d
+```
+
+Connexions de l'application (définies dans `compose.yaml`) :
+
+- `DATABASE_URL` : `mysql://app:…@database:3306/app?serverVersion=11.4.0-MariaDB&charset=utf8mb4` (identifiants `DB_USER`, `DB_PASSWORD`, `DB_NAME` ; valeurs par défaut de dev, à surcharger hors dépôt) ;
+- `MAILER_DSN` : `smtp://mailer:1025`.
+
+Le service `php` ne publie aucun port : nginx le joint par `php:9000`.
+
+## Volumes et fichiers montés
+
+- `database_data` (volume nommé) : données MariaDB (`/var/lib/mysql`). Persiste entre les redémarrages.
+- `./` monté dans `php`, `worker` et `/var/www/html` de `nginx` (en lecture seule) : le code source est monté, pas copié.
+- `docker/database/init/` monté dans `/docker-entrypoint-initdb.d` (lecture seule).
+- `docker/nginx/default.conf` et `docker/nginx/security-headers.conf` : configuration nginx.
+- `docker/php/Dockerfile` : image PHP (UID/GID de l'hôte via `HOST_UID` / `HOST_GID`, défaut 1000) ; `docker/php/php.ini` : configuration PHP de dev (`display_errors`, OPcache en revalidation à chaque requête).
+
+## Démarrage et arrêt
+
+```bash
+docker compose up -d --build     # construit les images et démarre les services
+docker compose ps                # état : database « healthy », autres « running »
+docker compose logs -f worker    # suivre le consommateur Messenger
+docker compose down              # arrête et supprime les conteneurs, conserve le volume database_data
+docker compose down -v           # ATTENTION : supprime aussi le volume de la base (données perdues)
+```
+
+## Exécuter les commandes
+
+Toutes les commandes PHP (Symfony Console, Composer, PHPUnit) s'exécutent dans le conteneur `php`. Ne pas utiliser `symfony serve`.
+
+```bash
+docker compose exec php bin/console cache:clear
+docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
+docker compose exec php bin/console lint:container
+docker compose exec php bin/console lint:twig templates/
+docker compose exec php bin/console lint:yaml config/
+docker compose exec php bin/console workflow:dump order_process
+docker compose exec php bin/phpunit
+docker compose exec php composer require <paquet>
+```
+
+Depuis Claude Code sous Windows (Git Bash), passer par WSL, sans mettre la commande dans une variable shell (cf. `CLAUDE.md` §1) :
+
+```bash
+MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 --cd /home/webdev/TP-WEB2026-Symfony-With-Claude -- docker compose exec -T php bin/console lint:container
+```
+
+Le projet doit rester dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...`.
+
+## Service `worker` : redémarrer après toute modification du code
+
+Le code est monté dans le conteneur, mais le processus `messenger:consume` charge les classes au démarrage. Après toute modification d'un code consommé (handlers, abonnés, services utilisés par les e-mails, templates d'e-mail), il faut **redémarrer le worker** :
+
+```bash
+docker compose restart worker
+```
+
+Sans ce redémarrage, le worker continue d'exécuter l'ancien code.
+
+Messages en échec (transport `failed`, configuré dans `config/packages/messenger.yaml`) :
+
+```bash
+docker compose exec php bin/console messenger:failed:show
+```
+
+## Base de test `app_test`
+
+L'environnement `test` (`.env.test`, `when@test` de `config/packages/doctrine.yaml`) utilise la base `app_test` (suffixe `_test`, et `_test<N>` pour ParaTest). Le script `docker/database/init/10-test-database.sh` la crée et accorde les droits à l'utilisateur applicatif sur le motif `app\_test%` uniquement.
+
+Ce script est exécuté **une seule fois**, par l'entrypoint MariaDB, à l'initialisation d'un volume neuf. Sur un volume existant, il ne s'exécute pas : lancer alors la commande ponctuelle (utilisateur root du conteneur) :
+
+```bash
+docker compose exec -T database bash /docker-entrypoint-initdb.d/10-test-database.sh
+```
+
+Point ouvert : ce script n'a pas été testé sur un volume MariaDB neuf (les fiches `documentation-dev/` ne rapportent que l'exécution sur volume existant).
+
+## Fixtures (données de démo)
+
+```bash
+docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+```
+
+La commande **vide la base de dev** avant de recharger les données (`src/Story/AppStory.php`). Ne jamais la lancer en préproduction ni en production. Les comptes de démo sont listés dans le `README.md`.
+
+## Mailpit
+
+Les e-mails sont envoyés par `MAILER_DSN=smtp://mailer:1025` et s'affichent sur `http://localhost:8025`. Les e-mails passent par la file `async` : ils n'arrivent dans Mailpit que si le service `worker` tourne et a été redémarré après la dernière modification du code.
+
+## Dépannage courant
+
+- **Port déjà utilisé** (8080, 8000, 8025) : changer la variable correspondante (`PHPMYADMIN_PORT=8081`, etc.) et relancer `docker compose up -d`.
+- **`database` non `healthy`** : attendre le `start_period` (20 s) puis consulter `docker compose logs database`.
+- **E-mails absents de Mailpit** : vérifier `docker compose ps worker`, puis `docker compose restart worker`.
+- **Comportement inattendu après modification de code** : `docker compose exec php bin/console cache:clear` ; redémarrer `worker` si le code est consommé par Messenger.
+- **Base de test introuvable** : appliquer la commande ponctuelle de la section « Base de test `app_test` ».
+- **Base applicative accessible sans publier le port MariaDB** : via phpMyAdmin, ou `docker compose exec database mariadb -u app -p` (le mot de passe est `DB_PASSWORD`).

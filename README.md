@@ -1,7 +1,7 @@
 # TP-WEB2026-Symfony-With-Claude
 
 Création d'un site d'e-commerce  sur les instruments de musique.
-[Aller au journal](JOURNAL.md)
+[Aller au journal](documentation-dev/)
 
 ## Récapitulatif Docker
 
@@ -52,6 +52,11 @@ Choix de la famille ou des sortes d'instruments :
 
 Les Clarinette et Piano
 
+## Documentation technique
+
+- [Vue d'ensemble de l'architecture](docs/architecture/overview.md)
+- [Stack Docker de développement](docs/devops/docker-setup.md)
+
 ## Liste des commandes claudes
 
 - [Complètes](https://github.com/WebDevCF2m2026/Cours-Claude-Code-novembre-2026/blob/main/README.md)
@@ -82,7 +87,7 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 En `WSL` sous Windows 11, utilisation d'images Docker
 
-5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). 
+6 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit), `worker` (`messenger:consume async`, à redémarrer après une modification du code). Détail : [docs/devops/docker-setup.md](docs/devops/docker-setup.md).
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
 - **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
 - **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).

@@ -1,0 +1,99 @@
+# Vue d'ensemble de l'architecture
+
+Plateforme e-commerce factice (démonstrateur technique) sur **Symfony 7.4 LTS**, PHP 8.5, MariaDB 11.4, Docker en développement. Le domaine est celui des **clarinettes et pianos**, instruments et matériel (anches, becs, housses, partitions...), vendus à des passionnés et collectionneurs d'instruments rares.
+
+Règles et contexte : `CLAUDE.md` (§4 et §5). Modèle de données : `docs/architecture/database-schema.md`. Infrastructure : `docs/devops/docker-setup.md`. Décisions : `docs/architecture/decisions/`.
+
+## Services Docker
+
+Six services dans `compose.yaml` : `nginx` (port 8000), `php` (PHP-FPM), `worker` (consommateur Messenger `async`), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). Détail dans `docs/devops/docker-setup.md`.
+
+## Couches
+
+Le code suit une séparation stricte :
+
+1. **Contrôleurs maigres** (`src/Controller/`) : lisent la requête, délèguent, rendent la vue. Aucune requête Doctrine complexe ni règle métier.
+2. **Services** (`src/Service/`) : logique métier (panier, catalogue, checkout, paiement, stock, transitions). Les transactions (`EntityManager::wrapInTransaction`) et les verrous sont posés ici.
+3. **Repositories et entités Doctrine** (`src/Repository/`, `src/Entity/`) : persistance. Les requêtes de verrouillage (`SELECT … FOR UPDATE`) sont dans `ProductRepository` et `OrderPaymentService`.
+4. **Workflow** (`src/Workflow/`) : machine à états `order_process` et son marking store.
+
+Les formulaires HTML utilisent `FormType` + DTO mutable (`src/Form/`, `src/Dto/`), ADR 0007. Les DTO `readonly` avec `#[MapRequestPayload]` / `#[MapQueryString]` sont réservés aux API et aux paramètres d'URL (`CatalogQuery`).
+
+## Modules
+
+| Module | Composants principaux | Notes |
+|---|---|---|
+| Catalogue (public) | `CatalogController`, `CatalogService`, `ProductRepository`, `ProductSort` | Filtres, tri, pagination ; URL des fiches avec UUIDv7 ; miniatures LiipImagine (`product_thumb`, `product_detail`). |
+| Authentification | `SecurityController`, `RegistrationController`, `UserRegistration`, `RegistrationThrottle`, `LoginTimingEqualizerSubscriber` | Rôles `ROLE_USER` / `ROLE_ADMIN`. Limitation de débit à l'inscription et à la connexion. |
+| Panier | `CartService` (session, `RequestStack`), `CartController`, `CartLiveComponent`, `AddToCartButtonComponent`, `CartCounterComponent` | Session : paires `[productUuid => quantité]` uniquement. Symfony UX Live Components, sans `fetch()` manuel. Ligne plafonnée à 99. Aucun stock réservé. |
+| Compte client | `AccountController`, `AccountOrderController`, `OrderVoter` | Historique des commandes. Une commande d'un autre client répond en 404. |
+| Checkout | `CheckoutController`, `CheckoutService`, `CheckoutType`, `CheckoutData`, `ShippingAddress` (embarquée) | Commande réservée aux clients connectés (`IS_AUTHENTICATED_FULLY`). Création de la `Order` et des `OrderItem` dans une transaction. Contrôle du stock et du total attendu (ADR 0006). |
+| Workflow `order_process` | `OrderTransitions`, `OrderStatusMarkingStore`, `OrderGuardSubscriber`, `OrderTransition`, `OrderStatus` | Seul écrivain du statut : `OrderStatusMarkingStore` (ADR 0004). Gardes métier en PHP. |
+| Paiement factice | `PaymentGatewayInterface`, `FakePaymentGateway`, `FakePaymentController`, `OrderPaymentService`, `PaymentResult` | Derrière l'interface : migration possible vers Stripe sans toucher aux contrôleurs. Trois issues simulées : succès, échec, abandon. |
+| Post-paiement | `OrderPaidSubscriber` (`workflow.order_process.completed.pay`) | Décrément atomique du stock, puis e-mail de confirmation mis en file. |
+| E-mails et Messenger | `TemplatedEmail` (`emails/order_confirmation`), transport `async` (Doctrine), service `worker` | E-mails asynchrones ; le worker doit être redémarré après modification (`docker compose restart worker`). Échecs : transport `failed`. |
+| Back-office | `/admin` : `DashboardController`, `ProductCrudController`, `CategoryCrudController`, `UserCrudController`, `OrderCrudController`, `AdminOrderTransitions`, `StockAdjuster` | EasyAdmin 5, réservé à `ROLE_ADMIN`. Commandes en lecture seule, avec transitions ship / cancel / refund. Stock ajusté par action relative sous verrou. |
+
+## Règles clés
+
+- **Identifiants** : UUIDv7 (`Symfony\Component\Uid\UuidV7`) pour `User`, `Product`, `Order` (stockés en `BINARY(16)`) ; `int` auto-incrémenté pour `Category` et `OrderItem` (ADR 0001).
+- **Montants** : entiers en centimes (`int`), jamais de `float`. Prix TTC. Livraison offerte : le total est la somme des lignes.
+- **Images** : seul le nom de fichier est stocké (`imageFilename`, `VARCHAR(255)`). Les fichiers sont dans `public/uploads/products/`, servis par nginx.
+- **Snapshot de commande** : `OrderItem` copie `productName`, `productImage` et `unitPriceInCents` au moment de l'achat (ADR 0003).
+- **Statut** : jamais de `setStatus()`. Le statut ne change que par les transitions de `order_process`. Les dates `paidAt` / `shippedAt` sont posées par le marking store (ADR 0004).
+- **Stock** (ADR 0006) : pas de réservation au panier. Contrôle sans verrou au checkout. Au paiement : verrouillage `SELECT … FOR UPDATE` des produits, triés par identifiant, puis garde `pay` ; rupture → transition `cancel`. Décrément conditionnel (`UPDATE … WHERE stock >= :quantité`) dans l'abonné. Pas de remise en stock au remboursement.
+- **Idempotence du paiement** : `OrderPaymentService::confirm()` ne fait rien si la commande n'est plus `pending_payment` sous verrou.
+- **Migrations uniquement** : pas de `doctrine:schema:update --force`.
+
+## Cycle de vie de la commande
+
+Le diagramme reproduit `config/packages/workflow.yaml` (`state_machine`, `initial_marking: cart`). Les noms de transitions sont portés par l'enum `App\Enum\OrderTransition`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> cart
+    cart --> pending_payment : checkout
+    pending_payment --> paid : pay
+    paid --> shipped : ship
+    paid --> refunded : refund
+    shipped --> refunded : refund
+    cart --> cancelled : cancel
+    pending_payment --> cancelled : cancel
+```
+
+Gardes (`OrderGuardSubscriber`) : `checkout` exige au moins une ligne, un client rattaché, un e-mail et une adresse de livraison ; `pay` refuse si un produit a disparu, est désactivé ou n'est plus en quantité suffisante.
+
+Aucune commande `cart` n'est persistée : la commande naît au checkout, dans une transaction, directement en `pending_payment` (ADR 0005). Une seule commande `pending_payment` par client.
+
+## Parcours de paiement
+
+```text
+Checkout (CheckoutController → CheckoutService::placeOrder)
+  → Order pending_payment
+  → PaymentGatewayInterface::startPayment() (FakePaymentGateway : URL de simulation)
+  → FakePaymentController (succès | échec | abandon)
+      succès  → OrderPaymentService::confirm() → transition pay
+                → OrderPaidSubscriber : décrément du stock, e-mail (file async)
+      échec   → retour au checkout (message flash), commande inchangée
+      abandon → OrderPaymentService::abandon() → transition cancel
+```
+
+Le panier en session n'est vidé qu'après un paiement réussi (ADR 0005).
+
+## Index des ADR
+
+Rédigés par l'agent `architecte`. Dossier : `docs/architecture/decisions/`.
+
+| N° | Titre | Statut |
+|---|---|---|
+| 0001 | [Identifiants UUIDv7 et montants en centimes entiers](decisions/0001-uuid-v7-et-montants-en-centimes.md) | Accepté (2026-12-03) |
+| 0002 | [Classification des produits](decisions/0002-classification-des-produits.md) | Accepté (2026-12-03), option B : enum `InstrumentFamily` + `Category` plate |
+| 0003 | [Snapshot de commande et immutabilité](decisions/0003-snapshot-de-commande-et-immutabilite.md) | Accepté (2026-12-03) |
+| 0004 | [Statut de commande piloté par le workflow](decisions/0004-statut-de-commande-pilote-par-le-workflow.md) | Accepté (2026-12-03), révisé à l'étape 9 |
+| 0005 | [Workflow `order_process` et cycle de vie de la commande](decisions/0005-workflow-order-process-et-cycle-de-vie-de-la-commande.md) | Accepté (2026-12-03) |
+| 0006 | [Contrôle du stock et concurrence](decisions/0006-controle-du-stock-et-concurrence.md) | Accepté (2026-12-03) |
+| 0007 | [Formulaires HTML : FormType et DTO mutable](decisions/0007-formulaires-html-formtype-et-dto-mutable.md) | Accepté (2026-12-03) |
+
+## Points ouverts
+
+Voir `.claude/MEMORY.md`, section « Points ouverts » : sécurité en préproduction (`trusted_proxies`, HSTS, CSP complète), webhook Stripe futur, risque de survente résiduel entre deux clients en attente de paiement (ADR 0006).
