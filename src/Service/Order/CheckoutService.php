@@ -94,7 +94,8 @@ class CheckoutService
 
         $this->entityManager->wrapInTransaction(function () use ($user, $order): void {
             // Un seul paiement en attente par client : les précédentes sont annulées (aucun stock réservé).
-            foreach ($this->orderRepository->findPendingPaymentForUser($user) as $pending) {
+            // Lecture sous verrou : deux checkouts concurrents du même client sont sérialisés.
+            foreach ($this->orderRepository->findPendingPaymentForUser($user, true) as $pending) {
                 $this->transitions->apply($pending, OrderTransition::Cancel);
             }
 

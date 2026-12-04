@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\CheckoutType;
+use App\Payment\PaymentGatewayInterface;
 use App\Service\CartService;
 use App\Service\Order\CheckoutService;
 use App\Service\Order\Exception\CartChangedException;
@@ -23,6 +24,7 @@ final class CheckoutController extends AbstractController
     public function __construct(
         private readonly CheckoutService $checkout,
         private readonly CartService $cart,
+        private readonly PaymentGatewayInterface $paymentGateway,
     ) {
     }
 
@@ -56,8 +58,7 @@ final class CheckoutController extends AbstractController
 
             $this->addFlash('success', \sprintf('Commande %s enregistrée : elle est en attente de paiement.', $order->getReference()));
 
-            // Étape 10 : redirection vers la passerelle de paiement.
-            return $this->redirectToRoute('app_account_order_show', ['id' => $order->getId()]);
+            return $this->redirect($this->paymentGateway->startPayment($order));
         }
 
         return $this->render('checkout/index.html.twig', [

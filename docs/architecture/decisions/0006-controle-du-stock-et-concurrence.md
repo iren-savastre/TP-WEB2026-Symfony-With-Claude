@@ -21,6 +21,10 @@ Le panier en session ne réserve rien (étape 8). `CLAUDE.md` §4.3 impose que l
 5. **Remboursement** (`refund`) : **pas de remise en stock automatique** dans cette version (un instrument retourné doit être contrôlé ; l'administrateur ajuste le stock à la main).
 6. Plafond de quantité : `CartService` plafonne aussi chaque ligne à **99** (`CartService::MAX_QUANTITY_PER_LINE`), valeur déjà imposée par `OrderItem::snapshot()` (ADR 0001) ; sans ce plafond, un panier à 120 exemplaires ferait échouer le checkout par une exception technique.
 
+### Complément (audit de l'étape 10) : verrou de la commande et idempotence
+
+Le statut lu en mémoire peut être périmé (une autre requête a déjà payé) : deux `confirm()` décrémentaient le stock deux fois, et un `confirm()` périmé pouvait faire passer une commande `paid` à `cancelled`. Dans la transaction de `confirm()` (et de `abandon()`), l'ordre de verrouillage est désormais **constant : la commande d'abord** (`refresh($order, PESSIMISTIC_WRITE)`, qui relit aussi le statut), **puis les produits** (`lockForOrder`). Le statut est revérifié sous verrou : s'il n'est plus `pending_payment`, `confirm()` renvoie `PaymentResult::AlreadyProcessed` et `abandon()` renvoie `false`, **sans transition ni effet de bord** (ni stock, ni e-mail) : les deux opérations sont idempotentes. Même principe au checkout : `findPendingPaymentForUser($user, true)` lit sous `FOR UPDATE` dans la transaction, ce qui sérialise deux checkouts concurrents du même client (un seul `pending_payment`). Le contrôleur redirige le propriétaire vers le détail de la commande avec un message « déjà traitée » (la 404 reste pour les autres).
+
 ## Conséquences
 
 - Survente impossible au paiement : deux paiements concurrents sur la dernière pièce sont sérialisés par le verrou ; le second voit `stock = 0`, sa commande est annulée sans débit.

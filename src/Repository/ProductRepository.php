@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Dto\Catalog\CatalogQuery;
+use App\Entity\Order;
 use App\Entity\Product;
 use App\Enum\ProductSort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -97,6 +100,52 @@ class ProductRepository extends ServiceEntityRepository
             ->getQuery()
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
+    }
+
+    /**
+     * Verrouille (SELECT … FOR UPDATE) et relit les produits des lignes d'une commande, triés par id
+     * pour un ordre de verrouillage constant (pas d'interblocage). À appeler dans une transaction.
+     *
+     * @return list<Product>
+     */
+    public function lockForOrder(Order $order): array
+    {
+        $ids = [];
+        foreach ($order->getItems() as $item) {
+            $product = $item->getProduct();
+            if (null !== $product) {
+                $ids[$product->getId()->toRfc4122()] = $product->getId()->toBinary();
+            }
+        }
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', array_values($ids), ArrayParameterType::BINARY)
+            ->orderBy('p.id', 'ASC')
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
+    }
+
+    /**
+     * Décrément atomique du stock : renvoie false (rien n'est modifié) si le stock est insuffisant.
+     * L'UPDATE DQL ne met pas à jour l'identity map : faire refresh() des entités déjà chargées.
+     */
+    public function decrementStock(Uuid $id, int $quantity): bool
+    {
+        return 1 === (int) $this->createQueryBuilder('p')
+            ->update()
+            ->set('p.stock', 'p.stock - :quantity')
+            ->where('p.id = :id')
+            ->andWhere('p.stock >= :quantity')
+            ->setParameter('quantity', $quantity)
+            ->setParameter('id', $id->toBinary(), ParameterType::BINARY)
+            ->getQuery()
+            ->execute();
     }
 
     /**

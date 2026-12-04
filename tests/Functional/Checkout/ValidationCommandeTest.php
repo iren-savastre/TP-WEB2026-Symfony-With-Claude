@@ -233,12 +233,12 @@ final class ValidationCommandeTest extends WebTestCase
         self::assertSame(OrderStatus::PendingPayment, $commande->getStatus());
         self::assertSame(14997, $commande->getTotalInCents());
         self::assertSame($utilisateur->getEmail(), $commande->getCustomerEmail());
-        self::assertResponseRedirects('/mon-compte/commandes/'.$commande->getId()->toRfc4122(), 302);
+        self::assertResponseRedirects('/paiement/simulation/'.$commande->getId()->toRfc4122(), 302);
 
         $client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.flash-success', $commande->getReference());
-        self::assertSelectorTextContains('body', 'En attente de paiement');
+        self::assertSelectorTextContains('body', 'Simulation');
     }
 
     public function testLeStockEstIntactApresLaValidation(): void

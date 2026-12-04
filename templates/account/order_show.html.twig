@@ -38,4 +38,8 @@
     </dl>
 
     {% include 'order/_summary.html.twig' %}
+
+    {% if is_granted('ORDER_PAY', order) %}
+        <p><a class="button" href="{{ path('app_fake_payment', {id: order.id}) }}">Payer cette commande</a></p>
+    {% endif %}
 {% endblock %}

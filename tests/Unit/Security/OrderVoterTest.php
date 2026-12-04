@@ -15,7 +15,10 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
+use Symfony\Component\Security\Core\Authorization\Voter\RoleHierarchyVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
+use Symfony\Component\Security\Core\Role\RoleHierarchy;
 use Symfony\Component\Workflow\Marking;
 
 final class OrderVoterTest extends TestCase
@@ -24,7 +27,10 @@ final class OrderVoterTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->voter = new OrderVoter();
+        // Gestionnaire réel avec hiérarchie : ROLE_SUPER_ADMIN hérite de ROLE_ADMIN.
+        $this->voter = new OrderVoter(new AccessDecisionManager([
+            new RoleHierarchyVoter(new RoleHierarchy(['ROLE_SUPER_ADMIN' => ['ROLE_ADMIN'], 'ROLE_ADMIN' => ['ROLE_USER']])),
+        ]));
     }
 
     /**
@@ -71,6 +77,13 @@ final class OrderVoterTest extends TestCase
         $admin = $this->utilisateur(['ROLE_ADMIN']);
 
         self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($admin, OrderVoter::VIEW, $this->commande($this->utilisateur())));
+    }
+
+    public function testUnAdministrateurParHierarchieDeRolesPeutConsulterToutesLesCommandes(): void
+    {
+        $superAdmin = $this->utilisateur(['ROLE_SUPER_ADMIN']);
+
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote($superAdmin, OrderVoter::VIEW, $this->commande($this->utilisateur())));
     }
 
     public function testUnAnonymeNePeutRienFaire(): void

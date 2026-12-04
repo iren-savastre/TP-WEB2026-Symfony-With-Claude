@@ -117,8 +117,9 @@ final class OrderProcessWorkflowTest extends KernelTestCase
         $this->transitions->apply($commande, OrderTransition::Checkout);
         self::assertSame(OrderStatus::PendingPayment, $commande->getStatus());
 
-        $this->transitions->apply($commande, OrderTransition::Pay);
-        self::assertSame(OrderStatus::Paid, $commande->getStatus());
+        // La transition « pay » déclenche l'abonné (stock en base, e-mail) : elle est testée avec la base
+        // (paiement de bout en bout). Ici, la commande est portée à « paid » par le marking store seul.
+        $commande = $this->commandeAuStatut(OrderStatus::Paid);
         self::assertNotNull($commande->getPaidAt(), 'paidAt est posé par le marking store.');
 
         $this->transitions->apply($commande, OrderTransition::Ship);

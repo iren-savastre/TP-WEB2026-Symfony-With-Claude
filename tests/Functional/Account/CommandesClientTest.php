@@ -11,6 +11,9 @@ use App\Factory\OrderFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\CatalogDonneesTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -41,6 +44,29 @@ final class CommandesClientTest extends WebTestCase
         $client->request('GET', '/mon-compte/commandes');
 
         self::assertResponseRedirects('/connexion', 302);
+    }
+
+    public function testLHistoriqueExigeUneAuthentificationCompleteEtPasSeulementRememberMe(): void
+    {
+        $client = static::createClient();
+        $utilisateur = UserFactory::createOne();
+        $commande = $this->commande($utilisateur, OrderStatus::Paid);
+
+        $fabrique = self::getContainer()->get('session.factory');
+        \assert($fabrique instanceof SessionFactoryInterface);
+        $session = $fabrique->createSession();
+        $session->start();
+        $session->set('_security_main', serialize(new RememberMeToken($utilisateur, 'main')));
+        $session->save();
+        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+
+        $client->request('GET', '/mon-compte');
+        self::assertResponseIsSuccessful('Le remember_me suffit pour le tableau de bord.');
+
+        foreach (['/mon-compte/commandes', '/mon-compte/commandes/'.$commande->getId()->toRfc4122()] as $url) {
+            $client->request('GET', $url);
+            self::assertResponseRedirects('/connexion', 302, 'Reconnexion exigée : '.$url);
+        }
     }
 
     public function testListeVideInviteAParcourirLeCatalogue(): void

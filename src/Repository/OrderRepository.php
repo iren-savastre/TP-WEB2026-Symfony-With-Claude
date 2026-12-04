@@ -9,6 +9,8 @@ use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -23,19 +25,26 @@ class OrderRepository extends ServiceEntityRepository
 
     /**
      * Commandes en attente de paiement d'un client.
+     * Avec $forUpdate (dans une transaction uniquement) : SELECT … FOR UPDATE et relecture des colonnes,
+     * pour sérialiser deux checkouts concurrents du même client.
      *
      * @return list<Order>
      */
-    public function findPendingPaymentForUser(User $user): array
+    public function findPendingPaymentForUser(User $user, bool $forUpdate = false): array
     {
-        return $this->createQueryBuilder('o')
+        $query = $this->createQueryBuilder('o')
             ->andWhere('o.user = :user')
             ->andWhere('o.status = :status')
             ->setParameter('user', $user->getId(), 'uuid')
             ->setParameter('status', OrderStatus::PendingPayment)
             ->orderBy('o.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->getQuery();
+
+        if ($forUpdate) {
+            $query->setLockMode(LockMode::PESSIMISTIC_WRITE)->setHint(Query::HINT_REFRESH, true);
+        }
+
+        return $query->getResult();
     }
 
     /**
