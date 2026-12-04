@@ -45,7 +45,7 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
   - `server_tokens off;` (nginx expose encore sa version).
   - Pas de vérification d'e-mail : énumération possible à l'inscription (message « compte déjà existant »), risque accepté.
   - Exiger `IS_AUTHENTICATED_FULLY` pour les actions sensibles (paiement, profil).
-- CSRF stateless : connexion, inscription et déconnexion exigent JavaScript (contrôleur Stimulus `csrf-protection`).
+- CSRF stateless : connexion, inscription et déconnexion exigent JavaScript (contrôleur Stimulus `csrf-protection`). Piège (bug corrigé le 2026-12-04 sur le paiement) : tout jeton listé dans `stateless_token_ids` doit être dans un input `data-controller="csrf-protection"` ou `name="_csrf_token"`, sinon pas de double-submit et Symfony le refuse après une connexion (anti-rétrogradation) ; garde-fou : `JetonsCsrfStatelessGabaritsTest`. Les tests fonctionnels n'exécutent pas le JS : ce type de bug n'apparaît qu'en navigateur.
 - Paiement (audit étape 10), à traiter plus tard :
   - Futur webhook Stripe : vérifier la signature `Stripe-Signature` (secret hors dépôt), idempotence (`event.id` unique, `payment_intent` sur `Order`), contrôler montant/devise/`order_id`, ne jamais confirmer sur la seule URL de retour ; rupture après capture → remboursement ou `capture_method: manual`.
   - F2 accepté : `InsufficientStockException` (filet de sécurité) donne une 500, avec rollback complet.

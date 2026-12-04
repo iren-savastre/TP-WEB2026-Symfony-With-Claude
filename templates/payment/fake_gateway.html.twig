@@ -17,7 +17,9 @@
         <h2 id="issues">Choisir l'issue du paiement</h2>
         {% for issue, label in {succes: 'Simuler un succès', echec: 'Simuler un échec (fonds insuffisants)', abandon: 'Simuler un abandon'} %}
             <form method="post" action="{{ path('app_fake_payment_issue', {id: order.id, issue: issue}) }}" data-controller="csrf-protection" style="display:inline">
-                <input type="hidden" name="_token" value="{{ csrf_token('fake_payment') }}">
+                {# data-controller sur le champ : le script csrf-protection ne repère que input[data-controller="csrf-protection"] ou input[name="_csrf_token"].
+                   Sans lui, pas de double-submit ; or la connexion en a utilisé un, et Symfony refuse alors le repli sur l'en-tête Origin (protection anti-rétrogradation). #}
+                <input type="hidden" name="_token" value="{{ csrf_token('fake_payment') }}" data-controller="csrf-protection">
                 <button type="submit" class="button" data-turbo-submits-with="Traitement…">{{ label }}</button>
             </form>
         {% endfor %}
