@@ -56,21 +56,8 @@ final class AccesTest extends WebTestCase
         self::assertSelectorTextContains('dl', 'client@example.com');
     }
 
-    private function routeAdminExiste(): bool
-    {
-        $client = static::createClient();
-        $client->request('GET', '/admin');
-        static::ensureKernelShutdown();
-
-        return 404 !== $client->getResponse()->getStatusCode();
-    }
-
     public function testAdminRedirigeVersConnexionEnAnonyme(): void
     {
-        if (!$this->routeAdminExiste()) {
-            self::markTestSkipped("La route /admin n'existe pas avant l'étape 11 (EasyAdmin) : l'access_control ne peut pas être exercé.");
-        }
-
         $client = static::createClient();
 
         $client->request('GET', '/admin');
@@ -80,10 +67,6 @@ final class AccesTest extends WebTestCase
 
     public function testAdminInterditAuRoleUser(): void
     {
-        if (!$this->routeAdminExiste()) {
-            self::markTestSkipped("La route /admin n'existe pas avant l'étape 11 (EasyAdmin) : l'access_control ne peut pas être exercé.");
-        }
-
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 

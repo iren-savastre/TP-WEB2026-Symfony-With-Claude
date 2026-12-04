@@ -15,7 +15,7 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Traductions prévues dans un second temps : anglais et néerlandais.
 
-**État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. La stack Docker (`compose.yaml`, `docker/`), le squelette Symfony 7.4 `webapp` et les bundles du §2.2 sont installés (Vich et Liip configurés à la main dans `config/packages/`) ; le modèle de données existe (entités, enums, migration ; schéma dans `docs/architecture/database-schema.md`, ADR dans `docs/architecture/decisions/`) ; les §4.2 à §4.4 décrivent l'architecture **cible** (panier, workflow `order_process`, paiement, back-office pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
+**État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 
 **Commandes depuis Claude Code (Git Bash sous Windows) :** lancer Docker depuis WSL, sans passer la commande par une variable shell : `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 --cd /home/webdev/TP-WEB2026-Symfony-With-Claude -- docker compose exec -T php <commande>`. Sur ce poste, phpMyAdmin est sur le port 8081 (`PHPMYADMIN_PORT=8081`, 8080 étant pris par un Apache local).
 
@@ -25,33 +25,21 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 En mode développement, **toutes les briques importantes tournent dans des conteneurs Docker isolés** orchestrés via `compose.yaml` (`docker compose`), avec une séparation stricte entre le serveur HTTP et le runtime PHP :
 
 ### 2.1 Services Docker (`compose.yaml`)
-Cinq services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). Détail : `compose.yaml` et `docs/devops/docker-setup.md` (à créer).
+Services : voir `compose.yaml`. Piège : le service `worker` (`messenger:consume async`) doit être redémarré après toute modification du code.
 
 ### 2.2 Stack Applicative
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
 - **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
 - **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
-- **Gestion des Images :** `VichUploaderBundle` + `LiipImagineBundle` pour la génération de miniatures, stockées dans `public/uploads/products/`.
-- **Back-office :** `EasyAdminBundle` 5.
-- **Données de démo :** `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (factories), en dépendances `--dev`.
 
 ---
 
 ## 3. Commandes Utiles (Référence Agent — Exécution via le conteneur `php`)
-Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exécutées **à l'intérieur du conteneur `php`** (`docker compose exec php ...`) :
+Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) s'exécutent **à l'intérieur du conteneur `php`** (`docker compose exec php ...`, wrapper WSL au §1) ; jamais `symfony serve`.
 
-- **Démarrer la stack Docker :** `docker compose up -d --build`
-- **Accès aux interfaces de dev :**
-  - Site Symfony (via Nginx) : `http://localhost:8000`
-  - phpMyAdmin : `http://localhost:8080`
-  - Mailpit (Emails) : `http://localhost:8025`
-- **Installer une dépendance Composer :** `docker compose exec php composer require <package>`
-- **Linter le conteneur, Twig et YAML :** `docker compose exec php php bin/console lint:container && docker compose exec php php bin/console lint:twig templates/ && docker compose exec php php bin/console lint:yaml config/`
-- **Migrations :** `docker compose exec php php bin/console make:migration` puis `docker compose exec php php bin/console doctrine:migrations:migrate -n`
-- **Recharger la base de démo (Fixtures Foundry) :** `docker compose exec php php bin/console doctrine:fixtures:load -n`
-- **Vérifier le Workflow de commande :** `docker compose exec php php bin/console workflow:dump order_process` (graphe au format DOT ; `debug:config framework workflows` pour la configuration)
-- **Lancer les tests :** `docker compose exec php php bin/phpunit`
-- **Lancer un seul test :** `docker compose exec php php bin/phpunit tests/Chemin/VersTest.php` ou `docker compose exec php php bin/phpunit --filter nomDeLaMethode`
+- **Interfaces de dev :** site `http://localhost:8000`, phpMyAdmin `http://localhost:8081` sur ce poste, Mailpit `http://localhost:8025`.
+- **Avant de livrer :** `lint:container`, `lint:twig templates/`, `lint:yaml config/`, puis `bin/phpunit`.
+- **Workflow de commande :** `php bin/console workflow:dump order_process`.
 
 ---
 
@@ -84,7 +72,7 @@ Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exé
 
 ## 5. Conventions de Code & Bonnes Pratiques Symfony 7.4 / PHP 8.5+
 1. **Contrôleurs maigres (Thin Controllers) :** Un contrôleur ne contient aucune logique métier ni requête Doctrine complexe. Il délègue aux Services ou Handlers.
-2. **Validation automatique des entrées :** Utiliser les attributs Symfony 7 (`#[MapRequestPayload]`, `#[MapQueryString]`, `#[MapEntity]`) associés à des DTOs en `readonly class` validés par `Symfony\Component\Validator\Constraints`.
+2. **Validation des entrées (ADR 0007) :** formulaires HTML en `FormType` + DTO mutable ; `#[MapRequestPayload]` / `#[MapQueryString]` + DTO `readonly class` validés par `Symfony\Component\Validator\Constraints`, réservés aux API et aux paramètres d'URL ; `#[MapEntity]` pour charger les entités.
 3. **Injection de dépendances :** Utiliser exclusivement la promotion de propriétés dans le constructeur (`private readonly ...`). Utiliser `#[Autowire]` ou `#[AutowireIterator]` si nécessaire.
 
 ---
@@ -119,7 +107,7 @@ Mémoire partagée et versionnée (décisions, préférences, points ouverts) �
 
 ## 9. Documentation de référence
 
-À lire seulement quand la tâche le demande. **Ces fichiers ne sont pas encore rédigés** : les créer (agent `redacteur-docs` ; ADR de `decisions/` : agent `architecte`) au fur et à mesure que les éléments correspondants existent.
+À lire seulement quand la tâche le demande. Seuls `database-schema.md` et les ADR de `decisions/` existent : créer les autres (agent `redacteur-docs` ; ADR de `decisions/` : agent `architecte`) au fur et à mesure que les éléments correspondants existent.
 - Architecture : `docs/architecture/overview.md`
 - Schéma BDD : `docs/architecture/database-schema.md`
 - Décisions : `docs/architecture/decisions/`
