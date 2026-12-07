@@ -28,8 +28,15 @@ final class ImagesLiipImagineTest extends WebTestCase
 
     private const IMAGE = 'clarinette-la.jpg';
 
+    /** Vrai si le test a copié l'image source (public/uploads/ est ignoré par git, donc absent en CI). */
+    private bool $imageCopiee = false;
+
     protected function tearDown(): void
     {
+        if ($this->imageCopiee) {
+            unlink(\dirname(__DIR__, 3).'/public/uploads/products/'.self::IMAGE);
+            $this->imageCopiee = false;
+        }
         // Supprime la miniature générée par le test (public/media/ est ignoré par git).
         foreach (['product_thumb', 'product_detail'] as $filtre) {
             $fichier = \dirname(__DIR__, 3).'/public/media/cache/'.$filtre.'/'.self::IMAGE;
@@ -43,7 +50,13 @@ final class ImagesLiipImagineTest extends WebTestCase
     public function testUneImageTeleverseeEstResolue(): void
     {
         $client = static::createClient();
-        self::assertFileExists(\dirname(__DIR__, 3).'/public/uploads/products/'.self::IMAGE, 'Prérequis : image de démonstration présente.');
+        $racine = \dirname(__DIR__, 3);
+        $cible = $racine.'/public/uploads/products/'.self::IMAGE;
+        if (!is_file($cible)) {
+            // Copie depuis les sources versionnées des fixtures (cas d'un clone neuf, comme en CI).
+            self::assertTrue(copy($racine.'/src/DataFixtures/images/'.self::IMAGE, $cible), 'Copie de l\'image de démonstration.');
+            $this->imageCopiee = true;
+        }
 
         $client->request('GET', '/media/cache/resolve/product_thumb/'.self::IMAGE);
 
