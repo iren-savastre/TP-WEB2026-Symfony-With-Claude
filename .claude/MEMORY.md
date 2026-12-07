@@ -6,14 +6,13 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-07 10:32** — Branche `feature/12-qualite-securite`. **Étape 12 terminée, en attente de commit** (fiche `documentation-dev/2026-12-07_10-32_Etape-12-qualite-securite.md`) : tests du testeur interrompu vérifiés et commités (`d82c83d`) ; correctifs d'audit M1 (`allow_if` ROLE_ADMIN + IS_AUTHENTICATED_FULLY), M2 (ports `127.0.0.1`), F1 (flash EasyAdmin échappés), F2 (image ≤ 4000 px), F3 (`Product::STOCK_MAX`, position ≤ 65 535), montants admin en centimes, avec tests de non-régression ; PHPStan niveau 6 à 0 erreur sans baseline ; `verificateur` OK (431 tests, 1468 assertions). Prochaine étape : étape 13 (CI et préproduction), sur une nouvelle branche après commit ; commencer par les reportés de l'audit ci-dessous.
 - **2026-12-07 13:08** — Branche `feature/13-ci-preproduction`. **Étape 13 (partie CI + préparation préprod) terminée, en attente de commit** (fiche `documentation-dev/2026-12-07_13-08_Etape-13-CI-et-preproduction.md`) : audit ciblé préprod, CI GitHub Actions, Dockerfile multi-étapes + `compose.prod.yaml`, nginx prod durci, trusted_proxies/hosts, sessions persistantes, F4, F6 (canal `admin`), F5 accepté, `docs/devops/vps-preprod.md` ; `verificateur` OK (462 tests, 1601 assertions). Prochaine action : commit, push et vérifier le premier passage de la CI sur GitHub ; déploiement quand un VPS existera.
+- **2026-12-07 15:40** — Branche `feature/13-ci-preproduction`, tout est commité et poussé (`6e3ac9b`, `9985b2b`, `339022a`). **CI GitHub verte** (run 47845195871) après deux correctifs : `php bin/phpunit` (scripts `bin/` versionnés sans bit d'exécution, commits Windows) et image de démo copiée par le test (`public/uploads` ignoré par git). Piège : un test ne doit jamais supposer la présence de fichiers sous `public/uploads/` ; les logs GitHub ne sont pas lisibles sans `gh` (absent du poste) → reproduire sur un clone neuf dans `var/`. Prochaine action : pull request vers `main`.
 
 ## À faire
 
 Étapes terminées : cochées dans `PLAN.md`.
 
-- [ ] Vérifier le premier passage réel de la CI sur GitHub (jamais exécutée, composants vérifiés en local seulement).
 - [ ] Déploiement de préproduction quand un VPS sera disponible (procédure : `docs/devops/vps-preprod.md`) ; confirmer sur place l'IP source vue par nginx (`172.30.0.1`, `TRUSTED_PROXIES`) et le comportement derrière le vrai reverse proxy.
 
 ## Décisions
