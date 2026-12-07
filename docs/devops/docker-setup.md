@@ -7,11 +7,11 @@ Source de vérité : `compose.yaml` (projet `ecommerce-sandbox`) et le dossier `
 | Service | Image / build | Rôle | Port hôte |
 |---|---|---|---|
 | `nginx` | `nginx:1.27-alpine` | Sert `public/` et transmet le PHP à `php:9000` (FastCGI). Sert aussi `public/uploads/products/` directement. | `NGINX_PORT` (défaut `8000`) |
-| `php` | `docker/php/Dockerfile` (`php:8.5-fpm`) | PHP-FPM et CLI : Composer, Symfony Console, PHPUnit. Extensions `intl`, `pdo_mysql`, `zip`, `gd`, `opcache`. | aucun |
+| `php` | `docker/php/Dockerfile`, cible `dev` (`php:8.5-fpm`) | PHP-FPM et CLI : Composer, Symfony Console, PHPUnit. Extensions `intl`, `pdo_mysql`, `zip`, `gd`, `opcache`. | aucun |
 | `worker` | même build que `php` (image `ecommerce-sandbox-php`) | Consommateur Messenger : `php bin/console messenger:consume async -vv --time-limit=3600 --memory-limit=256M`. Redémarre automatiquement (`restart: unless-stopped`). | aucun |
 | `database` | `mariadb:11.4` | Base applicative `app` (défaut) et base de test `app_test`. Healthcheck `healthcheck.sh`. | aucun (non publié) |
 | `phpmyadmin` | `phpmyadmin:5` | Interface web de la base (`PMA_HOST=database`). | `PHPMYADMIN_PORT` (défaut `8081`) |
-| `mailer` | `axllent/mailpit:latest` | Capture des e-mails. Interface web ; SMTP `mailer:1025` uniquement sur le réseau Docker. | `MAILPIT_PORT` (défaut `8025`) |
+| `mailer` | `axllent/mailpit:v1.34.1` (version épinglée) | Capture des e-mails. Interface web ; SMTP `mailer:1025` uniquement sur le réseau Docker. | `MAILPIT_PORT` (défaut `8025`) |
 
 Accès depuis l'hôte : site `http://localhost:8000`, phpMyAdmin `http://localhost:8081` sur ce poste, Mailpit `http://localhost:8025`.
 
@@ -121,3 +121,31 @@ Les e-mails sont envoyés par `MAILER_DSN=smtp://mailer:1025` et s'affichent sur
 - **Comportement inattendu après modification de code** : `docker compose exec php bin/console cache:clear` ; redémarrer `worker` si le code est consommé par Messenger.
 - **Base de test introuvable** : appliquer la commande ponctuelle de la section « Base de test `app_test` ».
 - **Base applicative accessible sans publier le port MariaDB** : via phpMyAdmin, ou `docker compose exec database mariadb -u app -p` (le mot de passe est `DB_PASSWORD`).
+
+## Dockerfile multi-étapes et contexte de build (étape 13)
+
+`docker/php/Dockerfile` contient plusieurs cibles ; le **contexte de build est la racine du dépôt** (filtré par `.dockerignore` : ni `.git`, ni `vendor`, ni `.env.local*`, ni `var/`, ni uploads).
+
+| Cible | Usage | Contenu |
+|---|---|---|
+| `dev` | `compose.yaml` (`php`, `worker`) | PHP 8.5 FPM + extensions, Composer, git, utilisateur aligné sur l'hôte. Le code est monté, pas copié : comportement inchangé. |
+| `build` | étape intermédiaire | `composer install --no-dev --optimize-autoloader --classmap-authoritative --no-scripts`, `composer dump-env prod`, `importmap:install`, `asset-map:compile`, `assets:install`, `cache:warmup`. |
+| `prod` | `compose.prod.yaml` (`php`, `worker`) | Code et cache embarqués, `docker/php/php.prod.ini`, ni Composer ni git, utilisateur `www-data`. |
+| `nginx-prod` | `compose.prod.yaml` (`nginx`) | nginx qui embarque `public/` (assets compilés) et `docker/nginx/prod/default.conf.template`. |
+
+Versions épinglées : `mlocati/php-extension-installer:2.13.4`, `axllent/mailpit:v1.34.1`, `nginx:1.27-alpine`, `mariadb:11.4`. Le nginx de dev porte aussi `server_tokens off`.
+
+```bash
+docker build -f docker/php/Dockerfile --target prod -t ecommerce-preprod-php .
+```
+
+`compose.prod.yaml` (préproduction, autonome) est décrit dans `docs/devops/vps-preprod.md`.
+
+## Intégration continue (GitHub Actions)
+
+Fichier : `.github/workflows/ci.yml`, déclenché sur chaque `push` et `pull_request`. Les actions sont épinglées par SHA de commit.
+
+- Job `tests` : `shivammathur/setup-php` (PHP 8.5, extensions `intl`, `pdo_mysql`, `gd`, `zip`, `opcache`...), service MariaDB 11.4, cache Composer, puis `composer validate --strict --no-check-publish`, `composer install`, `lint:container`, `lint:twig templates/`, `lint:yaml config/`, création de la base `app_test` (suffixe `_test` ajouté par Doctrine en env `test`), `doctrine:migrations:migrate`, `doctrine:schema:validate`, `cache:warmup` (env test, requis par PHPStan : `containerXmlPath`), `vendor/bin/phpstan analyse`, `bin/phpunit`. `DATABASE_URL` est fournie en variable d'environnement du job (identifiants jetables de la base éphémère).
+- Job `image-prod` : `docker build --target prod` et `--target nginx-prod`, `lint:container` en `APP_ENV=prod` dans l'image (vérifie que le build `--no-dev` compile), contrôle de l'absence de Composer/git/dépendances de dev et de l'utilisateur non root, `nginx -t` sur le gabarit rendu.
+
+La CI ne déploie rien.

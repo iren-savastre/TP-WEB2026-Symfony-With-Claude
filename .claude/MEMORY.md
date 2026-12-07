@@ -6,17 +6,19 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-04 15:54** — Branche `feature/12-qualite-securite` (étape 11 + correctif CSRF paiement commités en `0941a91`). Étape 12 commencée : docs (`redacteur-docs`, commitées en `258f79e`), audit `auditeur-securite` (0 critique, 0 élevée), `testeur` interrompu (PC éteint).
 - **2026-12-07 10:32** — Branche `feature/12-qualite-securite`. **Étape 12 terminée, en attente de commit** (fiche `documentation-dev/2026-12-07_10-32_Etape-12-qualite-securite.md`) : tests du testeur interrompu vérifiés et commités (`d82c83d`) ; correctifs d'audit M1 (`allow_if` ROLE_ADMIN + IS_AUTHENTICATED_FULLY), M2 (ports `127.0.0.1`), F1 (flash EasyAdmin échappés), F2 (image ≤ 4000 px), F3 (`Product::STOCK_MAX`, position ≤ 65 535), montants admin en centimes, avec tests de non-régression ; PHPStan niveau 6 à 0 erreur sans baseline ; `verificateur` OK (431 tests, 1468 assertions). Prochaine étape : étape 13 (CI et préproduction), sur une nouvelle branche après commit ; commencer par les reportés de l'audit ci-dessous.
+- **2026-12-07 13:08** — Branche `feature/13-ci-preproduction`. **Étape 13 (partie CI + préparation préprod) terminée, en attente de commit** (fiche `documentation-dev/2026-12-07_13-08_Etape-13-CI-et-preproduction.md`) : audit ciblé préprod, CI GitHub Actions, Dockerfile multi-étapes + `compose.prod.yaml`, nginx prod durci, trusted_proxies/hosts, sessions persistantes, F4, F6 (canal `admin`), F5 accepté, `docs/devops/vps-preprod.md` ; `verificateur` OK (462 tests, 1601 assertions). Prochaine action : commit, push et vérifier le premier passage de la CI sur GitHub ; déploiement quand un VPS existera.
 
 ## À faire
 
 Étapes terminées : cochées dans `PLAN.md`.
 
-- [ ] Reportés de l'audit étape 12 (avant préproduction, étape 13) : **F4** `liip_imagine` `data_root: public` → restreindre à `public/uploads/products` (adapter les gabarits) ; **F5** images remplacées/supprimées toujours servies (`delete_on_update/remove: false`, voulu pour l'historique) → purge des orphelins ou acceptation documentée ; **F6** aucune trace des actions admin → canal Monolog dédié ou `audit_trail` en prod ; `trusted_proxies` (sinon cookies sans `Secure` derrière le proxy HTTPS : gravité moyenne), `trusted_hosts`, `server_tokens off`, `APP_ENV=prod`, retirer `/admin/_ea_ui_kit`.
-- [ ] Mettre en place la CI GitHub Actions (préproduction)
+- [ ] Vérifier le premier passage réel de la CI sur GitHub (jamais exécutée, composants vérifiés en local seulement).
+- [ ] Déploiement de préproduction quand un VPS sera disponible (procédure : `docs/devops/vps-preprod.md`) ; confirmer sur place l'IP source vue par nginx (`172.30.0.1`, `TRUSTED_PROXIES`) et le comportement derrière le vrai reverse proxy.
 
 ## Décisions
+
+- Choix de l'utilisateur (étape 13, 2026-12-07) : pas encore de VPS → préproduction **préparée seulement** ; F5 (images remplacées toujours servies) **accepté et documenté** ; F6 par **canal Monolog `admin`** (JSON sur stderr en prod) ; CI avec **setup-php + service MariaDB** (pas les images Docker du projet pour les tests). `compose.prod.yaml` autonome (pas un override) ; sessions dans `%kernel.share_dir%/sessions` (par environnement : volume sur `var/share` entier).
 
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
@@ -36,6 +38,8 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
 - Choix de l'utilisateur (étape 9) : livraison vers **FR, BE, LU, NL** ; **livraison offerte** (total = somme des lignes, pas de frais de port) ; **pas d'expiration** automatique des commandes `pending_payment` ; e-mails via Messenger asynchrone avec un **service `worker` Docker** (`messenger:consume`) à ajouter par `devops` avant l'étape 10 (2026-12-03).
 
 ## Points ouverts
+
+- Étape 13 : `App\Entity\Order::items` trie avec `"ASC"` (dépréciation Doctrine, utiliser `SortDirection`), non corrigé. `composer dump-env prod` embarque les valeurs de `.env` (mot de passe de dev non secret), écrasées par les vraies variables. Le worker prod redémarre en boucle tant que les migrations ne sont pas appliquées (migrer avant `up -d`).
 
 - Garde `pay` (relevé par `testeur`, 2026-12-07) : si un même produit figure sur deux lignes d'une commande, la garde compare chaque ligne au stock sans les cumuler ; seul le décrément atomique détecte la rupture → `InsufficientStockException` (500, rollback correct) au lieu d'une annulation propre. Inatteignable via `CheckoutService` (une ligne par produit) ; documenté dans `OrderPaidSubscriberTest`.
 

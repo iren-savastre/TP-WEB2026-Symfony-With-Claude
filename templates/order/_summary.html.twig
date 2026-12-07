@@ -14,7 +14,7 @@
             <tr>
                 <td class="cart-product">
                     {% if item.productImage %}
-                        <img src="{{ ('/uploads/products/' ~ item.productImage) | imagine_filter('product_thumb') }}"
+                        <img src="{{ item.productImage | imagine_filter('product_thumb') }}"
                              alt="" width="64" height="64" loading="lazy">
                     {% else %}
                         <div class="no-image cart-no-image" aria-hidden="true"></div>

@@ -1,19 +1,26 @@
 monolog:
     channels: # To see all channels, run bin/console debug:autowiring logger
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - admin # Journal d'audit des actions du back-office (voir App\Service\Admin\AdminAuditLogger)
 
 when@dev:
     monolog:
         handlers:
+            admin:
+                type: stream
+                path: "%kernel.logs_dir%/admin.log"
+                level: info
+                channels: [admin]
+                formatter: monolog.formatter.json
             main:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
                 level: debug
-                channels: ["!event"]
+                channels: ["!event", "!admin"]
             console:
                 type: console
                 process_psr_3_messages: false
-                channels: ["!event", "!doctrine", "!console"]
+                channels: ["!event", "!doctrine", "!console", "!admin"]
 
 when@test:
     monolog:
@@ -23,7 +30,7 @@ when@test:
                 action_level: error
                 handler: nested
                 excluded_http_codes: [404, 405]
-                channels: ["!event"]
+                channels: ["!event", "!admin"]
             nested:
                 type: stream
                 path: "%kernel.logs_dir%/%kernel.environment%.log"
@@ -32,12 +39,21 @@ when@test:
 when@prod:
     monolog:
         handlers:
+            # Audit admin : JSON sur stderr (collecté par Docker comme les autres journaux, sans fichier
+            # à faire tourner ni à protéger). Toujours émis (pas de fingers_crossed), distinguable par
+            # « channel »: « admin ». Jamais de secret ni de donnée client dans ce canal.
+            admin:
+                type: stream
+                path: php://stderr
+                level: info
+                channels: [admin]
+                formatter: monolog.formatter.json
             main:
                 type: fingers_crossed
                 action_level: error
                 handler: nested
                 excluded_http_codes: [404, 405]
-                channels: ["!deprecation"]
+                channels: ["!deprecation", "!admin"]
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
             nested:
                 type: stream
@@ -47,9 +63,6 @@ when@prod:
             console:
                 type: console
                 process_psr_3_messages: false
-                channels: ["!event", "!doctrine"]
-            deprecation:
-                type: stream
-                channels: [deprecation]
-                path: php://stderr
-                formatter: monolog.formatter.json
+                channels: ["!event", "!doctrine", "!admin"]
+            # Pas de handler « deprecation » en production : les dépréciations (bruit sans action
+            # possible à l'exécution) sont surveillées en dev et en CI, pas dans les journaux de prod.

@@ -1,7 +1,7 @@
 <article class="card">
     <a class="card-link" href="{{ path('app_product_show', {id: product.id}) }}">
         {% if product.imageFilename %}
-            <img src="{{ ('/uploads/products/' ~ product.imageFilename) | imagine_filter('product_thumb') }}"
+            <img src="{{ product.imageFilename | imagine_filter('product_thumb') }}"
                  alt="{{ product.name }}" width="300" height="300" loading="lazy">
         {% else %}
             <div class="no-image" role="img" aria-label="Pas de photo pour {{ product.name }}">Pas de photo</div>

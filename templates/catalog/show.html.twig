@@ -12,7 +12,7 @@
     <article class="detail">
         <div>
             {% if product.imageFilename %}
-                <img src="{{ ('/uploads/products/' ~ product.imageFilename) | imagine_filter('product_detail') }}"
+                <img src="{{ product.imageFilename | imagine_filter('product_detail') }}"
                      alt="{{ product.name }}" width="800" height="800">
             {% else %}
                 <div class="no-image" role="img" aria-label="Pas de photo pour {{ product.name }}">Pas de photo</div>

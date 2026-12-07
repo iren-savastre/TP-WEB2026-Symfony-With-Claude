@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Catalog;
 
 use App\Entity\Product;
+use App\Service\Admin\AdminAuditLogger;
 use App\Service\Catalog\Exception\StockAdjustmentException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +19,7 @@ class StockAdjuster
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly AdminAuditLogger $audit,
     ) {
     }
 
@@ -29,10 +31,12 @@ class StockAdjuster
     public function adjust(Product $product, int $delta): int
     {
         // Pas d'exception dans la transaction : elle fermerait l'EntityManager.
-        $newStock = $this->entityManager->wrapInTransaction(function () use ($product, $delta): ?int {
+        $ancienStock = null;
+        $newStock = $this->entityManager->wrapInTransaction(function () use ($product, $delta, &$ancienStock): ?int {
             $this->entityManager->refresh($product, LockMode::PESSIMISTIC_WRITE);
 
-            $stock = $product->getStock() + $delta;
+            $ancienStock = $product->getStock();
+            $stock = $ancienStock + $delta;
             if ($stock < 0 || $stock > Product::STOCK_MAX) {
                 return null;
             }
@@ -50,6 +54,12 @@ class StockAdjuster
 
             throw new StockAdjustmentException($message);
         }
+
+        $this->audit->info('stock_adjust', 'Product', $product->getId()->toRfc4122(), [
+            'delta' => $delta,
+            'stock_before' => $ancienStock,
+            'stock_after' => $newStock,
+        ]);
 
         return $newStock;
     }

@@ -3,7 +3,11 @@ framework:
     secret: '%env(APP_SECRET)%'
 
     # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    session:
+        # Sessions sur disque dans var/share/sessions (volume persistant) : elles survivent au
+        # redéploiement de l'image (panier et authentification conservés).
+        handler_id: session.handler.native_file
+        save_path: '%kernel.share_dir%/sessions'
 
     rate_limiter:
         # Inscription : au plus 10 soumissions par heure et par adresse IP.
@@ -20,3 +24,14 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+when@prod:
+    framework:
+        # Reverse proxy HTTPS devant nginx : sans cela, Request::isSecure() est faux (cookies sans
+        # « Secure », URL en http) et les limiteurs voient l'IP du proxy.
+        # CONDITION DE SÉCURITÉ : le port nginx ne doit être joignable que par le reverse proxy, sinon
+        # n'importe quel client pourrait forger X-Forwarded-For et contourner les limiteurs de débit.
+        trusted_proxies: '%env(TRUSTED_PROXIES)%'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-host']
+        # Expression régulière ANCRÉE, ex. '^boutique\.example\.com$' (protège contre un en-tête Host forgé).
+        trusted_hosts: ['%env(TRUSTED_HOSTS)%']

@@ -9,7 +9,7 @@
 parameters:
     # Boutique fictive : identité de l'expéditeur des e-mails transactionnels.
     app.shop_name: 'Maison Anche & Ivoire'
-    app.shop_email: 'boutique@example.com'
+    app.shop_email: '%env(SHOP_EMAIL)%'
 
 services:
     # default configuration for services in *this* file
@@ -24,3 +24,22 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+when@prod:
+    parameters:
+        # Le kit d'interface d'EasyAdmin est un outil de développement (déjà absent hors debug) ;
+        # désactivation explicite en production.
+        easyadmin.ui_kit.enabled: false
+
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        # Fixtures, Foundry et Story sont en --dev : absents de l'image de production (--no-dev).
+        App\:
+            resource: '../src/'
+            exclude:
+                - '../src/DataFixtures/'
+                - '../src/Factory/'
+                - '../src/Story/'

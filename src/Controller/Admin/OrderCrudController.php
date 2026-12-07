@@ -8,6 +8,7 @@ use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Enum\OrderStatus;
 use App\Enum\OrderTransition;
+use App\Service\Admin\AdminAuditLogger;
 use App\Service\Order\AdminOrderTransitions;
 use App\Service\Order\Exception\OrderTransitionException;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
@@ -45,6 +46,7 @@ final class OrderCrudController extends AbstractCrudController
         private readonly AdminOrderTransitions $adminTransitions,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly AdminUrlGenerator $adminUrlGenerator,
+        private readonly AdminAuditLogger $audit,
     ) {
     }
 
@@ -161,11 +163,21 @@ final class OrderCrudController extends AbstractCrudController
         $token = (string) $context->getRequest()->query->get('_token', '');
         if (!$this->csrfTokenManager->isTokenValid(new CsrfToken(self::CSRF_TOKEN_ID, $token))) {
             $this->addFlash('danger', 'Jeton de sécurité invalide : action annulée.');
+            $this->audit->refus('transition', 'Order', $order->getId()->toRfc4122(), [
+                'reference' => $order->getReference(),
+                'transition' => $transition->value,
+                'raison' => 'csrf_invalide',
+            ]);
         } else {
             try {
                 $this->adminTransitions->apply($order, $transition);
                 $this->addFlash('success', \sprintf($successMessage, $order->getReference()));
             } catch (OrderTransitionException $e) {
+                $this->audit->refus('transition', 'Order', $order->getId()->toRfc4122(), [
+                    'reference' => $order->getReference(),
+                    'transition' => $transition->value,
+                    'raison' => $e->getMessage(),
+                ]);
                 $this->addFlash('danger', \sprintf('Action refusée pour la commande %s : %s', $order->getReference(), $e->getMessage()));
             }
         }

@@ -1,0 +1,128 @@
+# CI = environnement de préproduction : lint + analyse statique + tests + migrations sur base éphémère,
+# puis vérification que l'image de production se construit et que son conteneur compile.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Lint, PHPStan, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: test
+      # Base éphémère du service ci-dessus. Doctrine ajoute le suffixe « _test » en env test :
+      # la base réellement utilisée est « app_test ». Mot de passe jetable propre à ce job.
+      DATABASE_URL: "mysql://root:ci_root_password@127.0.0.1:3306/app?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Installer PHP 8.5
+        uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: "8.5"
+          # Mêmes extensions que docker/php/Dockerfile (ctype, iconv, mbstring requis par Symfony)
+          extensions: intl, pdo_mysql, gd, zip, mbstring, ctype, iconv, opcache
+          ini-values: opcache.enable_cli=0, memory_limit=512M
+          coverage: none
+          tools: composer:v2
+
+      - name: Repérer le cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Valider composer.json et composer.lock
+        run: composer validate --strict --no-check-publish
+
+      - name: Installer les dépendances
+        run: composer install --prefer-dist --no-progress
+
+      - name: Lint du conteneur, de Twig et de YAML
+        run: |
+          php bin/console lint:container
+          php bin/console lint:twig templates/
+          php bin/console lint:yaml config/
+
+      - name: Base de test et migrations
+        run: |
+          php bin/console doctrine:database:create --if-not-exists
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:schema:validate
+
+      - name: PHPStan
+        run: |
+          # phpstan.dist.neon lit le conteneur de test compilé (containerXmlPath)
+          php bin/console cache:warmup
+          vendor/bin/phpstan analyse --no-progress
+
+      - name: PHPUnit
+        run: bin/phpunit
+
+  image-prod:
+    name: Image de production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Construire l'image php (cible prod, sans dépendances de dev)
+        run: docker build -f docker/php/Dockerfile --target prod -t ci-php-prod .
+
+      - name: Construire l'image nginx (cible nginx-prod)
+        run: docker build -f docker/php/Dockerfile --target nginx-prod -t ci-nginx-prod .
+
+      - name: Compiler le conteneur Symfony en prod
+        # Valeurs factices : seul le démarrage du noyau est vérifié (aucune connexion à la base).
+        run: |
+          docker run --rm \
+            -e APP_ENV=prod -e APP_DEBUG=0 \
+            -e APP_SECRET=ci-not-a-secret \
+            -e DATABASE_URL='mysql://ci:ci@127.0.0.1:3306/ci?serverVersion=11.4.0-MariaDB&charset=utf8mb4' \
+            -e MAILER_DSN='null://null' \
+            -e TRUSTED_HOSTS='^ci\.invalid$' \
+            -e TRUSTED_PROXIES=127.0.0.1 \
+            -e DEFAULT_URI='https://ci.invalid' \
+            -e SHOP_EMAIL='ci@ci.invalid' \
+            ci-php-prod php bin/console lint:container
+
+      - name: Vérifier l'image prod (pas de Composer, pas de dépendances de dev, utilisateur non root)
+        run: |
+          docker run --rm ci-php-prod sh -c '! command -v composer && ! command -v git && [ "$(id -u)" != 0 ] && [ ! -d vendor/phpunit ]'
+
+      - name: Vérifier la configuration nginx
+        # Hôte « php » factice : nginx résout fastcgi_pass au chargement de la configuration.
+        run: docker run --rm --add-host php:127.0.0.1 -e SERVER_NAME=ci.invalid ci-nginx-prod sh -c '/docker-entrypoint.d/20-envsubst-on-templates.sh && nginx -t'

@@ -7,6 +7,7 @@ namespace App\Service\Order;
 use App\Entity\Order;
 use App\Enum\OrderStatus;
 use App\Enum\OrderTransition;
+use App\Service\Admin\AdminAuditLogger;
 use App\Service\Order\Exception\OrderTransitionException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,6 +25,7 @@ class AdminOrderTransitions
     public function __construct(
         private readonly OrderTransitions $transitions,
         private readonly EntityManagerInterface $entityManager,
+        private readonly AdminAuditLogger $audit,
     ) {
     }
 
@@ -47,9 +49,12 @@ class AdminOrderTransitions
             throw new OrderTransitionException(\sprintf('La transition « %s » ne peut pas être déclenchée depuis le back-office.', $transition->value));
         }
 
+        $statutAvant = null;
+
         // Pas d'exception dans la transaction : elle fermerait l'EntityManager.
-        $refus = $this->entityManager->wrapInTransaction(function () use ($order, $transition): ?OrderTransitionException {
+        $refus = $this->entityManager->wrapInTransaction(function () use ($order, $transition, &$statutAvant): ?OrderTransitionException {
             $this->entityManager->refresh($order, LockMode::PESSIMISTIC_WRITE);
+            $statutAvant = $order->getStatus();
 
             try {
                 $this->transitions->apply($order, $transition);
@@ -64,6 +69,13 @@ class AdminOrderTransitions
         if (null !== $refus) {
             throw $refus;
         }
+
+        $this->audit->info('transition', 'Order', $order->getId()->toRfc4122(), [
+            'reference' => $order->getReference(),
+            'transition' => $transition->value,
+            'status_before' => $statutAvant?->value,
+            'status_after' => $order->getStatus()->value,
+        ]);
     }
 
     /** Libellé du statut obtenu après la transition (message flash). */

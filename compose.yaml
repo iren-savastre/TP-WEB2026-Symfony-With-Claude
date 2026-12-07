@@ -17,7 +17,9 @@ services:
 
   php:
     build:
-      context: ./docker/php
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
@@ -36,7 +38,9 @@ services:
   # redémarrer le worker : docker compose restart worker
   worker:
     build:
-      context: ./docker/php
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
@@ -86,7 +90,7 @@ services:
         condition: service_healthy
 
   mailer:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     # SMTP (1025) accessible uniquement depuis le réseau Docker (mailer:1025).

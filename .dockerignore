@@ -1,0 +1,34 @@
+# Contexte de build = racine du dépôt (docker/php/Dockerfile). Ne jamais embarquer de secret.
+.git
+.github
+.gitignore
+.gitattributes
+.idea
+.claude
+.editorconfig
+
+# Secrets et environnement local
+.env.local
+.env.local.php
+.env.*.local
+.env.test
+.env.dev
+
+# Générés / installés dans l'image
+vendor
+var
+public/bundles
+public/assets
+public/uploads/products/*
+public/media
+assets/vendor
+.phpunit.cache
+phpunit.xml
+
+# Hors exécution (le code de dev est monté en volume, pas copié)
+tests
+docs
+documentation-dev
+*.md
+docker/database
+compose*.yaml

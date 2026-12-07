@@ -1,11 +1,16 @@
 liip_imagine:
     driver: gd
 
-    # Les images sources (téléversées par Vich) sont lues depuis public/
+    # Filtre Twig en mode « lazy » : l'URL de résolution est générée sans traiter l'image au rendu
+    twig:
+        mode: lazy
+
+    # Les images sources (téléversées par Vich) ne sont lues que depuis public/uploads/products :
+    # les gabarits passent le nom de fichier seul à imagine_filter, rien d'autre de public/ n'est atteignable.
     loaders:
         default:
             filesystem:
-                data_root: "%kernel.project_dir%/public"
+                data_root: "%kernel.project_dir%/public/uploads/products"
 
     # Miniatures générées dans public/media/cache/ (ignoré par git)
     resolvers:

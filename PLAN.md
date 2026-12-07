@@ -154,8 +154,8 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `auditeur-securite` → `devops` → `verificateur`
 
-- [ ] GitHub Actions : installation, lints, migrations sur une base de test, PHPUnit à chaque push / pull request.
-- [ ] Déploiement sur VPS de préproduction (`docs/devops/vps-preprod.md`).
+- [x] GitHub Actions : installation, lints, migrations sur une base de test, PHPUnit à chaque push / pull request (`.github/workflows/ci.yml`, plus build de l'image prod ; à confirmer au premier push).
+- [ ] Déploiement sur VPS de préproduction (`docs/devops/vps-preprod.md`) — préparé (image prod, `compose.prod.yaml`, procédure), pas de VPS pour l'instant.
 
 ## Plus tard
 
