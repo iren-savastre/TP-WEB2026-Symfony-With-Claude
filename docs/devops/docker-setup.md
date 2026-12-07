@@ -10,17 +10,17 @@ Source de vérité : `compose.yaml` (projet `ecommerce-sandbox`) et le dossier `
 | `php` | `docker/php/Dockerfile` (`php:8.5-fpm`) | PHP-FPM et CLI : Composer, Symfony Console, PHPUnit. Extensions `intl`, `pdo_mysql`, `zip`, `gd`, `opcache`. | aucun |
 | `worker` | même build que `php` (image `ecommerce-sandbox-php`) | Consommateur Messenger : `php bin/console messenger:consume async -vv --time-limit=3600 --memory-limit=256M`. Redémarre automatiquement (`restart: unless-stopped`). | aucun |
 | `database` | `mariadb:11.4` | Base applicative `app` (défaut) et base de test `app_test`. Healthcheck `healthcheck.sh`. | aucun (non publié) |
-| `phpmyadmin` | `phpmyadmin:5` | Interface web de la base (`PMA_HOST=database`). | `PHPMYADMIN_PORT` (défaut `8080`) |
+| `phpmyadmin` | `phpmyadmin:5` | Interface web de la base (`PMA_HOST=database`). | `PHPMYADMIN_PORT` (défaut `8081`) |
 | `mailer` | `axllent/mailpit:latest` | Capture des e-mails. Interface web ; SMTP `mailer:1025` uniquement sur le réseau Docker. | `MAILPIT_PORT` (défaut `8025`) |
 
 Accès depuis l'hôte : site `http://localhost:8000`, phpMyAdmin `http://localhost:8081` sur ce poste, Mailpit `http://localhost:8025`.
 
 Les ports publiés (nginx, phpMyAdmin, Mailpit) sont liés à `127.0.0.1` : ils ne sont pas joignables depuis le réseau local. Si le port de la base était publié un jour, il devrait l'être aussi sur `127.0.0.1`.
 
-Sur ce poste, le port 8080 est occupé par un Apache local : phpMyAdmin est donc lancé sur `PHPMYADMIN_PORT=8081`. Les ports se surchargent par variables d'environnement, ou dans un fichier `.env.local` (non versionné) passé à Compose :
+Le port 8080 est occupé par un Apache local sur le poste de dev : phpMyAdmin publie donc **8081 par défaut** (`${PHPMYADMIN_PORT:-8081}` dans `compose.yaml`). Les ports se surchargent par variable d'environnement. Attention : Compose lit `.env` automatiquement, mais **pas** `.env.local` ; ce dernier ne sert que s'il est passé explicitement :
 
 ```bash
-PHPMYADMIN_PORT=8081 docker compose up -d
+PHPMYADMIN_PORT=8090 docker compose up -d
 # ou
 docker compose --env-file .env.local up -d
 ```

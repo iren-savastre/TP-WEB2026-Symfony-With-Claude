@@ -31,13 +31,13 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
 - Stock (ADR 0006) : contrôle sans verrou au checkout (lecture rafraîchie + total attendu) ; au paiement `SELECT … FOR UPDATE` trié, garde `pay` (rupture → `cancel`), décrément atomique conditionnel dans l'abonné `completed.pay` ; pas de remise en stock au remboursement ; panier plafonné à 99 par ligne (2026-12-03).
 - Formulaires HTML : `FormType` + DTO mutable (ADR 0007) ; `#[MapRequestPayload]` / `#[MapQueryString]` + DTO `readonly` réservés aux API et paramètres d'URL (2026-12-03).
 - Choix de l'utilisateur (étape 12) : **PHPStan seul** (niveau 6, extensions Symfony et Doctrine, `--dev`) ; **pas de PHP-CS-Fixer** (2026-12-04). Confirmé le 2026-12-07 : les 55 erreurs sont corrigées, **sans baseline** ; seules 3 exceptions ciblées et commentées dans `phpstan.dist.neon`. `containerXmlPath` pointe vers le conteneur de test : lancer `APP_ENV=test php bin/console cache:warmup` avant `vendor/bin/phpstan analyse` (à prévoir dans la CI).
+- phpMyAdmin publie **8081 par défaut** (`${PHPMYADMIN_PORT:-8081}` dans `compose.yaml`), car 8080 est pris par Apache sur ce poste ; choix de l'utilisateur. Piège : Compose lit `.env`, jamais `.env.local` sans `--env-file` (2026-12-07).
 - Couverture de tests (étape 12) : pas de mesure en pourcentage (ni pcov ni xdebug) ; l'utilisateur juge suffisant de tester les parties critiques demandées par `PLAN.md` (2026-12-07).
 - Choix de l'utilisateur (étape 9) : livraison vers **FR, BE, LU, NL** ; **livraison offerte** (total = somme des lignes, pas de frais de port) ; **pas d'expiration** automatique des commandes `pending_payment` ; e-mails via Messenger asynchrone avec un **service `worker` Docker** (`messenger:consume`) à ajouter par `devops` avant l'étape 10 (2026-12-03).
 
 ## Points ouverts
 
 - Garde `pay` (relevé par `testeur`, 2026-12-07) : si un même produit figure sur deux lignes d'une commande, la garde compare chaque ligne au stock sans les cumuler ; seul le décrément atomique détecte la rupture → `InsufficientStockException` (500, rollback correct) au lieu d'une annulation propre. Inatteignable via `CheckoutService` (une ligne par produit) ; documenté dans `OrderPaidSubscriberTest`.
-- `PHPMYADMIN_PORT=8081` n'est défini dans aucun fichier : sans `.env.local`, un `docker compose up` remet phpMyAdmin sur 8080 (pris par Apache sur ce poste).
 
 - Les fixtures ne décrémentent pas les stocks des commandes payées (voulu : le marking store est appelé sans événements).
 - Script d'init `app_test` non testé sur un volume MariaDB neuf.
