@@ -7,16 +7,19 @@ services:
   nginx:
     image: nginx:1.27-alpine
     ports:
-      - "${NGINX_PORT:-8000}:80"
+      - "127.0.0.1:${NGINX_PORT:-8000}:80"
     volumes:
       - ./:/var/www/html:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/nginx/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
     depends_on:
       - php
 
   php:
     build:
-      context: ./docker/php
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
@@ -30,6 +33,31 @@ services:
       database:
         condition: service_healthy
 
+  # Consommateur Messenger (e-mails asynchrones, etc.) : même image, code et environnement que php.
+  # Le code est monté : après modification d'un code consommé (handlers, templates d'e-mail...),
+  # redémarrer le worker : docker compose restart worker
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    image: ecommerce-sandbox-php
+    command: ["php", "bin/console", "messenger:consume", "async", "-vv", "--time-limit=3600", "--memory-limit=256M"]
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html
+    environment:
+      DATABASE_URL: "mysql://${DB_USER:-app}:${DB_PASSWORD:-app_dev_password}@database:3306/${DB_NAME:-app}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+      MAILER_DSN: "smtp://mailer:1025"
+    depends_on:
+      database:
+        condition: service_healthy
+      mailer:
+        condition: service_started
+
   database:
     image: mariadb:11.4
     environment:
@@ -39,8 +67,10 @@ services:
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_dev_password}
     volumes:
       - database_data:/var/lib/mysql
+      # Scripts d'init (volume neuf uniquement) : création de la base de test.
+      - ./docker/database/init:/docker-entrypoint-initdb.d:ro
     # Port non publié par défaut (3306 souvent occupé sur l'hôte). Accès via phpMyAdmin ou le réseau Docker.
-    # Pour l'exposer : ajouter "${DB_HOST_PORT:-3307}:3306".
+    # Pour l'exposer : ajouter "127.0.0.1:${DB_HOST_PORT:-3307}:3306".
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -53,15 +83,16 @@ services:
     environment:
       PMA_HOST: database
     ports:
-      - "${PHPMYADMIN_PORT:-8080}:80"
+      # 8081 par défaut : 8080 est pris par un Apache local sur le poste de dev.
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8081}:80"
     depends_on:
       database:
         condition: service_healthy
 
   mailer:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.34.1
     ports:
-      - "${MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
     # SMTP (1025) accessible uniquement depuis le réseau Docker (mailer:1025).
 
 volumes:

@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }}{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_account') }}">Mon compte</a> ›
+        <a href="{{ path('app_account_orders') }}">Mes commandes</a> ›
+        <span aria-current="page">{{ order.reference }}</span>
+    </nav>
+
+    <h1>Commande {{ order.reference }}</h1>
+
+    <dl>
+        <dt>Statut</dt>
+        <dd><span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></dd>
+        <dt>Passée le</dt>
+        <dd>{{ order.createdAt|date('d/m/Y à H:i') }}</dd>
+        {% if order.paidAt %}
+            <dt>Payée le</dt>
+            <dd>{{ order.paidAt|date('d/m/Y à H:i') }}</dd>
+        {% endif %}
+        {% if order.shippedAt %}
+            <dt>Expédiée le</dt>
+            <dd>{{ order.shippedAt|date('d/m/Y à H:i') }}</dd>
+        {% endif %}
+        {% set address = order.shippingAddress %}
+        {% if address %}
+            <dt>Adresse de livraison</dt>
+            <dd>
+                {{ address.fullName }}<br>
+                {{ address.street }}<br>
+                {% if address.streetComplement %}{{ address.streetComplement }}<br>{% endif %}
+                {{ address.postalCode }} {{ address.city }}<br>
+                {{ address.countryCode|country_label }}
+            </dd>
+        {% endif %}
+    </dl>
+
+    {% include 'order/_summary.html.twig' %}
+
+    {% if is_granted('ORDER_PAY', order) %}
+        <p><a class="button" href="{{ path('app_fake_payment', {id: order.id}) }}">Payer cette commande</a></p>
+    {% endif %}
+{% endblock %}

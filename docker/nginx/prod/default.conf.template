@@ -1,0 +1,92 @@
+# Nginx de préproduction/production : sert public/ et délègue le PHP à php-fpm (php:9000).
+# ${SERVER_NAME} est substitué au démarrage (envsubst) ; les autres $variables sont celles de nginx.
+
+server_tokens off;
+
+# HSTS seulement si le reverse proxy a transmis X-Forwarded-Proto: https
+map $http_x_forwarded_proto $hsts {
+    https   "max-age=300";
+    default "";
+}
+
+# Serveur par défaut : toute requête dont le Host n'est pas le nôtre (scan par IP, Host forgé) est
+# coupée sans réponse. /healthz sert au healthcheck Docker (requête locale, Host quelconque).
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log off;
+
+    location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 444;
+    }
+}
+
+server {
+    listen 80;
+    server_name ${SERVER_NAME};
+    root /var/www/html/public;
+
+    # Adresse réelle du client pour les journaux nginx. Le reverse proxy HTTPS est sur l'hôte : nginx
+    # le voit venir de la passerelle du réseau Docker (172.30.0.1, sous-réseau fixé dans
+    # compose.prod.yaml). À adapter si le proxy est ailleurs. Ne PAS élargir à 0.0.0.0/0.
+    set_real_ip_from 172.30.0.1;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    # Images produit : 2 Mo (php.prod.ini) ; marge pour l'enveloppe multipart.
+    client_max_body_size 3M;
+
+    include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/hsts.conf;
+
+    # Assets AssetMapper : noms versionnés par empreinte, cache longue durée.
+    location /assets/ {
+        try_files $uri =404;
+        access_log off;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        include /etc/nginx/snippets/security-headers.conf;
+        include /etc/nginx/snippets/hsts.conf;
+    }
+
+    # Fichiers produits servis directement par nginx (volume en lecture seule)
+    location /uploads/products/ {
+        try_files $uri =404;
+        access_log off;
+        expires 7d;
+        add_header Cache-Control "public";
+        include /etc/nginx/snippets/security-headers.conf;
+        include /etc/nginx/snippets/hsts.conf;
+    }
+
+    location / {
+        try_files $uri /index.php$is_args$args;
+    }
+
+    # Seul le front controller est exécuté
+    location ~ ^/index\.php(/|$) {
+        fastcgi_pass php:9000;
+        fastcgi_split_path_info ^(.+\.php)(/.*)$;
+        include fastcgi_params;
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        # Adresse du pair direct (passerelle du proxy) et non celle recalculée par real_ip :
+        # Symfony applique lui-même sa confiance (TRUSTED_PROXIES) sur X-Forwarded-*.
+        fastcgi_param REMOTE_ADDR $realip_remote_addr;
+        internal;
+    }
+
+    # Tout autre .php est refusé
+    location ~ \.php$ {
+        return 404;
+    }
+
+    error_log /var/log/nginx/error.log;
+    access_log /var/log/nginx/access.log;
+}

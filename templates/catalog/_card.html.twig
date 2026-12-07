@@ -1,0 +1,17 @@
+<article class="card">
+    <a class="card-link" href="{{ path('app_product_show', {id: product.id}) }}">
+        {% if product.imageFilename %}
+            <img src="{{ product.imageFilename | imagine_filter('product_thumb') }}"
+                 alt="{{ product.name }}" width="300" height="300" loading="lazy">
+        {% else %}
+            <div class="no-image" role="img" aria-label="Pas de photo pour {{ product.name }}">Pas de photo</div>
+        {% endif %}
+        <h3>{{ product.name }}</h3>
+    </a>
+    <p class="muted">
+        {{ product.brand ?? product.category.name }}{% if product.yearOfManufacture %} · {{ product.yearOfManufacture }}{% endif %}
+    </p>
+    <p><span class="badge">{{ product.condition.label }}</span></p>
+    <p class="price">{{ product.priceInCents | price }}</p>
+    {% if product.stock <= 0 %}<p class="soldout">Épuisé</p>{% endif %}
+</article>

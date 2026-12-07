@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue{% endblock %}
+
+{% block body %}
+    <h1>Catalogue</h1>
+
+    <form class="filters" method="get" action="{{ path('app_catalog') }}">
+        <div>
+            <label for="f-famille">Famille</label>
+            <select id="f-famille" name="famille">
+                <option value="">Toutes</option>
+                {% for family in families %}
+                    <option value="{{ family.value }}"{% if query.famille == family %} selected{% endif %}>{{ family.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="f-categorie">Catégorie</label>
+            <select id="f-categorie" name="categorie">
+                <option value="">Toutes</option>
+                {% for category in categories %}
+                    <option value="{{ category.slug }}"{% if query.categorie == category.slug %} selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="f-tri">Tri</label>
+            <select id="f-tri" name="tri">
+                {% for sort in sorts %}
+                    <option value="{{ sort.value }}"{% if query.tri == sort %} selected{% endif %}>{{ sort.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="button" type="submit">Filtrer</button>
+        <a href="{{ path('app_catalog') }}">Réinitialiser</a>
+    </form>
+
+    <p class="muted" aria-live="polite">{{ page.total }} article{{ page.total > 1 ? 's' : '' }}</p>
+
+    {% if page.products is empty %}
+        <p>Aucun article ne correspond à votre recherche.</p>
+    {% else %}
+        <div class="grid">
+            {% for product in page.products %}
+                {% include 'catalog/_card.html.twig' %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if page.pageCount > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if page.page > 1 %}
+                <a rel="prev" href="{{ path('app_catalog', query.toRouteParams | merge({page: page.page - 1})) }}">&larr; Précédente</a>
+            {% endif %}
+            <span>Page {{ page.page }} sur {{ page.pageCount }}</span>
+            {% if page.page < page.pageCount %}
+                <a rel="next" href="{{ path('app_catalog', query.toRouteParams | merge({page: page.page + 1})) }}">Suivante &rarr;</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

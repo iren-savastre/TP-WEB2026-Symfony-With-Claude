@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Enum\InstrumentFamily;
+use App\Tests\Support\CatalogDonneesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Uid\UuidV7;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
+
+final class CatalogueTest extends WebTestCase
+{
+    use CatalogDonneesTrait;
+    use Factories;
+    use ResetDatabase;
+
+    public function testAccueilAfficheLeNomDeLaBoutiqueEtLesDernieresArrivees(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit(['name' => 'Clarinette Buffet']);
+
+        $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.brand', 'Maison Anche & Ivoire');
+        self::assertSelectorTextContains('.grid', 'Clarinette Buffet');
+    }
+
+    public function testCatalogueVideAfficheUnMessageEtAucuneCarte(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/catalogue');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('article.card');
+        self::assertSelectorTextContains('body', 'Aucun article');
+    }
+
+    public function testPaginationDouzeCartesPuisLeReste(): void
+    {
+        $client = static::createClient();
+        for ($i = 1; $i <= 14; ++$i) {
+            $this->creerProduit(['name' => 'Article '.$i]);
+        }
+
+        $crawler = $client->request('GET', '/catalogue');
+        self::assertResponseIsSuccessful();
+        self::assertCount(12, $crawler->filter('article.card'), 'La page 1 contient 12 cartes.');
+        self::assertSelectorTextContains('.pagination', 'Page 1 sur 2');
+
+        $crawler = $client->request('GET', '/catalogue?page=2');
+        self::assertResponseIsSuccessful();
+        self::assertCount(2, $crawler->filter('article.card'), 'La page 2 contient les 2 restantes.');
+    }
+
+    public function testFiltreParFamilleEtParCategorie(): void
+    {
+        $client = static::createClient();
+        $becs = $this->creerCategorie('Becs');
+        $this->creerProduit(['name' => 'Bec clarinette', 'category' => $becs, 'family' => InstrumentFamily::Clarinet]);
+        $this->creerProduit(['name' => 'Piano droit', 'family' => InstrumentFamily::Piano]);
+
+        $crawler = $client->request('GET', '/catalogue?famille=piano');
+        self::assertCount(1, $crawler->filter('article.card'));
+        self::assertSelectorTextContains('.grid', 'Piano droit');
+
+        $crawler = $client->request('GET', '/catalogue?categorie=becs');
+        self::assertCount(1, $crawler->filter('article.card'));
+        self::assertSelectorTextContains('.grid', 'Bec clarinette');
+    }
+
+    public function testTriParPrixAfficheDansLOrdreAttendu(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit(['name' => 'Moyen', 'priceInCents' => 5000]);
+        $this->creerProduit(['name' => 'Cher', 'priceInCents' => 90000]);
+        $this->creerProduit(['name' => 'Pas cher', 'priceInCents' => 990]);
+
+        $crawler = $client->request('GET', '/catalogue?tri=prix-croissant');
+        self::assertSame(
+            ['Pas cher', 'Moyen', 'Cher'],
+            $crawler->filter('article.card h3')->each(static fn ($n): string => trim($n->text())),
+            'Ordre croissant incorrect.',
+        );
+
+        $crawler = $client->request('GET', '/catalogue?tri=prix-decroissant');
+        self::assertSame(
+            ['Cher', 'Moyen', 'Pas cher'],
+            $crawler->filter('article.card h3')->each(static fn ($n): string => trim($n->text())),
+            'Ordre décroissant incorrect.',
+        );
+    }
+
+    public function testProduitInactifAbsentDuCatalogueEtFicheEn404(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit(['name' => 'Visible']);
+        $inactif = $this->creerProduit(['name' => 'Caché', 'active' => false]);
+
+        $client->request('GET', '/catalogue');
+        self::assertSelectorTextContains('.grid', 'Visible');
+        self::assertSelectorTextNotContains('.grid', 'Caché');
+
+        $client->request('GET', '/catalogue/'.$inactif->getId());
+        self::assertResponseStatusCodeSame(404, 'Un produit inactif ne doit pas être consultable.');
+    }
+
+    public function testStockZeroAfficheEpuise(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit(['name' => 'Rupture', 'stock' => 0]);
+
+        $client->request('GET', '/catalogue');
+
+        self::assertSelectorTextContains('article.card .soldout', 'Épuisé');
+    }
+
+    public function testProduitEnStockNAffichePasEpuise(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit(['name' => 'Disponible', 'stock' => 10]);
+
+        $client->request('GET', '/catalogue');
+
+        self::assertSelectorNotExists('.soldout');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function urlsInvalides(): iterable
+    {
+        yield 'famille invalide' => ['/catalogue?famille=tuba'];
+        yield 'tri invalide' => ['/catalogue?tri=au-hasard'];
+        yield 'page zéro' => ['/catalogue?page=0'];
+        yield 'page négative' => ['/catalogue?page=-2'];
+        yield 'page non numérique' => ['/catalogue?page=abc'];
+        yield 'catégorie invalide' => ['/catalogue?categorie=Mauvaise%20Cat'];
+    }
+
+    #[DataProvider('urlsInvalides')]
+    public function testParametresInvalidesRenvoient404(string $url): void
+    {
+        $client = static::createClient();
+        $this->creerProduit();
+
+        $client->request('GET', $url);
+
+        self::assertResponseStatusCodeSame(404, 'Paramètre invalide : '.$url);
+    }
+
+    public function testPageHorsPlageRenvoie404(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit();
+
+        $client->request('GET', '/catalogue?page=2');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testDetailProduitAfficheNomEtPrixFormate(): void
+    {
+        $client = static::createClient();
+        $produit = $this->creerProduit(['name' => 'Piano à queue', 'priceInCents' => 1234567, 'family' => InstrumentFamily::Piano]);
+
+        $client->request('GET', '/catalogue/'.$produit->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Piano à queue');
+        self::assertSelectorTextContains('.price-large', "12\u{202F}345,67\u{00A0}€");
+    }
+
+    public function testDetailUuidInexistantRenvoie404(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/catalogue/'.new UuidV7());
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testDetailChaineNonUuidRenvoie404(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/catalogue/pas-un-uuid');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testProduitSansImageAfficheLeRepliPasDePhoto(): void
+    {
+        $client = static::createClient();
+        $produit = $this->creerProduit(['name' => 'Sans photo', 'imageFilename' => null]);
+
+        $client->request('GET', '/catalogue');
+        self::assertSelectorTextContains('article.card .no-image', 'Pas de photo');
+
+        $client->request('GET', '/catalogue/'.$produit->getId());
+        self::assertSelectorTextContains('.detail .no-image', 'Pas de photo');
+    }
+}

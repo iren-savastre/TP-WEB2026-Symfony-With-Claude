@@ -4,25 +4,58 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-01** — Branche `feature/03-devops-docker`. Étape 1 faite : `compose.yaml` + `docker/` (php 8.5-fpm UID 1000, nginx, MariaDB 11.4, phpMyAdmin, Mailpit), stack démarrée et vérifiée (`verificateur` OK ; lints/PHPUnit non exécutables sans squelette). Sur ce poste, lancer avec `PHPMYADMIN_PORT=8081` (8080 pris par Apache). Commandes Docker depuis Claude Code : `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 --cd /home/webdev/TP-WEB2026-Symfony-With-Claude -- docker compose ...`. Prochaine étape : étape 2 (squelette Symfony, agent `dev-symfony`).
-- **2026-12-01** — Branche `feature/02-repare-with-doctor`. `PLAN.md` mis à jour : étape 0 cochée, relevé du poste de dev ajouté. À corriger avant l'étape 1 : ports **8080 (Apache) et 3306 (MariaDB local) occupés** dans WSL, `core.autocrlf` non défini, extensions PHP CLI `intl`/`mbstring`/`xml`/`pdo_mysql` absentes dans WSL.
-- **2026-12-01** — Branche `feature/01-choice-instruments`. Choix de l'étape 0 (instruments, public cible, langues) reportés depuis le `README.md` dans `CLAUDE.md` §1 et dans « Décisions » ; `CLAUDE.md` renvoie aussi au cahier des charges et à `PLAN.md`. Prochaine étape : étape 1 (stack Docker, agent `devops`).
+Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
+
+- **2026-12-07 13:08** — Branche `feature/13-ci-preproduction`. **Étape 13 (partie CI + préparation préprod) terminée, en attente de commit** (fiche `documentation-dev/2026-12-07_13-08_Etape-13-CI-et-preproduction.md`) : audit ciblé préprod, CI GitHub Actions, Dockerfile multi-étapes + `compose.prod.yaml`, nginx prod durci, trusted_proxies/hosts, sessions persistantes, F4, F6 (canal `admin`), F5 accepté, `docs/devops/vps-preprod.md` ; `verificateur` OK (462 tests, 1601 assertions). Prochaine action : commit, push et vérifier le premier passage de la CI sur GitHub ; déploiement quand un VPS existera.
+- **2026-12-07 15:40** — Branche `feature/13-ci-preproduction`, tout est commité et poussé (`6e3ac9b`, `9985b2b`, `339022a`). **CI GitHub verte** (run 47845195871) après deux correctifs : `php bin/phpunit` (scripts `bin/` versionnés sans bit d'exécution, commits Windows) et image de démo copiée par le test (`public/uploads` ignoré par git). Piège : un test ne doit jamais supposer la présence de fichiers sous `public/uploads/` ; les logs GitHub ne sont pas lisibles sans `gh` (absent du poste) → reproduire sur un clone neuf dans `var/`. Prochaine action : pull request vers `main`.
 
 ## À faire
 
-- [x] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
-- [ ] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
-- [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
-- [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
-- [ ] Mettre en place la CI GitHub Actions (préproduction)
+Étapes terminées : cochées dans `PLAN.md`.
+
+- [ ] Déploiement de préproduction quand un VPS sera disponible (procédure : `docs/devops/vps-preprod.md`) ; confirmer sur place l'IP source vue par nginx (`172.30.0.1`, `TRUSTED_PROXIES`) et le comportement derrière le vrai reverse proxy.
 
 ## Décisions
+
+- Choix de l'utilisateur (étape 13, 2026-12-07) : pas encore de VPS → préproduction **préparée seulement** ; F5 (images remplacées toujours servies) **accepté et documenté** ; F6 par **canal Monolog `admin`** (JSON sur stderr en prod) ; CI avec **setup-php + service MariaDB** (pas les images Docker du projet pour les tests). `compose.prod.yaml` autonome (pas un override) ; sessions dans `%kernel.share_dir%/sessions` (par environnement : volume sur `var/share` entier).
 
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
 - Étape 0 (source : `README.md`, commit 85e5d00) : famille d'instruments **clarinettes et pianos** (instruments et matériel) ; public cible : passionnés de musique et collectionneurs d'instruments rares ; traductions futures : anglais et néerlandais (2026-12-01).
+- `declare(strict_types=1);` : obligatoire dans les fichiers PHP écrits ou maintenus par le projet ; exception pour les fichiers régénérés automatiquement par Symfony (ex. `config/reference.php`, réécrit à chaque réchauffage du cache) (2026-12-03).
+- Recettes Flex : configuration Docker désactivée (`extra.symfony.docker = false`) pour que `compose.yaml` reste maîtrisé à la main (2026-12-03).
 - Traçabilité : la session principale (jamais un sous-agent) rédige une fiche `documentation-dev/` par action ou enchaînement, selon `_modele.md`, à partir des comptes rendus « Fin de mission » normalisés des agents ; `redacteur-docs` se limite à `docs/` et `README.md` (2026-11-30).
+- Modèle de données (règles imposées, ADR 0001) : UUIDv7 générés au constructeur et stockés en `BINARY(16)` pour `User`, `Product`, `Order` ; `int` auto pour `Category` et `OrderItem` ; montants en centimes `int` non signés, prix TTC ; table `customer_order` (`order` est réservé) ; schéma dans `docs/architecture/database-schema.md` (2026-12-03).
+- Choix de l'utilisateur (étape 4) : classification **option B** (enum `InstrumentFamily` clarinette/piano + entité `Category` plate, ADR 0002) ; champs « collection » sur `Product` : marque, année de fabrication (facultative), état (neuf / occasion / restauré) ; prix **TTC** sans TVA détaillée ; commande **réservée aux clients connectés** (2026-12-03).
+- Étape 9 — statut piloté par le workflow (ADR 0004 accepté, ADR 0003 accepté) : marking store `App\Workflow\OrderStatusMarkingStore` (service), seul écrivain du statut via la méthode privée `Order::changeStatus()` qui pose aussi `paidAt` / `shippedAt` ; aucun setter public ; `OrderFactory` rejoue le chemin par le marking store (MockClock), plus de réflexion sur `status` (2026-12-03).
+- Étape 9 — `order_process` (ADR 0005) : transitions `checkout` (cart→pending_payment), `pay`, `ship`, `cancel` (cart|pending_payment→cancelled), `refund` (paid|shipped→refunded), noms portés par l'enum `OrderTransition` ; gardes métier en PHP, jamais de `is_granted()` dans le workflow ; aucune `Order` `cart` persistée (création au checkout dans une transaction) ; une seule commande `pending_payment` par client ; panier session vidé seulement après paiement réussi ; checkout `IS_AUTHENTICATED_FULLY` ; `OrderVoter` (refus en 404) ; aucune migration (2026-12-03).
+- Stock (ADR 0006) : contrôle sans verrou au checkout (lecture rafraîchie + total attendu) ; au paiement `SELECT … FOR UPDATE` trié, garde `pay` (rupture → `cancel`), décrément atomique conditionnel dans l'abonné `completed.pay` ; pas de remise en stock au remboursement ; panier plafonné à 99 par ligne (2026-12-03).
+- Formulaires HTML : `FormType` + DTO mutable (ADR 0007) ; `#[MapRequestPayload]` / `#[MapQueryString]` + DTO `readonly` réservés aux API et paramètres d'URL (2026-12-03).
+- Choix de l'utilisateur (étape 12) : **PHPStan seul** (niveau 6, extensions Symfony et Doctrine, `--dev`) ; **pas de PHP-CS-Fixer** (2026-12-04). Confirmé le 2026-12-07 : les 55 erreurs sont corrigées, **sans baseline** ; seules 3 exceptions ciblées et commentées dans `phpstan.dist.neon`. `containerXmlPath` pointe vers le conteneur de test : lancer `APP_ENV=test php bin/console cache:warmup` avant `vendor/bin/phpstan analyse` (à prévoir dans la CI).
+- phpMyAdmin publie **8081 par défaut** (`${PHPMYADMIN_PORT:-8081}` dans `compose.yaml`), car 8080 est pris par Apache sur ce poste ; choix de l'utilisateur. Piège : Compose lit `.env`, jamais `.env.local` sans `--env-file` (2026-12-07).
+- Couverture de tests (étape 12) : pas de mesure en pourcentage (ni pcov ni xdebug) ; l'utilisateur juge suffisant de tester les parties critiques demandées par `PLAN.md` (2026-12-07).
+- Choix de l'utilisateur (étape 9) : livraison vers **FR, BE, LU, NL** ; **livraison offerte** (total = somme des lignes, pas de frais de port) ; **pas d'expiration** automatique des commandes `pending_payment` ; e-mails via Messenger asynchrone avec un **service `worker` Docker** (`messenger:consume`) à ajouter par `devops` avant l'étape 10 (2026-12-03).
 
 ## Points ouverts
 
-- Catégorie / type d'instrument dans le modèle de données : à décider à l'étape 4 (`architecte`).
+- Étape 13 : `App\Entity\Order::items` trie avec `"ASC"` (dépréciation Doctrine, utiliser `SortDirection`), non corrigé. `composer dump-env prod` embarque les valeurs de `.env` (mot de passe de dev non secret), écrasées par les vraies variables. Le worker prod redémarre en boucle tant que les migrations ne sont pas appliquées (migrer avant `up -d`).
+
+- Garde `pay` (relevé par `testeur`, 2026-12-07) : si un même produit figure sur deux lignes d'une commande, la garde compare chaque ligne au stock sans les cumuler ; seul le décrément atomique détecte la rupture → `InsufficientStockException` (500, rollback correct) au lieu d'une annulation propre. Inatteignable via `CheckoutService` (une ligne par produit) ; documenté dans `OrderPaidSubscriberTest`.
+
+- Les fixtures ne décrémentent pas les stocks des commandes payées (voulu : le marking store est appelé sans événements).
+- Script d'init `app_test` non testé sur un volume MariaDB neuf.
+- Catalogue : le paramètre `famille` utilise les valeurs d'enum anglaises (`clarinet`, `piano`) alors que le reste des URL est en français ; `framework.default_locale` passé à `fr` à l'étape 7. Pas de pages d'erreur personnalisées.
+- Sécurité (audit étape 7), à traiter plus tard :
+  - F5 : configurer `framework.trusted_proxies` (IP exacte du reverse proxy) avant la préproduction, sinon les limiteurs (connexion, inscription) partagent l'IP du proxy ; envisager un limiteur par e-mail seul.
+  - HSTS et CSP complète (avec nonces, à cause de l'importmap) en préproduction HTTPS.
+  - `server_tokens off;` (nginx expose encore sa version).
+  - Pas de vérification d'e-mail : énumération possible à l'inscription (message « compte déjà existant »), risque accepté.
+  - Exiger `IS_AUTHENTICATED_FULLY` pour les actions sensibles (paiement, profil).
+- CSRF stateless : connexion, inscription et déconnexion exigent JavaScript (contrôleur Stimulus `csrf-protection`). Piège (bug corrigé le 2026-12-04 sur le paiement) : tout jeton listé dans `stateless_token_ids` doit être dans un input `data-controller="csrf-protection"` ou `name="_csrf_token"`, sinon pas de double-submit et Symfony le refuse après une connexion (anti-rétrogradation) ; garde-fou : `JetonsCsrfStatelessGabaritsTest`. Les tests fonctionnels n'exécutent pas le JS : ce type de bug n'apparaît qu'en navigateur.
+- Paiement (audit étape 10), à traiter plus tard :
+  - Futur webhook Stripe : vérifier la signature `Stripe-Signature` (secret hors dépôt), idempotence (`event.id` unique, `payment_intent` sur `Order`), contrôler montant/devise/`order_id`, ne jamais confirmer sur la seule URL de retour ; rupture après capture → remboursement ou `capture_method: manual`.
+  - F2 accepté : `InsufficientStockException` (filet de sécurité) donne une 500, avec rollback complet.
+  - Le test de course rejoue une séquence entrelacée (deux EntityManager), pas un vrai parallélisme.
+- Commande (étape 9) : risque résiduel documenté (ADR 0006) : deux clients peuvent être en attente de paiement sur la même pièce, le premier qui paie l'emporte. Le formulaire de checkout n'a pas de champ e-mail (e-mail du compte).
+- Panier (étape 8) : stock non réservé (contrôle au checkout, verrou au paiement à l'étape 10) ; le compteur d'en-tête (`count()` sans SQL) peut inclure un article devenu indisponible jusqu'au passage sur `/panier` ; pas de bouton d'ajout rapide sur les cartes du catalogue.
+- Back-office (étape 11) : le jeton CSRF des transitions de commande passe dans la query string (`_token`), faute de surcharger le template d'action EasyAdmin ; les routes `new` / `edit` / `delete` de `/admin/order` existent mais répondent en erreur (actions désactivées, testé) ; un admin peut retirer son propre `ROLE_ADMIN` ; upload réel d'image et filtres produits non vérifiés à la main.

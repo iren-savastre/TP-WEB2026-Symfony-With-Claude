@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Validation de la commande{% endblock %}
+
+{% block body %}
+    <h1>Validation de la commande</h1>
+
+    <section aria-labelledby="recap">
+        <h2 id="recap">Récapitulatif</h2>
+        <table class="cart-table">
+            <caption class="visually-hidden">Articles de votre commande</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Article</th>
+                    <th scope="col">Prix unitaire</th>
+                    <th scope="col">Quantité</th>
+                    <th scope="col">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in cart.lines %}
+                    <tr>
+                        <td>{{ line.product.name }}</td>
+                        <td>{{ line.product.priceInCents | price }}</td>
+                        <td>{{ line.quantity }}</td>
+                        <td>{{ line.lineTotalInCents | price }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="3">Livraison</th>
+                    <td>Offerte</td>
+                </tr>
+                <tr>
+                    <th scope="row" colspan="3">Total TTC</th>
+                    <td class="price">{{ cart.subtotalInCents | price }}</td>
+                </tr>
+            </tfoot>
+        </table>
+        <p><a href="{{ path('app_cart') }}">Modifier mon panier</a></p>
+    </section>
+
+    <section aria-labelledby="livraison">
+        <h2 id="livraison">Adresse de livraison</h2>
+        <p class="muted">Livraison offerte en France, Belgique, Luxembourg et Pays-Bas.</p>
+
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.fullName) }}
+            {{ form_row(form.street) }}
+            {{ form_row(form.streetComplement) }}
+            {{ form_row(form.postalCode) }}
+            {{ form_row(form.city) }}
+            {{ form_row(form.countryCode) }}
+            {{ form_widget(form.expectedTotalInCents) }}
+            <button class="button" type="submit">Valider ma commande</button>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

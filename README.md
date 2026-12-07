@@ -1,7 +1,7 @@
 # TP-WEB2026-Symfony-With-Claude
 
 Création d'un site d'e-commerce  sur les instruments de musique.
-[Aller au journal](JOURNAL.md)
+[Aller au journal](documentation-dev/)
 
 ## Récapitulatif Docker
 
@@ -10,10 +10,34 @@ Création d'un site d'e-commerce  sur les instruments de musique.
 ### Accès locaux :
 
 - Site Symfony : http://localhost:8000
-- phpMyAdmin : http://localhost:8080
+- phpMyAdmin : http://localhost:8081
 - Mailpit : http://localhost:8025
 
+### Comptes de démo
+
+Créés par les fixtures (`src/Story/AppStory.php`). Mot de passe commun : **`password`**.
+
+| E-mail | Rôle | Nom |
+|---|---|---|
+| `admin@example.com` | `ROLE_ADMIN` (accès à `/admin`) | Camille Administrateur |
+| `client@example.com` | `ROLE_USER` | Julien Martin |
+| `lea.dubois@example.com` | `ROLE_USER` | Léa Dubois |
+| `marc.lefevre@example.com` | `ROLE_USER` | Marc Lefèvre |
+| `sofia.janssens@example.com` | `ROLE_USER` | Sofia Janssens |
+
+Connexion : http://localhost:8000/connexion — back-office : http://localhost:8000/admin.
+
+Recharger les fixtures (**vide la base de dev**) :
+
+```bash
+docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+```
+
+> Comptes de développement uniquement : ne jamais charger ces fixtures en préproduction ni en production.
+
 ### Commandes disponibles
+
+- Analyse statique : `docker compose exec php vendor/bin/phpstan analyse --memory-limit=1G --no-progress`
 
 ### Raccoucis WSL
 
@@ -29,6 +53,11 @@ alias uphp='docker compose exec php bash'
 Choix de la famille ou des sortes d'instruments :
 
 Les Clarinette et Piano
+
+## Documentation technique
+
+- [Vue d'ensemble de l'architecture](docs/architecture/overview.md)
+- [Stack Docker de développement](docs/devops/docker-setup.md)
 
 ## Liste des commandes claudes
 
@@ -60,7 +89,7 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 En `WSL` sous Windows 11, utilisation d'images Docker
 
-5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). 
+6 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit), `worker` (`messenger:consume async`, à redémarrer après une modification du code). Détail : [docs/devops/docker-setup.md](docs/devops/docker-setup.md).
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
 - **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
 - **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).

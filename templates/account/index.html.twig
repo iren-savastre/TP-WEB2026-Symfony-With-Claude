@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+    <h1>Mon compte</h1>
+
+    <dl>
+        <dt>Nom</dt>
+        <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
+        <dt>Adresse e-mail</dt>
+        <dd>{{ app.user.email }}</dd>
+        <dt>Profil</dt>
+        <dd>
+            {% for role in app.user.roles %}
+                {{ role == 'ROLE_ADMIN' ? 'Administrateur' : 'Client' }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </dd>
+    </dl>
+
+    <section aria-labelledby="commandes">
+        <h2 id="commandes">Mes commandes</h2>
+        <p><a href="{{ path('app_account_orders') }}">Consulter l'historique de mes commandes</a></p>
+    </section>
+{% endblock %}

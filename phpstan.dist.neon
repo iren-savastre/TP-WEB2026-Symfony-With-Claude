@@ -1,0 +1,27 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - config/reference.php
+    symfony:
+        # Conteneur de TEST compilé (même services que « dev », plus test.service_container) :
+        # il permet de récupérer dans les tests les services privés (OrderPaymentService, etc.)
+        # sans ignoreErrors. Le générer au besoin : APP_ENV=test php bin/console cache:warmup
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    ignoreErrors:
+        # Order::changeStatus() est privé et n'est jamais appelé directement : OrderStatusMarkingStore
+        # l'invoque au moyen d'une fermeture liée à Order (seul écrivain du statut, ADR 0004).
+        -
+            identifier: method.unused
+            path: src/Entity/Order.php
+        # Product::$category et $family sont nullables côté PHP (objet neuf non encore rempli, lié aux
+        # formulaires EasyAdmin) mais NOT NULL en base, validés par #[Assert\NotNull] avant persistance.
+        # Les rendre non nullables exigerait des propriétés non initialisées : changement de comportement.
+        -
+            identifier: doctrine.associationType
+            path: src/Entity/Product.php
+        -
+            identifier: doctrine.columnType
+            path: src/Entity/Product.php

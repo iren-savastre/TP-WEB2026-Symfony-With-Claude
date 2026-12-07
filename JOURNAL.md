@@ -53,10 +53,12 @@ Création du fichier `JOURNAL.md`, gui va lister notre conversation avec Claude
 
 branch `feature/04-install-symfony`
 
+Plan etape 2
+
 ### Actions 
 
   claude
-  -> Prochaine étap: 1l'étape 2, le squelette   
+  -> Prochaine étap: 1 l'étape 2, le squelette   
    
 Création d'un fichier de raccourci sous `wsl` (`/home/formaweb/TP-instruments-exemple-classe2`)
 
@@ -69,3 +71,11 @@ alias uphp='docker compose exec php bash'
 ```
 
 commande `ddo`
+
+### Etape 5
+Plan etape 3
+
+   claude
+   
+
+

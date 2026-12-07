@@ -1,0 +1,21 @@
+{# Lignes de commande (snapshot immuable) : nom, prix unitaire et quantité figés à l'achat. #}
+<table class="table table-sm mb-0">
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th class="text-end">Prix unitaire</th>
+            <th class="text-end">Quantité</th>
+            <th class="text-end">Total ligne</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in field.value %}
+            <tr>
+                <td>{{ item.productName }}</td>
+                <td class="text-end">{{ item.unitPriceInCents|price }}</td>
+                <td class="text-end">{{ item.quantity }}</td>
+                <td class="text-end">{{ item.lineTotalInCents|price }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,32 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Produits</h2>
+                    <p class="display-6 mb-0">{{ nbProduits }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Catégories</h2>
+                    <p class="display-6 mb-0">{{ nbCategories }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Utilisateurs</h2>
+                    <p class="display-6 mb-0">{{ nbUtilisateurs }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

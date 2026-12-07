@@ -1,0 +1,24 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title %}Ajuster le stock{% endblock %}
+
+{% block main %}
+    <div class="card" style="max-width: 40rem;">
+        <div class="card-body">
+            <p>
+                Produit : <strong>{{ product.name }}</strong><br>
+                Stock actuel : <strong>{{ product.stock }}</strong>
+            </p>
+            <p class="text-muted">
+                L'ajustement est relatif : il s'ajoute au stock au moment de l'enregistrement, ce qui évite
+                d'écraser un paiement en cours. Le stock ne peut pas devenir négatif.
+            </p>
+
+            {{ form_start(form) }}
+                {{ form_row(form.delta) }}
+                <button type="submit" class="btn btn-primary">Enregistrer l'ajustement</button>
+                <a href="{{ detailUrl }}" class="btn btn-secondary">Retour au produit</a>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

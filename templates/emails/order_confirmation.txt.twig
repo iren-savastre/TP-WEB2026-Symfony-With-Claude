@@ -1,0 +1,21 @@
+Merci pour votre commande, {{ order.shippingAddress.fullName }}
+
+Nous avons bien reçu votre paiement pour la commande {{ order.reference }}.
+
+{% for item in order.items -%}
+- {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
+{% endfor %}
+Livraison : offerte
+Total TTC : {{ order.totalInCents|price }}
+
+{% set address = order.shippingAddress -%}
+Adresse de livraison :
+{{ address.fullName }}
+{{ address.street }}
+{% if address.streetComplement %}{{ address.streetComplement }}
+{% endif -%}
+{{ address.postalCode }} {{ address.city }}
+{{ address.countryCode|country_label }}
+
+L'équipe {{ shopName }}
+Boutique fictive (démonstrateur technique) : aucun article ne sera expédié.

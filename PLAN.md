@@ -52,107 +52,110 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Générer le squelette `--webapp` **dans le conteneur `php`**.
-- [ ] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
-- [ ] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
-- [ ] Ne jamais committer `.env.local` ni de secrets.
+- [x] Générer le squelette `--webapp` **dans le conteneur `php`** (Symfony 7.4.25, Doctrine ORM 3.8, PHPUnit 13.4 ; configuration Docker des recettes Flex désactivée : `extra.symfony.docker = false`).
+- [x] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
+- [x] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
+- [x] Ne jamais committer `.env.local` ni de secrets.
+- [x] Relever la contrainte `"php": ">=8.2"` de `composer.json` à `>=8.5` (fait avec l'étape 3).
 
 ## Étape 3 — Installation des bundles
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] `vich/uploader-bundle`, `liip/imagine-bundle`
-- [ ] `easycorp/easyadmin-bundle` (v5)
-- [ ] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
-- [ ] `symfony/workflow`
-- [ ] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
-- [ ] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- [x] `vich/uploader-bundle` 3.0, `liip/imagine-bundle` 2.19 (configurés à la main : recettes contrib non appliquées ; mapping `products`, filtres `product_thumb` et `product_detail`, driver `gd`)
+- [x] `easycorp/easyadmin-bundle` (v5.10)
+- [x] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo` (3.8)
+- [x] `symfony/workflow` (7.4 ; `order_process` à configurer à l'étape 9)
+- [x] En `--dev` : `doctrine/doctrine-fixtures-bundle` 4.3, `zenstruck/foundry` 2.17
+- [x] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`) — OK le 2026-12-03.
 
 ## Étape 4 — Modèle de données
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `migrations` → `verificateur`
 
-- [ ] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
-- [ ] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider), `Order`, `OrderItem`.
-- [ ] Règles à respecter (CLAUDE.md §4.1) :
+- [x] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`, ADR 0001 à 0004).
+- [x] Entités : `User`, `Category`, `Product`, `Order` (table `customer_order`, adresse `ShippingAddress` embarquée), `OrderItem`. Classification : option B (enum `InstrumentFamily` + `Category`) ; champs collection : marque, année, état (`ProductCondition`).
+- [x] Règles à respecter (CLAUDE.md §4.1) :
   - UUIDv7 pour `Product`, `Order`, `User` ;
   - montants en **centimes (`int`)**, jamais de `float` ;
   - `imageFilename` en `VARCHAR(255)`, jamais de BLOB ;
   - `OrderItem` = snapshot immuable (`productName`, `productImage`, `unitPriceInCents`).
-- [ ] Enum `App\Enum\OrderStatus` (BackedEnum).
-- [ ] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
+- [x] Enum `App\Enum\OrderStatus` (BackedEnum).
+- [x] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force` — `Version20261203103825`, appliquée.
+- [x] Tests unitaires des entités (17 tests) — `verificateur` OK le 2026-12-03.
+- [x] Base de test `app_test` : script d'init `docker/database/init/10-test-database.sh` (agent `devops`, étape 5).
 
 ## Étape 5 — Données de démo
 
 **Agent :** `testeur` (Sonnet) — propriétaire des factories / stories Foundry
 
-- [ ] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
-- [ ] Story de démo + `doctrine:fixtures:load -n`.
-- [ ] Quelques images de démo dans `public/uploads/products/`.
+- [x] Factories Foundry pour chaque entité, avec des données réalistes pour la famille d'instruments choisie.
+- [x] Story de démo (`AppStory` : 8 catégories, 37 produits, 5 utilisateurs, 7 commandes) + `doctrine:fixtures:load -n`.
+- [x] Quelques images de démo dans `public/uploads/products/` (sources versionnées dans `src/DataFixtures/images/`, copiées par la story) — `verificateur` OK le 2026-12-03 (21 tests).
 
 ## Étape 6 — Catalogue (front public)
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Layout Twig de base (AssetMapper, zéro Node.js).
-- [ ] Liste des produits, page détail (URL avec UUID), miniatures LiipImagine.
-- [ ] Contrôleurs maigres : la logique va dans des services / repositories.
+- [x] Layout Twig de base (AssetMapper, zéro Node.js).
+- [x] Liste des produits (filtres, tri, pagination), page détail (URL avec UUID), miniatures LiipImagine.
+- [x] Contrôleurs maigres : la logique va dans des services / repositories — `verificateur` OK le 2026-12-03 (56 tests).
 
 ## Étape 7 — Authentification
 
 **Agents :** `dev-symfony` → `auditeur-securite` (Opus)
 
-- [ ] Inscription, connexion, déconnexion, rôles `ROLE_USER` / `ROLE_ADMIN`.
-- [ ] Protection CSRF, hachage des mots de passe, contrôle d'accès.
+- [x] Inscription, connexion, déconnexion, rôles `ROLE_USER` / `ROLE_ADMIN`.
+- [x] Protection CSRF, hachage des mots de passe, contrôle d'accès — audit `auditeur-securite` traité (M1-M3, F1-F4), `verificateur` OK le 2026-12-03 (94 tests).
 
 ## Étape 8 — Panier (Symfony UX Live)
 
 **Agents :** `architecte` (si besoin) → `dev-symfony` → `testeur`
 
-- [ ] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
-- [ ] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel**.
-- [ ] Tests unitaires du `CartService`.
+- [x] `App\Service\CartService` (session, paires `[productUuid => quantity]`).
+- [x] `AddToCartButtonComponent` et `CartLiveComponent` (`#[AsLiveComponent]`), **aucun `fetch()` manuel** — plus `CartCounterComponent` dans l'en-tête.
+- [x] Tests unitaires du `CartService` (et composants Live, page panier) — `verificateur` OK le 2026-12-03 (141 tests).
 
 ## Étape 9 — Commande et workflow `order_process`
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `testeur`
 
-- [ ] `state_machine` `order_process` : `cart` → `pending_payment` → `paid` → `shipped` (+ `cancelled`, `refunded`).
-- [ ] Création de la commande depuis le panier, avec snapshot des `OrderItem`, dans une transaction.
-- [ ] Interdiction de `$order->setStatus(...)` direct : uniquement des transitions.
-- [ ] Vérifier avec `workflow:dump order_process`.
+- [x] `state_machine` `order_process` : `cart` → `pending_payment` → `paid` → `shipped` (+ `cancelled`, `refunded`) — ADR 0005.
+- [x] Création de la commande depuis le panier, avec snapshot des `OrderItem`, dans une transaction (`CheckoutService`).
+- [x] Interdiction de `$order->setStatus(...)` direct : uniquement des transitions (marking store `OrderStatusMarkingStore`, ADR 0004).
+- [x] Vérifier avec `workflow:dump order_process` — `verificateur` OK le 2026-12-03 (289 tests).
 
 ## Étape 10 — Paiement factice
 
 **Agents :** `dev-symfony` → `testeur` → `auditeur-securite`
 
-- [ ] `PaymentGatewayInterface` + implémentation factice.
-- [ ] `FakePaymentController` avec 3 boutons : Succès (`pay`), Échec (flash + retour checkout), Abandon (`cancelled`).
-- [ ] `EventSubscriber` sur `workflow.order_process.completed.pay` : décrémentation du stock + email de confirmation (visible dans Mailpit).
-- [ ] Tests fonctionnels des 3 scénarios.
+- [x] `PaymentGatewayInterface` + implémentation factice.
+- [x] `FakePaymentController` avec 3 boutons : Succès (`pay`), Échec (flash + retour checkout), Abandon (`cancelled`).
+- [x] `EventSubscriber` sur `workflow.order_process.completed.pay` : décrémentation du stock + email de confirmation (visible dans Mailpit, via le service `worker`).
+- [x] Tests fonctionnels des 3 scénarios — audit traité (course au paiement corrigée), `verificateur` OK le 2026-12-04 (340 tests).
 
 ## Étape 11 — Back-office EasyAdmin
 
 **Agent :** `admin-crud` (Haiku), `dev-symfony` si logique métier
 
-- [ ] Dashboard + CRUD `Product` (upload d'image via Vich), `User`, `Order` (lecture seule + transitions de workflow).
-- [ ] Accès réservé à `ROLE_ADMIN`.
+- [x] Dashboard + CRUD `Product` (upload d'image via Vich), `User`, `Order` (lecture seule + transitions de workflow).
+- [x] Accès réservé à `ROLE_ADMIN`.
 
 ## Étape 12 — Qualité, sécurité et documentation
 
 **Agents :** `testeur`, `auditeur-securite`, `redacteur-docs`
 
-- [ ] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
-- [ ] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
-- [ ] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
-- [ ] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`).
+- [x] Couverture de tests sur les parties critiques (panier, commande, paiement, stock).
+- [x] Audit de sécurité complet (uploads, CSRF, contrôle d'accès, secrets).
+- [x] Rédiger `docs/architecture/overview.md`, `docs/devops/docker-setup.md`, ADR dans `docs/architecture/decisions/`.
+- [x] Optionnel : ajouter PHPStan et PHP-CS-Fixer (à décider et noter dans `MEMORY.md`) — PHPStan niveau 6 seul.
 
 ## Étape 13 — CI et préproduction
 
 **Agents :** `auditeur-securite` → `devops` → `verificateur`
 
-- [ ] GitHub Actions : installation, lints, migrations sur une base de test, PHPUnit à chaque push / pull request.
-- [ ] Déploiement sur VPS de préproduction (`docs/devops/vps-preprod.md`).
+- [x] GitHub Actions : installation, lints, migrations sur une base de test, PHPUnit à chaque push / pull request (`.github/workflows/ci.yml`, plus build de l'image prod ; à confirmer au premier push).
+- [ ] Déploiement sur VPS de préproduction (`docs/devops/vps-preprod.md`) — préparé (image prod, `compose.prod.yaml`, procédure), pas de VPS pour l'instant.
 
 ## Plus tard
 
