@@ -88,7 +88,8 @@ jobs:
           vendor/bin/phpstan analyse --no-progress
 
       - name: PHPUnit
-        run: bin/phpunit
+        # Appel via php : bin/phpunit est versionné sans bit d'exécution (commits depuis Windows, core.fileMode=false).
+        run: php bin/phpunit
 
   image-prod:
     name: Image de production
