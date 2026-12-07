@@ -7,8 +7,8 @@ namespace App\Tests\Functional\Cart;
 use App\Factory\UserFactory;
 use App\Tests\Support\CatalogDonneesTrait;
 use App\Tests\Support\PanierSessionTrait;
+use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -108,7 +108,9 @@ final class PanierPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $profil = $client->getProfile();
         self::assertNotFalse($profil, 'Le profileur doit être actif.');
-        $requetes = $profil->getCollector('db')->getQueries()['default'] ?? [];
+        $collecteur = $profil->getCollector('db');
+        \assert($collecteur instanceof DoctrineDataCollector);
+        $requetes = $collecteur->getQueries()['default'] ?? [];
         $requetesProduit = array_filter(
             $requetes,
             static fn (array $q): bool => 1 === preg_match('/FROM product\b/i', $q['sql']),
@@ -120,7 +122,6 @@ final class PanierPageTest extends WebTestCase
     {
         $client = static::createClient();
         $limiteur = self::getContainer()->get('cache.rate_limiter');
-        \assert($limiteur instanceof AdapterInterface);
         $limiteur->clear();
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
         UserFactory::createOne(['email' => 'marie@example.com', 'plainPassword' => 'un-mot-de-passe-solide']);

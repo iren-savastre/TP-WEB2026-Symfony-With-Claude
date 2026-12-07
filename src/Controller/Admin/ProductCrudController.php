@@ -37,6 +37,9 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
+/**
+ * @extends AbstractCrudController<Product>
+ */
 final class ProductCrudController extends AbstractCrudController
 {
     public function __construct(
@@ -74,6 +77,8 @@ final class ProductCrudController extends AbstractCrudController
 
     /**
      * Ajustement relatif du stock (delta signé) : jamais d'écriture absolue (ADR 0006).
+     *
+     * @param AdminContext<Product> $context
      */
     #[AdminRoute(path: '/{entityId}/ajuster-stock', name: 'ajuster_stock', options: ['methods' => ['GET', 'POST']])]
     public function ajusterStock(AdminContext $context): Response
@@ -86,7 +91,7 @@ final class ProductCrudController extends AbstractCrudController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
-            \assert($data instanceof StockAdjustmentData && null !== $data->delta);
+            \assert(null !== $data->delta);
 
             try {
                 $stock = $this->stockAdjuster->adjust($product, $data->delta);
@@ -163,6 +168,7 @@ final class ProductCrudController extends AbstractCrudController
 
         yield MoneyField::new('priceInCents', 'Prix TTC')
             ->setStoredAsCents(true)
+            ->setFormTypeOption('input', 'integer')
             ->setCurrency('EUR')
             ->setColumns(3);
 

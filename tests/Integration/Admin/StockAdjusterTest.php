@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Admin;
 
+use App\Entity\Product;
 use App\Service\Catalog\Exception\StockAdjustmentException;
 use App\Service\Catalog\StockAdjuster;
 use App\Tests\Support\CatalogDonneesTrait;
@@ -47,5 +48,31 @@ final class StockAdjusterTest extends KernelTestCase
         self::assertTrue(self::getContainer()->get(EntityManagerInterface::class)->isOpen());
         self::assertSame(2, (int) self::getContainer()->get(Connection::class)
             ->fetchOne('SELECT stock FROM product WHERE id = ?', [$produit->getId()->toBinary()]));
+    }
+
+    public function testRefusAuDessusDeLaLimiteMaximaleStockInchange(): void
+    {
+        $produit = $this->creerProduit(['stock' => Product::STOCK_MAX - 1]);
+        $service = self::getContainer()->get(StockAdjuster::class);
+
+        try {
+            $service->adjust($produit, 2);
+            self::fail('Une StockAdjustmentException était attendue.');
+        } catch (StockAdjustmentException $e) {
+            self::assertStringContainsString('ne peut pas dépasser', $e->getMessage());
+        }
+
+        self::assertTrue(self::getContainer()->get(EntityManagerInterface::class)->isOpen());
+        self::assertSame(Product::STOCK_MAX - 1, (int) self::getContainer()->get(Connection::class)
+            ->fetchOne('SELECT stock FROM product WHERE id = ?', [$produit->getId()->toBinary()]));
+    }
+
+    public function testAjustementJusquaLaLimiteMaximaleAccepte(): void
+    {
+        $produit = $this->creerProduit(['stock' => Product::STOCK_MAX - 1]);
+
+        $nouveau = self::getContainer()->get(StockAdjuster::class)->adjust($produit, 1);
+
+        self::assertSame(Product::STOCK_MAX, $nouveau);
     }
 }

@@ -27,7 +27,7 @@ final class CartLiveComponent
     /**
      * Saisies de quantité par UUID de produit (modifiables côté client, donc revalidées).
      *
-     * @var array<string, mixed>
+     * @var array<int|string, mixed>
      */
     #[LiveProp(writable: true, onUpdated: 'onQuantitiesUpdated')]
     public array $quantities = [];

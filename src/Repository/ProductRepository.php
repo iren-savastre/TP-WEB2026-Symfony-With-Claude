@@ -58,7 +58,7 @@ class ProductRepository extends ServiceEntityRepository
 
         $paginator = new Paginator($qb, true);
 
-        return [array_values(iterator_to_array($paginator, false)), count($paginator)];
+        return [iterator_to_array($paginator, false), count($paginator)];
     }
 
     /**

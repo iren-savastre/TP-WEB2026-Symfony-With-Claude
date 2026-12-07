@@ -34,6 +34,8 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 /**
  * Commandes : lecture seule. Le statut ne change que par les transitions du workflow
  * « order_process » (expédier, annuler, rembourser), en POST avec jeton CSRF.
+ *
+ * @extends AbstractCrudController<Order>
  */
 final class OrderCrudController extends AbstractCrudController
 {
@@ -129,24 +131,28 @@ final class OrderCrudController extends AbstractCrudController
             ->onlyOnDetail();
     }
 
+    /** @param AdminContext<Order> $context */
     #[AdminRoute(path: '/{entityId}/expedier', name: 'expedier', options: ['methods' => ['POST']])]
     public function expedier(AdminContext $context): RedirectResponse
     {
         return $this->transition($context, OrderTransition::Ship, 'Commande %s expédiée.');
     }
 
+    /** @param AdminContext<Order> $context */
     #[AdminRoute(path: '/{entityId}/annuler', name: 'annuler', options: ['methods' => ['POST']])]
     public function annuler(AdminContext $context): RedirectResponse
     {
         return $this->transition($context, OrderTransition::Cancel, 'Commande %s annulée.');
     }
 
+    /** @param AdminContext<Order> $context */
     #[AdminRoute(path: '/{entityId}/rembourser', name: 'rembourser', options: ['methods' => ['POST']])]
     public function rembourser(AdminContext $context): RedirectResponse
     {
         return $this->transition($context, OrderTransition::Refund, 'Commande %s remboursée.');
     }
 
+    /** @param AdminContext<Order> $context */
     private function transition(AdminContext $context, OrderTransition $transition, string $successMessage): RedirectResponse
     {
         $order = $context->getEntity()->getInstance();

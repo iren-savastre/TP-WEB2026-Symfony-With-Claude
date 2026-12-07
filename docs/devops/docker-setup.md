@@ -15,6 +15,8 @@ Source de vérité : `compose.yaml` (projet `ecommerce-sandbox`) et le dossier `
 
 Accès depuis l'hôte : site `http://localhost:8000`, phpMyAdmin `http://localhost:8081` sur ce poste, Mailpit `http://localhost:8025`.
 
+Les ports publiés (nginx, phpMyAdmin, Mailpit) sont liés à `127.0.0.1` : ils ne sont pas joignables depuis le réseau local. Si le port de la base était publié un jour, il devrait l'être aussi sur `127.0.0.1`.
+
 Sur ce poste, le port 8080 est occupé par un Apache local : phpMyAdmin est donc lancé sur `PHPMYADMIN_PORT=8081`. Les ports se surchargent par variables d'environnement, ou dans un fichier `.env.local` (non versionné) passé à Compose :
 
 ```bash

@@ -17,7 +17,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
-use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -101,7 +100,6 @@ final class ValidationCommandeTest extends WebTestCase
         $utilisateur = UserFactory::createOne();
 
         $fabrique = self::getContainer()->get('session.factory');
-        \assert($fabrique instanceof SessionFactoryInterface);
         $session = $fabrique->createSession();
         $session->start();
         $session->set('_security_main', serialize(new RememberMeToken($utilisateur, 'main')));

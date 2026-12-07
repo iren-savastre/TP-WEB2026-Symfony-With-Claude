@@ -12,7 +12,6 @@ use App\Factory\UserFactory;
 use App\Tests\Support\CatalogDonneesTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
-use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Test\Factories;
@@ -53,7 +52,6 @@ final class CommandesClientTest extends WebTestCase
         $commande = $this->commande($utilisateur, OrderStatus::Paid);
 
         $fabrique = self::getContainer()->get('session.factory');
-        \assert($fabrique instanceof SessionFactoryInterface);
         $session = $fabrique->createSession();
         $session->start();
         $session->set('_security_main', serialize(new RememberMeToken($utilisateur, 'main')));

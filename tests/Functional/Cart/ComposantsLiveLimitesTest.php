@@ -14,7 +14,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
@@ -46,7 +45,6 @@ final class ComposantsLiveLimitesTest extends WebTestCase
     private function composant(string $classe, array $donnees): TestLiveComponent
     {
         $pile = self::getContainer()->get('request_stack');
-        \assert($pile instanceof RequestStack);
         if (null === $pile->getMainRequest()) {
             $requete = new Request();
             $requete->setSession(new Session(new MockArraySessionStorage()));

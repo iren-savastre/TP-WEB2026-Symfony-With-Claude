@@ -27,7 +27,6 @@ final class OrderMontantsCentimesTest extends TestCase
         $commande->addItem($this->produit(1999), 3);
         $commande->addItem($this->produit(10), 7);
 
-        self::assertIsInt($commande->getTotalInCents());
         self::assertSame(5997 + 70, $commande->getTotalInCents(), 'Total exact en centimes.');
     }
 
@@ -50,7 +49,6 @@ final class OrderMontantsCentimesTest extends TestCase
         $commande = new Order();
         $item = $commande->addItem($this->produit(25_000_000), 99);
 
-        self::assertIsInt($item->getLineTotalInCents());
         self::assertSame(2_475_000_000, $commande->getTotalInCents());
     }
 

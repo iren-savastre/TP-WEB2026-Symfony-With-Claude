@@ -47,7 +47,7 @@ final class ShippingAddress
      */
     public function isEmpty(): bool
     {
-        return !isset($this->fullName);
+        return !(new \ReflectionProperty($this, 'fullName'))->isInitialized($this);
     }
 
     public function getFullName(): string

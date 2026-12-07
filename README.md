@@ -37,6 +37,8 @@ docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 
 ### Commandes disponibles
 
+- Analyse statique : `docker compose exec php vendor/bin/phpstan analyse --memory-limit=1G --no-progress`
+
 ### Raccoucis WSL
 
 ```bash

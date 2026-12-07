@@ -12,9 +12,9 @@
         {% for item in field.value %}
             <tr>
                 <td>{{ item.productName }}</td>
-                <td class="text-end">{{ (item.unitPriceInCents / 100)|number_format(2, ',', ' ') }} €</td>
+                <td class="text-end">{{ item.unitPriceInCents|price }}</td>
                 <td class="text-end">{{ item.quantity }}</td>
-                <td class="text-end">{{ (item.lineTotalInCents / 100)|number_format(2, ',', ' ') }} €</td>
+                <td class="text-end">{{ item.lineTotalInCents|price }}</td>
             </tr>
         {% endfor %}
     </tbody>

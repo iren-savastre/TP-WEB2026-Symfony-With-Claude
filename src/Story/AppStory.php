@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Story;
 
-use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\User;
 use App\Enum\InstrumentFamily;
@@ -91,7 +90,6 @@ final class AppStory extends Story
 
         $products = [];
         foreach ($this->catalogue() as [$catName, $family, $name, $brand, $year, $condition, $price, $stock, $image, $description]) {
-            \assert($categories[$catName] instanceof Category);
             $product = ProductFactory::createOne([
                 'category' => $categories[$catName],
                 'family' => $family,

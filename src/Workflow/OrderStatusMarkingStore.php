@@ -29,6 +29,9 @@ final class OrderStatusMarkingStore implements MarkingStoreInterface
         return new Marking([$subject->getStatus()->value => 1]);
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     public function setMarking(object $subject, Marking $marking, array $context = []): void
     {
         $this->assertOrder($subject);

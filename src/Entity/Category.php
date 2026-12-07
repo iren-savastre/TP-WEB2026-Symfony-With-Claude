@@ -33,6 +33,7 @@ class Category
 
     #[ORM\Column(type: Types::SMALLINT, options: ['unsigned' => true, 'default' => 0])]
     #[Assert\PositiveOrZero]
+    #[Assert\LessThanOrEqual(65535)]
     private int $position = 0;
 
     /** @var Collection<int, Product> */

@@ -8,7 +8,6 @@ use App\Entity\User;
 use App\Factory\UserFactory;
 use App\Repository\UserRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -27,7 +26,6 @@ final class InscriptionTest extends WebTestCase
         $client->setServerParameter('HTTP_ORIGIN', 'http://localhost');
         // Isolation du compteur de limitation entre les tests.
         $limiteur = self::getContainer()->get('cache.rate_limiter');
-        \assert($limiteur instanceof AdapterInterface);
         $limiteur->clear();
 
         return $client;

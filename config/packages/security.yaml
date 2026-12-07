@@ -53,7 +53,9 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        # Plusieurs « roles » = OU logique : on exige ROLE_ADMIN ET une authentification complète
+        # (un simple cookie « Rester connecté » ne suffit pas pour le back-office).
+        - { path: ^/admin, allow_if: "is_granted('ROLE_ADMIN') and is_granted('IS_AUTHENTICATED_FULLY')" }
         - { path: ^/commande, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/paiement, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/mon-compte/commandes, roles: IS_AUTHENTICATED_FULLY }

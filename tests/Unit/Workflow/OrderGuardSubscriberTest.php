@@ -143,11 +143,8 @@ final class OrderGuardSubscriberTest extends TestCase
     {
         $commande = new Order();
         $ligne = (new \ReflectionClass(OrderItem::class))->newInstanceWithoutConstructor();
-        \Closure::bind(function (): void {
-            $this->product = null;
-            $this->productName = 'Piano disparu';
-            $this->quantity = 1;
-        }, $ligne, OrderItem::class)();
+        // Ligne dont le produit a été supprimé (ON DELETE SET NULL) : le constructeur privé initialise les propriétés readonly.
+        (new \ReflectionMethod(OrderItem::class, '__construct'))->invoke($ligne, $commande, null, 'Piano disparu', null, 100, 1);
         $commande->getItems()->add($ligne);
 
         self::assertSame(['product_unavailable'], $this->codes('guardPay', $commande));

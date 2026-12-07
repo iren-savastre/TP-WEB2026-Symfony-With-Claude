@@ -27,6 +27,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 class Product
 {
     public const YEAR_MIN = 1700;
+    public const STOCK_MAX = 1_000_000;
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
@@ -61,6 +62,7 @@ class Product
 
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
     #[Assert\PositiveOrZero(message: "Le stock ne peut pas être négatif.")]
+    #[Assert\LessThanOrEqual(value: self::STOCK_MAX, message: "Le stock ne peut pas dépasser {{ compared_value }}.")]
     private int $stock = 0;
 
     #[ORM\Column(name: 'is_active', options: ['default' => true])]
@@ -83,7 +85,7 @@ class Product
     private ?string $imageFilename = null;
 
     #[Vich\UploadableField(mapping: 'products', fileNameProperty: 'imageFilename')]
-    #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
+    #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxWidth: 4000, maxHeight: 4000)]
     private ?File $imageFile = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]

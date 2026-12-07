@@ -85,6 +85,7 @@ final class OrderFactory extends PersistentObjectFactory
                 OrderStatus::Shipped => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Paid, $paidAt], [OrderStatus::Shipped, $shippedAt]],
                 OrderStatus::Cancelled => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Cancelled, $createdAt]],
                 OrderStatus::Refunded => [[OrderStatus::PendingPayment, $createdAt], [OrderStatus::Paid, $paidAt], [OrderStatus::Refunded, $paidAt]],
+                default => throw new \LogicException(\sprintf('Statut de démonstration non géré : %s.', get_debug_type($a['status']))),
             };
             foreach ($path as [$status, $at]) {
                 (new OrderStatusMarkingStore(new MockClock($at)))->setMarking($order, new Marking([$status->value => 1]));

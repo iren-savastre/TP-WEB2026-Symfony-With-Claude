@@ -40,7 +40,6 @@ final class AppStoryTest extends KernelTestCase
         AppStory::load();
 
         foreach ($this->em()->getRepository(Product::class)->findAll() as $product) {
-            self::assertIsInt($product->getPriceInCents());
             self::assertGreaterThan(0, $product->getPriceInCents(), 'Prix invalide pour '.$product->getName());
             self::assertNotNull($product->getImageFilename(), 'Image manquante pour '.$product->getName());
         }

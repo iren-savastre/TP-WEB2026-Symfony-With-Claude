@@ -13,7 +13,6 @@ use App\Factory\UserFactory;
 use App\Tests\Support\CatalogDonneesTrait;
 use App\Tests\Support\PanierSessionTrait;
 use Doctrine\DBAL\Connection;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -41,11 +40,6 @@ final class PaiementFactifTest extends WebTestCase
         }
 
         return $client;
-    }
-
-    private function em(): EntityManagerInterface
-    {
-        return self::getContainer()->get(EntityManagerInterface::class);
     }
 
     private function connexion(): Connection

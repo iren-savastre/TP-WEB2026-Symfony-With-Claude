@@ -7,7 +7,6 @@ namespace App\Tests\Functional\Security;
 use App\Factory\UserFactory;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -25,7 +24,6 @@ final class ConnexionTest extends WebTestCase
         $client = static::createClient();
         // Isolation du compteur de limitation entre les tests.
         $limiteur = self::getContainer()->get('cache.rate_limiter');
-        \assert($limiteur instanceof AdapterInterface);
         $limiteur->clear();
 
         if ($origineValide) {

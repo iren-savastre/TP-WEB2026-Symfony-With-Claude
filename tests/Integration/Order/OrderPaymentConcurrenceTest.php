@@ -15,6 +15,8 @@ use App\Tests\Support\CatalogDonneesTrait;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\DependencyInjection\Container;
+use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
@@ -48,7 +50,7 @@ final class OrderPaymentConcurrenceTest extends KernelTestCase
         parent::tearDown();
     }
 
-    private function conteneurB(): \Psr\Container\ContainerInterface
+    private function conteneurB(): TestContainer
     {
         return $this->noyauB->getContainer()->get('test.service_container');
     }
@@ -64,7 +66,7 @@ final class OrderPaymentConcurrenceTest extends KernelTestCase
     }
 
     /** Nombre d'e-mails mis en file dans un conteneur donné. */
-    private function emails(\Psr\Container\ContainerInterface $conteneur): int
+    private function emails(Container $conteneur): int
     {
         $transport = $conteneur->get('messenger.transport.async');
         \assert($transport instanceof InMemoryTransport);

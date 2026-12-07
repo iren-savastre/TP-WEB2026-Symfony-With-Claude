@@ -33,7 +33,7 @@ class StockAdjuster
             $this->entityManager->refresh($product, LockMode::PESSIMISTIC_WRITE);
 
             $stock = $product->getStock() + $delta;
-            if ($stock < 0) {
+            if ($stock < 0 || $stock > Product::STOCK_MAX) {
                 return null;
             }
 
@@ -44,7 +44,11 @@ class StockAdjuster
         });
 
         if (null === $newStock) {
-            throw new StockAdjustmentException(\sprintf('Stock insuffisant : %d en stock, ajustement de %d impossible.', $product->getStock(), $delta));
+            $message = $product->getStock() + $delta > Product::STOCK_MAX
+                ? \sprintf('Ajustement de %+d impossible : le stock ne peut pas dépasser %d (%d en stock).', $delta, Product::STOCK_MAX, $product->getStock())
+                : \sprintf('Stock insuffisant : %d en stock, ajustement de %d impossible.', $product->getStock(), $delta);
+
+            throw new StockAdjustmentException($message);
         }
 
         return $newStock;

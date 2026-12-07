@@ -6,7 +6,6 @@ namespace App\Tests\Support;
 
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
-use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 
 /**
  * Pré-remplit et relit le panier (session) d'un client de test.
@@ -19,7 +18,6 @@ trait PanierSessionTrait
     private function remplirPanier(KernelBrowser $client, array $panier): void
     {
         $factory = self::getContainer()->get('session.factory');
-        \assert($factory instanceof SessionFactoryInterface);
         $session = $factory->createSession();
         // Réutilise la session existante (ex. après loginUser) pour ne pas écraser l'authentification.
         $existant = $client->getCookieJar()->get($session->getName());

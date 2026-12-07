@@ -14,7 +14,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Workflow\Marking;
 use Symfony\Component\Workflow\Transition;
-use Symfony\Component\Workflow\WorkflowInterface;
 use App\Workflow\OrderStatusMarkingStore;
 
 /**
@@ -43,7 +42,6 @@ final class OrderProcessMatriceTest extends KernelTestCase
     {
         self::bootKernel();
         $workflow = self::getContainer()->get('state_machine.order_process');
-        \assert($workflow instanceof WorkflowInterface);
 
         $produit = (new Product())->setName('Clarinette')->setPriceInCents(129900)->setStock(5)->setActive(true);
         $commande = (new Order())
