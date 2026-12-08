@@ -10,6 +10,8 @@ parameters:
     # Boutique fictive : identité de l'expéditeur des e-mails transactionnels.
     app.shop_name: 'Maison Anche & Ivoire'
     app.shop_email: '%env(SHOP_EMAIL)%'
+    # Langues du front, à garder égales à App\Enum\AppLocale et framework.enabled_locales (ADR 0008).
+    app.locales: 'fr|en|nl'
 
 services:
     # default configuration for services in *this* file

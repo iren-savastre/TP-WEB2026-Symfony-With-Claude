@@ -25,6 +25,6 @@ final class FakePaymentGatewayTest extends KernelTestCase
 
         $url = self::getContainer()->get(PaymentGatewayInterface::class)->startPayment($commande);
 
-        self::assertSame('/paiement/simulation/'.$commande->getId()->toRfc4122(), $url);
+        self::assertSame('/fr/paiement/simulation/'.$commande->getId()->toRfc4122(), $url);
     }
 }

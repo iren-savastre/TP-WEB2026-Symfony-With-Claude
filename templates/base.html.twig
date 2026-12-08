@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Maison Anche &amp; Ivoire{% endblock %} — Maison Anche &amp; Ivoire</title>
+        {% for l in app_locales() %}
+        <link rel="alternate" hreflang="{{ l.value }}" href="{{ locale_url(l.value, true) }}">
+        {% endfor %}
+        <link rel="alternate" hreflang="x-default" href="{{ root_url() }}">
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.1em%22 font-size=%22100%22>🎼</text></svg>">
         {% block stylesheets %}
         {% endblock %}
@@ -35,6 +39,13 @@
                             <li><a href="{{ path('app_login') }}"{% if route == 'app_login' %} aria-current="page"{% endif %}>Connexion</a></li>
                             <li><a href="{{ path('app_register') }}"{% if route == 'app_register' %} aria-current="page"{% endif %}>Inscription</a></li>
                         {% endif %}
+                    </ul>
+                </nav>
+                <nav class="lang-switcher" aria-label="Langue / Language / Taal">
+                    <ul class="nav">
+                        {% for l in app_locales() %}
+                            <li><a href="{{ locale_url(l.value) }}" hreflang="{{ l.value }}" lang="{{ l.value }}" data-turbo="false"{% if l.value == app.request.locale %} aria-current="true"{% endif %}>{{ l.nativeName }}</a></li>
+                        {% endfor %}
                     </ul>
                 </nav>
             </div>

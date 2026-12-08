@@ -92,7 +92,7 @@ final class PaiementFactifTest extends WebTestCase
 
     private function poster(KernelBrowser $client, Order $commande, string $issue, string $jeton = 'csrf-token'): void
     {
-        $client->request('POST', \sprintf('/paiement/simulation/%s/%s', $commande->getId()->toRfc4122(), $issue), ['_token' => $jeton]);
+        $client->request('POST', \sprintf('/fr/paiement/simulation/%s/%s', $commande->getId()->toRfc4122(), $issue), ['_token' => $jeton]);
     }
 
     // --- Accès ---
@@ -102,11 +102,11 @@ final class PaiementFactifTest extends WebTestCase
         $client = $this->client();
         $id = '0192f4e0-7a3b-7cde-8f12-3456789abcde';
 
-        $client->request('GET', '/paiement/simulation/'.$id);
-        self::assertResponseRedirects('/connexion', 302);
+        $client->request('GET', '/fr/paiement/simulation/'.$id);
+        self::assertResponseRedirects('/fr/connexion', 302);
 
-        $client->request('POST', '/paiement/simulation/'.$id.'/succes', ['_token' => 'csrf-token']);
-        self::assertResponseRedirects('/connexion', 302);
+        $client->request('POST', '/fr/paiement/simulation/'.$id.'/succes', ['_token' => 'csrf-token']);
+        self::assertResponseRedirects('/fr/connexion', 302);
     }
 
     public function testLaCommandeDUnAutreClientEstIntrouvable(): void
@@ -114,7 +114,7 @@ final class PaiementFactifTest extends WebTestCase
         [$client, , $commande] = $this->scenario();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/paiement/simulation/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/paiement/simulation/'.$commande->getId()->toRfc4122());
         self::assertResponseStatusCodeSame(404);
 
         $this->poster($client, $commande, 'succes');
@@ -136,9 +136,9 @@ final class PaiementFactifTest extends WebTestCase
     public function testLeProprietaireEstRedirigeVersLeDetailSiLaCommandeNEstPlusEnAttente(OrderStatus $statut): void
     {
         [$client, , $commande, $produit] = $this->scenario($statut);
-        $detail = '/mon-compte/commandes/'.$commande->getId()->toRfc4122();
+        $detail = '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122();
 
-        $client->request('GET', '/paiement/simulation/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/paiement/simulation/'.$commande->getId()->toRfc4122());
         self::assertResponseRedirects($detail, 302);
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-warning', 'Cette commande a déjà été traitée.');
@@ -165,7 +165,7 @@ final class PaiementFactifTest extends WebTestCase
     {
         [$client] = $this->scenario();
 
-        $client->request('GET', '/paiement/simulation/0192f4e0-7a3b-7cde-8f12-3456789abcde');
+        $client->request('GET', '/fr/paiement/simulation/0192f4e0-7a3b-7cde-8f12-3456789abcde');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -184,12 +184,12 @@ final class PaiementFactifTest extends WebTestCase
     {
         [$client, , $commande] = $this->scenario();
 
-        $client->request('GET', '/paiement/simulation/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/paiement/simulation/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Simulation — aucun paiement réel');
         self::assertSelectorTextContains('body', $commande->getReference());
-        self::assertSelectorCount(3, 'form[action*="/paiement/simulation/"] button[type="submit"]');
+        self::assertSelectorCount(3, 'form[action*="/fr/paiement/simulation/"] button[type="submit"]');
         self::assertSelectorExists('form[action$="/succes"] button');
         self::assertSelectorExists('form[action$="/echec"] button');
         self::assertSelectorExists('form[action$="/abandon"] button');
@@ -204,7 +204,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $this->poster($client, $commande, 'succes');
 
-        self::assertResponseRedirects('/mon-compte/commandes/'.$commande->getId()->toRfc4122(), 302);
+        self::assertResponseRedirects('/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122(), 302);
         self::assertSame(1, $this->emailsEnFile(), 'Un e-mail de confirmation doit être mis en file.');
         self::assertSame([], $this->lirePanier($client), 'Le panier doit être vidé après paiement.');
         self::assertSame('paid', $this->statutEnBase($commande));
@@ -222,7 +222,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $this->poster($client, $commande, 'succes');
 
-        self::assertResponseRedirects('/panier', 302);
+        self::assertResponseRedirects('/fr/panier', 302);
         self::assertSame('cancelled', $this->statutEnBase($commande));
         self::assertSame(1, $this->stockEnBase($produit), 'Le stock ne doit pas être modifié.');
         self::assertSame(0, $this->emailsEnFile());
@@ -238,7 +238,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $this->poster($client, $commande, 'echec');
 
-        self::assertResponseRedirects('/commande/validation', 302);
+        self::assertResponseRedirects('/fr/commande/validation', 302);
         self::assertSame('pending_payment', $this->statutEnBase($commande));
         self::assertSame(5, $this->stockEnBase($produit), 'Stock intact après un échec.');
         self::assertSame([$produit->getId()->toRfc4122() => 2], $this->lirePanier($client), 'Panier intact après un échec.');
@@ -253,7 +253,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $this->poster($client, $commande, 'abandon');
 
-        self::assertResponseRedirects('/panier', 302);
+        self::assertResponseRedirects('/fr/panier', 302);
         self::assertSame('cancelled', $this->statutEnBase($commande));
         self::assertSame(5, $this->stockEnBase($produit));
         self::assertSame([$produit->getId()->toRfc4122() => 2], $this->lirePanier($client), 'Panier intact après un abandon.');
@@ -282,7 +282,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $this->poster($client, $commande, $issue, 'jeton-falsifie');
 
-        self::assertResponseRedirects('/paiement/simulation/'.$commande->getId()->toRfc4122(), 303);
+        self::assertResponseRedirects('/fr/paiement/simulation/'.$commande->getId()->toRfc4122(), 303);
         self::assertSame('pending_payment', $this->statutEnBase($commande));
         self::assertSame(5, $this->stockEnBase($produit));
         self::assertSame(0, $this->emailsEnFile());
@@ -294,9 +294,9 @@ final class PaiementFactifTest extends WebTestCase
     {
         [$client, , $commande, $produit] = $this->scenario(avecOrigine: false);
 
-        $client->request('POST', \sprintf('/paiement/simulation/%s/succes', $commande->getId()->toRfc4122()));
+        $client->request('POST', \sprintf('/fr/paiement/simulation/%s/succes', $commande->getId()->toRfc4122()));
 
-        self::assertResponseRedirects('/paiement/simulation/'.$commande->getId()->toRfc4122(), 303);
+        self::assertResponseRedirects('/fr/paiement/simulation/'.$commande->getId()->toRfc4122(), 303);
         self::assertSame('pending_payment', $this->statutEnBase($commande));
         self::assertSame(5, $this->stockEnBase($produit));
         self::assertSame(0, $this->emailsEnFile());
@@ -308,12 +308,12 @@ final class PaiementFactifTest extends WebTestCase
     {
         [$client, , $commande] = $this->scenario();
 
-        $crawler = $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $crawler = $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         $lien = $crawler->selectLink('Payer cette commande');
         self::assertCount(1, $lien);
-        self::assertSame('/paiement/simulation/'.$commande->getId()->toRfc4122(), $lien->attr('href'));
+        self::assertSame('/fr/paiement/simulation/'.$commande->getId()->toRfc4122(), $lien->attr('href'));
     }
 
     #[DataProvider('statutsNonPayables')]
@@ -321,7 +321,7 @@ final class PaiementFactifTest extends WebTestCase
     {
         [$client, , $commande] = $this->scenario($statut);
 
-        $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('a:contains("Payer cette commande")');
@@ -339,7 +339,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $this->poster($client, $commande, 'succes');
 
-        self::assertResponseRedirects('/mon-compte/commandes/'.$commande->getId()->toRfc4122(), 302);
+        self::assertResponseRedirects('/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122(), 302);
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-warning', 'Cette commande a déjà été traitée.');
         self::assertSame(1, $emailsPremiere);

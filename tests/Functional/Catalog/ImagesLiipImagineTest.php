@@ -102,7 +102,7 @@ final class ImagesLiipImagineTest extends WebTestCase
         $client = static::createClient();
         $this->produitAvecImage();
 
-        $client->request('GET', '/catalogue');
+        $client->request('GET', '/fr/catalogue');
 
         self::assertResponseIsSuccessful();
         $this->assertUrlsSansCheminUploads((string) $client->getResponse()->getContent(), 'Catalogue');
@@ -113,7 +113,7 @@ final class ImagesLiipImagineTest extends WebTestCase
         $client = static::createClient();
         $produit = $this->produitAvecImage();
 
-        $client->request('GET', '/catalogue/'.$produit->getId()->toRfc4122());
+        $client->request('GET', '/fr/catalogue/'.$produit->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         $this->assertUrlsSansCheminUploads((string) $client->getResponse()->getContent(), 'Fiche produit');
@@ -125,7 +125,7 @@ final class ImagesLiipImagineTest extends WebTestCase
         $produit = $this->produitAvecImage();
         $this->remplirPanier($client, [$produit->getId()->toRfc4122() => 1]);
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         $this->assertUrlsSansCheminUploads((string) $client->getResponse()->getContent(), 'Panier');
@@ -144,7 +144,7 @@ final class ImagesLiipImagineTest extends WebTestCase
         ]);
         $client->loginUser($user);
 
-        $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         $this->assertUrlsSansCheminUploads((string) $client->getResponse()->getContent(), 'Récapitulatif de commande');

@@ -53,7 +53,7 @@ final class InscriptionTest extends WebTestCase
         $client = $this->client();
 
         for ($i = 1; $i <= 12; ++$i) {
-            $client->request('GET', '/inscription');
+            $client->request('GET', '/fr/inscription');
             self::assertResponseIsSuccessful();
         }
     }
@@ -63,7 +63,7 @@ final class InscriptionTest extends WebTestCase
      */
     private function soumettre(KernelBrowser $client, array $surcharge = []): void
     {
-        $client->request('GET', '/inscription');
+        $client->request('GET', '/fr/inscription');
         $client->submitForm('Créer mon compte', $surcharge + [
             'registration[firstName]' => 'Camille',
             'registration[lastName]' => 'Durand',
@@ -84,7 +84,7 @@ final class InscriptionTest extends WebTestCase
 
         $this->soumettre($client);
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects('/fr');
         $utilisateur = $this->trouver('camille@example.com');
         self::assertNotNull($utilisateur, 'Le compte doit être créé.');
         self::assertSame(['ROLE_USER'], $utilisateur->getRoles());
@@ -95,7 +95,7 @@ final class InscriptionTest extends WebTestCase
 
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-success', 'Bienvenue chez Maison Anche & Ivoire, Camille !');
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful('Connexion automatique attendue.');
     }
 
@@ -162,7 +162,7 @@ final class InscriptionTest extends WebTestCase
     public function testChampRolesInjecteEstIgnore(): void
     {
         $client = $this->client();
-        $crawler = $client->request('GET', '/inscription');
+        $crawler = $client->request('GET', '/fr/inscription');
         $formulaire = $crawler->selectButton('Créer mon compte')->form([
             'registration[firstName]' => 'Pirate',
             'registration[lastName]' => 'Admin',
@@ -174,7 +174,7 @@ final class InscriptionTest extends WebTestCase
         $valeurs['registration']['roles'] = ['ROLE_ADMIN'];
         $valeurs['roles'] = ['ROLE_ADMIN'];
 
-        $client->request('POST', '/inscription', $valeurs);
+        $client->request('POST', '/fr/inscription', $valeurs);
 
         $utilisateur = $this->trouver('pirate@example.com');
         if (null !== $utilisateur) {

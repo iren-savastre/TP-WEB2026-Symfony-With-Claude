@@ -52,7 +52,7 @@ final class AdminStockTest extends WebTestCase
         $produit = $this->creerProduit(['stock' => 5]);
 
         $client->request('GET', $this->url($produit));
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
 
         $client->loginUser(UserFactory::createOne());
         $client->request('GET', $this->url($produit));
