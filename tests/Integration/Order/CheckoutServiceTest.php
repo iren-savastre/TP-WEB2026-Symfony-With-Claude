@@ -8,6 +8,7 @@ use App\Dto\Checkout\CheckoutData;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Factory\OrderFactory;
 use App\Factory\UserFactory;
@@ -86,6 +87,22 @@ final class CheckoutServiceTest extends KernelTestCase
     private function nombreDeCommandes(): int
     {
         return $this->em()->getRepository(Order::class)->count([]);
+    }
+
+    public function testLaLangueDeLaCommandeEstCelleTransmiseEtFrancaisParDefaut(): void
+    {
+        $client = $this->client();
+        $produit = $this->creerProduit(['priceInCents' => 2000, 'stock' => 5]);
+        $this->remplirPanier([[$produit, 1]]);
+
+        $neerlandaise = $this->service()->placeOrder($client, $this->donnees(2000), AppLocale::Nl);
+        $this->remplirPanier([[$produit, 1]]);
+        $francaise = $this->service()->placeOrder($client, $this->donnees(2000));
+
+        $this->em()->clear();
+        $repository = $this->em()->getRepository(Order::class);
+        self::assertSame(AppLocale::Nl, $repository->find($neerlandaise->getId())->getLocale());
+        self::assertSame(AppLocale::Fr, $repository->find($francaise->getId())->getLocale());
     }
 
     public function testLaCommandeEstCreeeEnAttenteDePaiementAvecUnSnapshotExact(): void

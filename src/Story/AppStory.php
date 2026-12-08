@@ -6,6 +6,7 @@ namespace App\Story;
 
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\InstrumentFamily;
 use App\Enum\OrderStatus;
 use App\Enum\ProductCondition;
@@ -153,6 +154,7 @@ final class AppStory extends Story
             'user' => $users['marc'],
             'status' => OrderStatus::Shipped,
             'shippingAddress' => $adresseMarc,
+            'locale' => AppLocale::Nl,
             'lines' => [[$p('clarinette-basse-selmer-privilege'), 1], [$p('etui-clarinette-basse-rigide'), 1]],
             'createdAt' => $ago('12 days'),
             'paidAt' => $ago('12 days'),
@@ -173,6 +175,7 @@ final class AppStory extends Story
             'user' => $users['sofia'],
             'status' => OrderStatus::Cancelled,
             'shippingAddress' => OrderFactory::address('Sofia Janssens', '21 Meir', '2000', 'Anvers'),
+            'locale' => AppLocale::En,
             'lines' => [[$p('piano-droit-yamaha-u1-noir-laque'), 1]],
             'createdAt' => $ago('6 days'),
         ]);

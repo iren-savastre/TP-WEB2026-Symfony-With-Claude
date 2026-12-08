@@ -52,11 +52,16 @@ final class OrderPaidSubscriber
             $this->entityManager->refresh($product);
         }
 
+        // Langue de la commande (et non celle de la requête courante) : BodyRenderer rend le gabarit dans
+        // cette locale, y compris dans le worker (ADR 0008 §7).
+        $locale = $order->getLocale()->value;
+
         $this->mailer->send(
             (new TemplatedEmail())
+                ->locale($locale)
                 ->from(new Address($this->shopEmail, $this->shopName))
                 ->to($order->getCustomerEmail())
-                ->subject($this->translator->trans('order_confirmation.subject', ['reference' => $order->getReference()], 'emails'))
+                ->subject($this->translator->trans('order_confirmation.subject', ['reference' => $order->getReference()], 'emails', $locale))
                 ->htmlTemplate('emails/order_confirmation.html.twig')
                 ->textTemplate('emails/order_confirmation.txt.twig')
                 ->context(['order' => $order, 'shopName' => $this->shopName]),

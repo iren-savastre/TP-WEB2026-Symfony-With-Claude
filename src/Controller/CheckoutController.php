@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Form\CheckoutType;
 use App\Payment\PaymentGatewayInterface;
 use App\Service\CartService;
@@ -44,7 +45,7 @@ final class CheckoutController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $order = $this->checkout->placeOrder($user, $form->getData());
+                $order = $this->checkout->placeOrder($user, $form->getData(), AppLocale::tryFrom($request->getLocale()) ?? AppLocale::Fr);
             } catch (EmptyCartException $e) {
                 $this->addFlash('warning', new TranslatableMessage(EmptyCartException::TRANSLATION_KEY));
 

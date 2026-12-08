@@ -7,6 +7,7 @@ namespace App\Service\Order;
 use App\Dto\Checkout\CheckoutData;
 use App\Entity\Order;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderTransition;
 use App\Repository\OrderRepository;
 use App\Repository\ProductRepository;
@@ -47,10 +48,12 @@ class CheckoutService
     }
 
     /**
+     * @param AppLocale $locale langue de la requête, figée dans la commande (e-mails ultérieurs)
+     *
      * @throws EmptyCartException    panier vide
      * @throws CartChangedException  produit retiré, stock insuffisant ou total différent de celui affiché
      */
-    public function placeOrder(User $user, CheckoutData $data): Order
+    public function placeOrder(User $user, CheckoutData $data, AppLocale $locale = AppLocale::Fr): Order
     {
         // Tous les contrôles qui peuvent échouer précèdent la transaction : une exception dans
         // wrapInTransaction() fermerait l'EntityManager (ADR 0005).
@@ -64,7 +67,7 @@ class CheckoutService
             $products[$product->getId()->toRfc4122()] = $product;
         }
 
-        $order = new Order();
+        $order = new Order($locale);
         $order->setUser($user);
         $order->setCustomerEmail($user->getEmail());
         $order->setShippingAddress($data->toShippingAddress());

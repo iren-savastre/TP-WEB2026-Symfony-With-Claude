@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Checkout;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Factory\OrderFactory;
 use App\Factory\UserFactory;
@@ -237,6 +238,40 @@ final class ValidationCommandeTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.flash-success', $commande->getReference());
         self::assertSelectorTextContains('body', 'Simulation');
+    }
+
+    /**
+     * @return iterable<string, array{string, AppLocale}>
+     */
+    public static function languesDeCommande(): iterable
+    {
+        yield 'nl' => ['nl', AppLocale::Nl];
+        yield 'en' => ['en', AppLocale::En];
+        yield 'fr' => ['fr', AppLocale::Fr];
+    }
+
+    #[DataProvider('languesDeCommande')]
+    public function testLaCommandeMemoriseLaLangueDeLUrlDuCheckout(string $langue, AppLocale $attendue): void
+    {
+        [$client] = $this->clientConnecteAvecPanier();
+        $crawler = $client->request('GET', '/'.$langue.'/commande/validation');
+        self::assertResponseIsSuccessful();
+        $formulaire = $crawler->filter('form[name="checkout"]')->form();
+        $formulaire->disableValidation();
+        $formulaire->setValues([
+            'checkout[fullName]' => 'Julien Martin',
+            'checkout[street]' => '12 rue des Lilas',
+            'checkout[postalCode]' => '69003',
+            'checkout[city]' => 'Lyon',
+            'checkout[countryCode]' => 'FR',
+        ]);
+
+        $client->request('POST', '/'.$langue.'/commande/validation', $formulaire->getPhpValues());
+
+        $commande = $this->em()->getRepository(Order::class)->findOneBy([]);
+        self::assertNotNull($commande);
+        self::assertSame($attendue, $commande->getLocale());
+        self::assertResponseRedirects('/'.$langue.'/paiement/simulation/'.$commande->getId()->toRfc4122(), 302);
     }
 
     public function testLeStockEstIntactApresLaValidation(): void

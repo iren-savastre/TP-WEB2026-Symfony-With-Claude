@@ -7,6 +7,7 @@ namespace App\Factory;
 use App\Entity\Embeddable\ShippingAddress;
 use App\Entity\Order;
 use App\Entity\Product;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Workflow\OrderStatusMarkingStore;
 use Symfony\Component\Clock\MockClock;
@@ -44,6 +45,7 @@ final class OrderFactory extends PersistentObjectFactory
             'shippingAddress' => null,
             'lines' => [],
             'status' => OrderStatus::Cart,
+            'locale' => AppLocale::Fr,
             'createdAt' => null,
             'paidAt' => null,
             'shippedAt' => null,
@@ -58,7 +60,7 @@ final class OrderFactory extends PersistentObjectFactory
     protected function initialize(): static
     {
         return $this->instantiateWith(static function (array $a): Order {
-            $order = new Order();
+            $order = new Order($a['locale']);
             $user = $a['user'];
             if (null !== $user) {
                 $order->setUser($user);

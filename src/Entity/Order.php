@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Embeddable\ShippingAddress;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Repository\OrderRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -69,8 +70,13 @@ class Order
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $shippedAt = null;
 
-    public function __construct()
-    {
+    /**
+     * @param AppLocale $locale langue de la commande (e-mails de la commande), fixée une fois pour toutes (ADR 0008 §7)
+     */
+    public function __construct(
+        #[ORM\Column(length: 5, enumType: AppLocale::class, options: ['default' => 'fr'])]
+        private readonly AppLocale $locale = AppLocale::Fr,
+    ) {
         $this->id = Uuid::v7();
         $this->reference = self::generateReference();
         $this->items = new ArrayCollection();
@@ -134,6 +140,11 @@ class Order
     public function getReference(): string
     {
         return $this->reference;
+    }
+
+    public function getLocale(): AppLocale
+    {
+        return $this->locale;
     }
 
     public function getStatus(): OrderStatus
