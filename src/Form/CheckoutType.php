@@ -28,7 +28,6 @@ final class CheckoutType extends AbstractType
             ->add('countryCode', CountryType::class, [
                 'label' => 'checkout.field.country',
                 'alpha3' => false,
-                'choice_translation_locale' => 'fr',
                 'choice_filter' => static fn (?string $code): bool => \in_array($code, CheckoutData::DELIVERY_COUNTRIES, true),
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'country'],

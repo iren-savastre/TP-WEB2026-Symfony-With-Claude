@@ -28,7 +28,7 @@
                 {% for order in orders %}
                     <tr>
                         <td><a href="{{ path('app_account_order_show', {id: order.id}) }}">{{ order.reference }}</a></td>
-                        <td><time datetime="{{ order.createdAt|date('c') }}">{{ order.createdAt|date('d/m/Y H:i') }}</time></td>
+                        <td><time datetime="{{ order.createdAt|date('c') }}">{{ order.createdAt|date('format.datetime_short'|trans) }}</time></td>
                         <td><span class="badge badge-{{ order.status.value }}">{{ order.status|trans }}</span></td>
                         <td>{{ order.totalInCents | price }}</td>
                     </tr>

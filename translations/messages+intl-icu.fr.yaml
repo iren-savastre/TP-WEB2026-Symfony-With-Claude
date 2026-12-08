@@ -242,3 +242,9 @@ enum:
     nouveautes: 'Nouveautés'
     prix-croissant: 'Prix croissant'
     prix-decroissant: 'Prix décroissant'
+
+# Formats de date PHP (filtre Twig date). Pas d'ICU ici : les antislashs échappent les lettres littérales
+# du format PHP (ex. « \a\t » en anglais) et ne sont pas interprétés par le format de message.
+format:
+  datetime: 'd/m/Y à H:i'
+  datetime_short: 'd/m/Y H:i'

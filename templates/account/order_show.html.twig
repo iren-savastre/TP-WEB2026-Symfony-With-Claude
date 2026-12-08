@@ -15,14 +15,14 @@
         <dt>{{ 'order.status'|trans }}</dt>
         <dd><span class="badge badge-{{ order.status.value }}">{{ order.status|trans }}</span></dd>
         <dt>{{ 'order.placed_at'|trans }}</dt>
-        <dd>{{ order.createdAt|date('d/m/Y à H:i') }}</dd>
+        <dd>{{ order.createdAt|date('format.datetime'|trans) }}</dd>
         {% if order.paidAt %}
             <dt>{{ 'order.paid_at'|trans }}</dt>
-            <dd>{{ order.paidAt|date('d/m/Y à H:i') }}</dd>
+            <dd>{{ order.paidAt|date('format.datetime'|trans) }}</dd>
         {% endif %}
         {% if order.shippedAt %}
             <dt>{{ 'order.shipped_at'|trans }}</dt>
-            <dd>{{ order.shippedAt|date('d/m/Y à H:i') }}</dd>
+            <dd>{{ order.shippedAt|date('format.datetime'|trans) }}</dd>
         {% endif %}
         {% set address = order.shippingAddress %}
         {% if address %}

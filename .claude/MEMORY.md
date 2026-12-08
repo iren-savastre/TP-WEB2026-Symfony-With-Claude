@@ -6,8 +6,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-08** — Branche `feature/14-traductions`. ADR 0008 et lot 1 (routage `/{_locale}`) commités et poussés (`cb9a00c`). Piège : la clé SSH de WSL n'est pas reconnue par GitHub, pousser depuis Git Bash Windows (`git -C //wsl.localhost/Ubuntu-22.04/home/webdev/TP-WEB2026-Symfony-With-Claude push`).
-- **2026-12-08 14:43** — Branche `feature/14-traductions`. **Lot 2 terminé, en attente de commit** (fiche `documentation-dev/2026-12-08_14-43_Etape-14-lot-2-textes-en-cles.md`) : catalogues `fr` de référence, front entièrement en clés, enums `TranslatableInterface`, flash `TranslatableMessage` ; back-office laissé en français en dur ; `verificateur` OK (461 tests, 1640 assertions). Si PHPUnit reste bloqué sans CPU : processus d'une run interrompue → `docker compose restart php`. Prochaine action : commit, puis lot 3 (catalogues `en` / `nl`, `PriceFormatter`, dates via `format.datetime`, pays localisés).
+- **2026-12-08 14:43** — Branche `feature/14-traductions`. Lots 1 et 2 commités et poussés (`cb9a00c`, `d8b991c`) : routage `/{_locale}`, catalogues `fr` de référence, front entièrement en clés, enums `TranslatableInterface`, flash `TranslatableMessage` ; back-office laissé en français en dur. Piège : la clé SSH de WSL n'est pas reconnue par GitHub, pousser depuis Git Bash Windows (`git -C //wsl.localhost/Ubuntu-22.04/home/webdev/TP-WEB2026-Symfony-With-Claude push`).
+- **2026-12-08 15:20** — Branche `feature/14-traductions`. **Lot 3 terminé, en attente de commit** (fiche `documentation-dev/2026-12-08_15-20_Etape-14-lot-3-catalogues-en-nl-et-formats.md`) : catalogues `en` / `nl`, `PriceFormatter` entier par langue, clés `format.datetime` / `format.datetime_short`, pays localisés ; `verificateur` OK (526 tests, 1744 assertions). Prochaine action : commit, puis lot 4 (`Order.locale` + migration, e-mail dans la langue de la commande).
 
 ## À faire
 
@@ -39,6 +39,9 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
 - Choix de l'utilisateur (étape 9) : livraison vers **FR, BE, LU, NL** ; **livraison offerte** (total = somme des lignes, pas de frais de port) ; **pas d'expiration** automatique des commandes `pending_payment` ; e-mails via Messenger asynchrone avec un **service `worker` Docker** (`messenger:consume`) à ajouter par `devops` avant l'étape 10 (2026-12-03).
 
 ## Points ouverts
+
+- PHPUnit lancé depuis Git Bash via `wsl.exe … docker compose exec -T php php bin/phpunit` reste parfois sans aucune sortie (client `docker exec` bloqué, aucun processus PHPUnit dans le conteneur), surtout en tâche de fond ; remède : `docker compose restart php`, `doctrine:database:drop --env=test --force --if-exists`, relancer au premier plan. Non reproduit depuis un terminal Ubuntu (2026-12-08).
+- Étape 14 : contraintes de validation des entités `User`, `Category`, `Product` et du DTO `StockAdjustmentData` (back-office) encore en français en dur ; elles apparaissent dans `debug:translation --only-missing` (22 messages avec les `_undefined` des bundles), à filtrer ou accepter au lot 5 (CI).
 
 - Étape 13 : `App\Entity\Order::items` trie avec `"ASC"` (dépréciation Doctrine, utiliser `SortDirection`), non corrigé. `composer dump-env prod` embarque les valeurs de `.env` (mot de passe de dev non secret), écrasées par les vraies variables. Le worker prod redémarre en boucle tant que les migrations ne sont pas appliquées (migrer avant `up -d`).
 

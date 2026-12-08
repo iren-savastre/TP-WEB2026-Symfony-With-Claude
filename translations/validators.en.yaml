@@ -1,0 +1,33 @@
+# Validation messages for the public front (ADR 0008). Domain « validators » WITHOUT ICU: {{ limit }}…
+
+checkout:
+  full_name:
+    not_blank: 'The recipient''s name is required.'
+  street:
+    not_blank: 'The address is required.'
+  postal_code:
+    not_blank: 'The postcode is required.'
+  city:
+    not_blank: 'The town or city is required.'
+  country:
+    not_blank: 'The country is required.'
+    not_deliverable: 'We do not deliver to this country.'
+
+registration:
+  first_name:
+    not_blank: 'The first name is required.'
+  last_name:
+    not_blank: 'The surname is required.'
+  email:
+    not_blank: 'The email address is required.'
+    invalid: 'The email address is not valid.'
+    already_used: 'An account already exists with this email address.'
+  password:
+    not_blank: 'The password is required.'
+    too_short: 'The password must be at least {{ limit }} characters long.'
+    compromised: 'This password has appeared in a data breach: please choose another one.'
+    mismatch: 'The two passwords do not match.'
+
+catalog:
+  category:
+    invalid: 'Invalid category.'

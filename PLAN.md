@@ -164,7 +164,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] Conception : ADR 0008 (langue en préfixe d'URL, interface seule, e-mail dans la langue de la commande).
 - [x] Lot 1 — Routage `/{_locale}` (front public, Live Components), `/` → langue du navigateur, `access_control`, sélecteur de langue, `hreflang` ; URL des tests passées en `/fr`.
 - [x] Lot 2 — Textes français extraits en clés (`messages`, `validators`, `emails`), enums `TranslatableInterface`, flash `TranslatableMessage` : rendu français identique.
-- [ ] Lot 3 — Catalogues anglais et néerlandais, prix et dates localisés, pays localisés.
+- [x] Lot 3 — Catalogues anglais et néerlandais, prix et dates localisés, pays localisés.
 - [ ] Lot 4 — `Order.locale` (migration) et e-mail de confirmation dans la langue de la commande.
 - [ ] Lot 5 — CI : `lint:translations`, `debug:translation --only-missing` (en, nl) ; tests de parité des catalogues et parcours en `en` / `nl`.
 - [ ] Revue `auditeur-securite` (motifs `access_control`) puis `verificateur`.
