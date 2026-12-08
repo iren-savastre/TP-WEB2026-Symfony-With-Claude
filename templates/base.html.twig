@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Maison Anche &amp; Ivoire{% endblock %} — Maison Anche &amp; Ivoire</title>
+        <title>{% block title %}{{ 'brand.name'|trans }}{% endblock %} — {{ 'brand.name'|trans }}</title>
         {% for l in app_locales() %}
         <link rel="alternate" hreflang="{{ l.value }}" href="{{ locale_url(l.value, true) }}">
         {% endfor %}
@@ -17,27 +17,27 @@
         {% endblock %}
     </head>
     <body>
-        <a class="skip-link" href="#contenu">Aller au contenu</a>
+        <a class="skip-link" href="#contenu">{{ 'layout.skip_link'|trans }}</a>
 
         <header class="site-header">
             <div class="container header-inner">
-                <a class="brand" href="{{ path('app_home') }}">Maison Anche &amp; Ivoire</a>
-                <nav aria-label="Navigation principale">
+                <a class="brand" href="{{ path('app_home') }}">{{ 'brand.name'|trans }}</a>
+                <nav aria-label="{{ 'nav.main_label'|trans }}">
                     {% set route = app.request.attributes.get('_route') %}
                     {% set famille = app.request.query.get('famille') %}
                     <ul class="nav">
-                        <li><a href="{{ path('app_home') }}"{% if route == 'app_home' %} aria-current="page"{% endif %}>Accueil</a></li>
-                        <li><a href="{{ path('app_catalog') }}"{% if route == 'app_catalog' and not famille %} aria-current="page"{% endif %}>Catalogue</a></li>
-                        <li><a href="{{ path('app_catalog', {famille: 'clarinet'}) }}"{% if famille == 'clarinet' %} aria-current="page"{% endif %}>Clarinettes</a></li>
-                        <li><a href="{{ path('app_catalog', {famille: 'piano'}) }}"{% if famille == 'piano' %} aria-current="page"{% endif %}>Pianos</a></li>
+                        <li><a href="{{ path('app_home') }}"{% if route == 'app_home' %} aria-current="page"{% endif %}>{{ 'nav.home'|trans }}</a></li>
+                        <li><a href="{{ path('app_catalog') }}"{% if route == 'app_catalog' and not famille %} aria-current="page"{% endif %}>{{ 'nav.catalog'|trans }}</a></li>
+                        <li><a href="{{ path('app_catalog', {famille: 'clarinet'}) }}"{% if famille == 'clarinet' %} aria-current="page"{% endif %}>{{ 'nav.clarinets'|trans }}</a></li>
+                        <li><a href="{{ path('app_catalog', {famille: 'piano'}) }}"{% if famille == 'piano' %} aria-current="page"{% endif %}>{{ 'nav.pianos'|trans }}</a></li>
                         <li><twig:CartCounterComponent /></li>
                         {% if is_granted('IS_AUTHENTICATED') %}
                             {# Lien Administration masqué tant que /admin n'existe pas (étape 11) #}
-                            <li><a href="{{ path('app_account') }}"{% if route == 'app_account' %} aria-current="page"{% endif %}>Mon compte</a></li>
-                            <li><form method="post" action="{{ path('app_logout') }}" data-controller="csrf-protection" class="logout-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button type="submit" class="link-button">Déconnexion</button></form></li>
+                            <li><a href="{{ path('app_account') }}"{% if route == 'app_account' %} aria-current="page"{% endif %}>{{ 'nav.account'|trans }}</a></li>
+                            <li><form method="post" action="{{ path('app_logout') }}" data-controller="csrf-protection" class="logout-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button type="submit" class="link-button">{{ 'nav.logout'|trans }}</button></form></li>
                         {% else %}
-                            <li><a href="{{ path('app_login') }}"{% if route == 'app_login' %} aria-current="page"{% endif %}>Connexion</a></li>
-                            <li><a href="{{ path('app_register') }}"{% if route == 'app_register' %} aria-current="page"{% endif %}>Inscription</a></li>
+                            <li><a href="{{ path('app_login') }}"{% if route == 'app_login' %} aria-current="page"{% endif %}>{{ 'nav.login'|trans }}</a></li>
+                            <li><a href="{{ path('app_register') }}"{% if route == 'app_register' %} aria-current="page"{% endif %}>{{ 'nav.register'|trans }}</a></li>
                         {% endif %}
                     </ul>
                 </nav>
@@ -55,7 +55,7 @@
             <div class="flashes" aria-live="polite">
                 {% for type, messages in app.flashes %}
                     {% for message in messages %}
-                        <p class="flash flash-{{ type }}" role="status">{{ message }}</p>
+                        <p class="flash flash-{{ type }}" role="status">{{ message|trans }}</p>
                     {% endfor %}
                 {% endfor %}
             </div>
@@ -65,8 +65,8 @@
 
         <footer class="site-footer">
             <div class="container">
-                <p>Maison Anche &amp; Ivoire — clarinettes et pianos pour passionnés et collectionneurs.</p>
-                <p class="muted">Boutique de démonstration : aucun paiement réel n'est effectué.</p>
+                <p>{{ 'layout.footer.tagline'|trans }}</p>
+                <p class="muted">{{ 'layout.footer.demo'|trans }}</p>
             </div>
         </footer>
     </body>

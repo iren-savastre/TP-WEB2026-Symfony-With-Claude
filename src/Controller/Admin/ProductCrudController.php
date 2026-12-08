@@ -35,6 +35,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
 /**
@@ -146,7 +147,7 @@ final class ProductCrudController extends AbstractCrudController
         yield ChoiceField::new('family', 'Famille')
             ->setFormType(EnumType::class)
             ->setFormTypeOption('class', InstrumentFamily::class)
-            ->setFormTypeOption('choice_label', static fn (InstrumentFamily $family): string => $family->label())
+            ->setFormTypeOption('choice_label', static fn (InstrumentFamily $family): TranslatableInterface => $family)
             ->setColumns(3);
 
         yield AssociationField::new('category', 'Catégorie')
@@ -163,7 +164,7 @@ final class ProductCrudController extends AbstractCrudController
         yield ChoiceField::new('condition', 'État')
             ->setFormType(EnumType::class)
             ->setFormTypeOption('class', ProductCondition::class)
-            ->setFormTypeOption('choice_label', static fn (ProductCondition $condition): string => $condition->label())
+            ->setFormTypeOption('choice_label', static fn (ProductCondition $condition): TranslatableInterface => $condition)
             ->setColumns(3);
 
         yield MoneyField::new('priceInCents', 'Prix TTC')

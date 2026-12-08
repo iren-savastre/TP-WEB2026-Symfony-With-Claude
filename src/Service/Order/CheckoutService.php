@@ -69,17 +69,18 @@ class CheckoutService
         $order->setCustomerEmail($user->getEmail());
         $order->setShippingAddress($data->toShippingAddress());
 
+        /** @var list<array{key: string, parameters: array<string, int|string>}> $problems */
         $problems = [];
         foreach ($quantities as $key => $quantity) {
             $product = $products[$key] ?? null;
             if (null === $product || !$product->isActive() || $product->getStock() <= 0) {
                 $problems[] = null === $product
-                    ? "Un article n'est plus disponible."
-                    : \sprintf('« %s » n\'est plus disponible.', $product->getName());
+                    ? ['key' => 'flash.checkout.problem.unavailable', 'parameters' => []]
+                    : ['key' => 'flash.checkout.problem.product_unavailable', 'parameters' => ['name' => $product->getName()]];
             } elseif ($quantity > $product->getStock()) {
-                $problems[] = \sprintf('« %s » n\'est disponible qu\'en %d exemplaire(s).', $product->getName(), $product->getStock());
+                $problems[] = ['key' => 'flash.checkout.problem.limited_stock', 'parameters' => ['name' => $product->getName(), 'count' => $product->getStock()]];
             } elseif ($quantity > CartService::MAX_QUANTITY_PER_LINE) {
-                $problems[] = \sprintf('« %s » est limité à %d exemplaires par commande.', $product->getName(), CartService::MAX_QUANTITY_PER_LINE);
+                $problems[] = ['key' => 'flash.checkout.problem.max_quantity', 'parameters' => ['name' => $product->getName(), 'count' => CartService::MAX_QUANTITY_PER_LINE]];
             } else {
                 $order->addItem($product, $quantity);
             }
@@ -89,7 +90,7 @@ class CheckoutService
         }
 
         if ($order->getTotalInCents() !== $data->expectedTotalInCents) {
-            throw new CartChangedException(['Le total de votre panier a changé depuis son affichage : vérifiez le nouveau montant avant de valider.']);
+            throw new CartChangedException([['key' => 'flash.checkout.problem.total_changed', 'parameters' => []]]);
         }
 
         $this->entityManager->wrapInTransaction(function () use ($user, $order): void {

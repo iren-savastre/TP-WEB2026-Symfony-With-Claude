@@ -15,6 +15,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class RegistrationController extends AbstractController
 {
@@ -22,6 +24,7 @@ final class RegistrationController extends AbstractController
         private readonly UserRegistration $userRegistration,
         private readonly RegistrationThrottle $registrationThrottle,
         private readonly Security $security,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -45,14 +48,14 @@ final class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $user = $this->userRegistration->register($form->getData());
-            } catch (EmailAlreadyUsedException $e) {
-                $form->get('email')->addError(new FormError($e->getMessage()));
+            } catch (EmailAlreadyUsedException) {
+                $form->get('email')->addError(new FormError($this->translator->trans(EmailAlreadyUsedException::TRANSLATION_KEY, [], 'validators')));
 
                 return $this->render('security/register.html.twig', ['form' => $form], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
             }
 
             $this->security->login($user, 'form_login', 'main');
-            $this->addFlash('success', 'Bienvenue chez Maison Anche & Ivoire, '.$user->getFirstName().' !');
+            $this->addFlash('success', new TranslatableMessage('flash.registration.welcome', ['first_name' => $user->getFirstName()]));
 
             return $this->redirectToRoute('app_home');
         }

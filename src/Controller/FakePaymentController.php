@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /** Passerelle bancaire simulée (sandbox) : aucun paiement réel. */
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
@@ -48,13 +49,13 @@ final class FakePaymentController extends AbstractController
         }
 
         if (!$this->isCsrfTokenValid('fake_payment', (string) $request->request->get('_token'))) {
-            $this->addFlash('error', 'Votre session de paiement a expiré, veuillez réessayer.');
+            $this->addFlash('error', new TranslatableMessage('flash.payment.session_expired'));
 
             return $this->redirectToRoute('app_fake_payment', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
         }
 
         if ('echec' === $issue) {
-            $this->addFlash('error', 'Paiement refusé : fonds insuffisants. Votre commande reste en attente, vous pouvez réessayer.');
+            $this->addFlash('error', new TranslatableMessage('flash.payment.declined'));
 
             return $this->redirectToRoute('app_checkout');
         }
@@ -63,7 +64,7 @@ final class FakePaymentController extends AbstractController
             if (!$this->payments->abandon($order)) {
                 return $this->dejaTraitee($order);
             }
-            $this->addFlash('warning', \sprintf('Paiement abandonné : la commande %s a été annulée. Votre panier est intact.', $order->getReference()));
+            $this->addFlash('warning', new TranslatableMessage('flash.payment.abandoned', ['reference' => $order->getReference()]));
 
             return $this->redirectToRoute('app_cart');
         }
@@ -73,13 +74,13 @@ final class FakePaymentController extends AbstractController
             return $this->dejaTraitee($order);
         }
         if (PaymentResult::OutOfStock === $resultat) {
-            $this->addFlash('error', \sprintf('Un article n\'est plus disponible : la commande %s a été annulée et aucun paiement n\'a été débité. Vérifiez votre panier.', $order->getReference()));
+            $this->addFlash('error', new TranslatableMessage('flash.payment.out_of_stock', ['reference' => $order->getReference()]));
 
             return $this->redirectToRoute('app_cart');
         }
 
         $this->cart->clear();
-        $this->addFlash('success', \sprintf('Paiement accepté : la commande %s est payée. Un e-mail de confirmation vous a été envoyé.', $order->getReference()));
+        $this->addFlash('success', new TranslatableMessage('flash.payment.accepted', ['reference' => $order->getReference()]));
 
         return $this->redirectToRoute('app_account_order_show', ['id' => $order->getId()]);
     }
@@ -99,7 +100,7 @@ final class FakePaymentController extends AbstractController
 
     private function dejaTraitee(Order $order): Response
     {
-        $this->addFlash('warning', 'Cette commande a déjà été traitée.');
+        $this->addFlash('warning', new TranslatableMessage('flash.payment.already_processed'));
 
         return $this->redirectToRoute('app_account_order_show', ['id' => $order->getId()]);
     }

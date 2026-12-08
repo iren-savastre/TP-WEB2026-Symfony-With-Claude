@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
 /**
  * États d'une commande, pilotés exclusivement par le workflow « order_process ».
  */
-enum OrderStatus: string
+enum OrderStatus: string implements TranslatableInterface
 {
     case Cart = 'cart';
     case PendingPayment = 'pending_payment';
@@ -16,16 +19,9 @@ enum OrderStatus: string
     case Cancelled = 'cancelled';
     case Refunded = 'refunded';
 
-    /** Libellé français affiché au client et dans le back-office. */
-    public function label(): string
+    /** Libellé traduit : clé « enum.order_status.<valeur> » du domaine « messages ». */
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        return match ($this) {
-            self::Cart => 'Panier',
-            self::PendingPayment => 'En attente de paiement',
-            self::Paid => 'Payée',
-            self::Shipped => 'Expédiée',
-            self::Cancelled => 'Annulée',
-            self::Refunded => 'Remboursée',
-        };
+        return $translator->trans('enum.order_status.'.$this->value, [], null, $locale);
     }
 }

@@ -9,4 +9,6 @@ namespace App\Service\Security;
  */
 final class EmailAlreadyUsedException extends \RuntimeException
 {
+    /** Clé de traduction (domaine « validators ») du message destiné au client. */
+    public const string TRANSLATION_KEY = 'registration.email.already_used';
 }

@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\TransitionBlocker;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Point d'accès unique aux transitions du workflow « order_process ».
@@ -21,6 +22,7 @@ class OrderTransitions
     public function __construct(
         #[Target('order_process')]
         private readonly WorkflowInterface $workflow,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -49,7 +51,7 @@ class OrderTransitions
 
             throw new OrderTransitionException(
                 [] === $reasons
-                    ? \sprintf('La transition « %s » est impossible depuis le statut « %s ».', $transition->value, $order->getStatus()->label())
+                    ? \sprintf('La transition « %s » est impossible depuis le statut « %s ».', $transition->value, $order->getStatus()->trans($this->translator, 'fr'))
                     : implode(' ', $reasons),
                 $reasons,
                 $e,

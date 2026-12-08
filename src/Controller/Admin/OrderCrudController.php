@@ -31,6 +31,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Commandes : lecture seule. Le statut ne change que par les transitions du workflow
@@ -47,6 +48,7 @@ final class OrderCrudController extends AbstractCrudController
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly AdminUrlGenerator $adminUrlGenerator,
         private readonly AdminAuditLogger $audit,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -92,7 +94,7 @@ final class OrderCrudController extends AbstractCrudController
 
     public function configureFilters(Filters $filters): Filters
     {
-        $valeurs = array_map(static fn (OrderStatus $statut): string => $statut->value, self::statusChoices());
+        $valeurs = array_map(static fn (OrderStatus $statut): string => $statut->value, $this->statusChoices());
 
         return $filters->add(ChoiceFilter::new('status', 'Statut')->setChoices($valeurs));
     }
@@ -105,7 +107,7 @@ final class OrderCrudController extends AbstractCrudController
             ->onlyOnDetail();
 
         yield ChoiceField::new('status', 'Statut')
-            ->setChoices(self::statusChoices())
+            ->setChoices($this->statusChoices())
             ->renderAsBadges();
 
         yield AssociationField::new('user', 'Client')
@@ -201,12 +203,12 @@ final class OrderCrudController extends AbstractCrudController
             ->generateUrl();
     }
 
-    /** @return array<string, OrderStatus> libellé français => statut */
-    private static function statusChoices(): array
+    /** @return array<string, OrderStatus> libellé (français sous /admin) => statut */
+    private function statusChoices(): array
     {
         $choices = [];
         foreach (OrderStatus::cases() as $status) {
-            $choices[$status->label()] = $status;
+            $choices[$status->trans($this->translator)] = $status;
         }
 
         return $choices;

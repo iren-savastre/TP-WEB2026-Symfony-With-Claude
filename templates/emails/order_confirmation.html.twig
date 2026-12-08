@@ -1,9 +1,9 @@
-<h1>Merci pour votre commande, {{ order.shippingAddress.fullName }}</h1>
-<p>Nous avons bien reçu votre paiement pour la commande <strong>{{ order.reference }}</strong>.</p>
+<h1>{{ 'order_confirmation.heading'|trans({name: order.shippingAddress.fullName}, 'emails') }}</h1>
+<p>{{ 'order_confirmation.payment_received_html'|trans({reference: order.reference|e}, 'emails')|raw }}</p>
 
 <table cellpadding="6" cellspacing="0" border="1" style="border-collapse: collapse;">
     <thead>
-        <tr><th align="left">Article</th><th>Prix unitaire</th><th>Quantité</th><th>Total</th></tr>
+        <tr><th align="left">{{ 'order_confirmation.table.article'|trans({}, 'emails') }}</th><th>{{ 'order_confirmation.table.unit_price'|trans({}, 'emails') }}</th><th>{{ 'order_confirmation.table.quantity'|trans({}, 'emails') }}</th><th>{{ 'order_confirmation.table.total'|trans({}, 'emails') }}</th></tr>
     </thead>
     <tbody>
         {% for item in order.items %}
@@ -16,13 +16,13 @@
         {% endfor %}
     </tbody>
     <tfoot>
-        <tr><th colspan="3" align="left">Livraison</th><td align="right">Offerte</td></tr>
-        <tr><th colspan="3" align="left">Total TTC</th><td align="right"><strong>{{ order.totalInCents|price }}</strong></td></tr>
+        <tr><th colspan="3" align="left">{{ 'order_confirmation.delivery'|trans({}, 'emails') }}</th><td align="right">{{ 'order_confirmation.delivery_free'|trans({}, 'emails') }}</td></tr>
+        <tr><th colspan="3" align="left">{{ 'order_confirmation.total_incl_tax'|trans({}, 'emails') }}</th><td align="right"><strong>{{ order.totalInCents|price }}</strong></td></tr>
     </tfoot>
 </table>
 
 {% set address = order.shippingAddress %}
-<h2>Adresse de livraison</h2>
+<h2>{{ 'order_confirmation.shipping_address'|trans({}, 'emails') }}</h2>
 <p>
     {{ address.fullName }}<br>
     {{ address.street }}<br>
@@ -31,4 +31,4 @@
     {{ address.countryCode|country_label }}
 </p>
 
-<p>L'équipe {{ shopName }}<br><small>Boutique fictive (démonstrateur technique) : aucun article ne sera expédié.</small></p>
+<p>{{ 'order_confirmation.team'|trans({shop_name: shopName}, 'emails') }}<br><small>{{ 'order_confirmation.disclaimer'|trans({}, 'emails') }}</small></p>

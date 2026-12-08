@@ -4,14 +4,14 @@
             <img src="{{ product.imageFilename | imagine_filter('product_thumb') }}"
                  alt="{{ product.name }}" width="300" height="300" loading="lazy">
         {% else %}
-            <div class="no-image" role="img" aria-label="Pas de photo pour {{ product.name }}">Pas de photo</div>
+            <div class="no-image" role="img" aria-label="{{ 'product.no_photo_for'|trans({name: product.name}) }}">{{ 'product.no_photo'|trans }}</div>
         {% endif %}
         <h3>{{ product.name }}</h3>
     </a>
     <p class="muted">
         {{ product.brand ?? product.category.name }}{% if product.yearOfManufacture %} · {{ product.yearOfManufacture }}{% endif %}
     </p>
-    <p><span class="badge">{{ product.condition.label }}</span></p>
+    <p><span class="badge">{{ product.condition|trans }}</span></p>
     <p class="price">{{ product.priceInCents | price }}</p>
-    {% if product.stock <= 0 %}<p class="soldout">Épuisé</p>{% endif %}
+    {% if product.stock <= 0 %}<p class="soldout">{{ 'product.sold_out'|trans }}</p>{% endif %}
 </article>

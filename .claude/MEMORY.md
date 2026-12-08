@@ -6,8 +6,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-07 15:40** — Branche `feature/13-ci-preproduction`, tout est commité et poussé (`6e3ac9b`, `9985b2b`, `339022a`). **CI GitHub verte** (run 47845195871) après deux correctifs : `php bin/phpunit` (scripts `bin/` versionnés sans bit d'exécution, commits Windows) et image de démo copiée par le test (`public/uploads` ignoré par git). Piège : un test ne doit jamais supposer la présence de fichiers sous `public/uploads/` ; les logs GitHub ne sont pas lisibles sans `gh` (absent du poste) → reproduire sur un clone neuf dans `var/`. Étape 13 ensuite fusionnée dans `main` (PR #3, `2c9ecab`).
-- **2026-12-08** — Branche `feature/14-traductions`. **Étape 14 : ADR 0008 et lot 1 (routage `/{_locale}`) terminés** (fiche `documentation-dev/2026-12-07_16-31_Etape-14-lot-1-routage-multilingue.md`) ; `verificateur` OK (463 tests, 1603 assertions). Prochaine action : commit et push du lot 1, puis lot 2 (textes français extraits en clés, rendu français identique).
+- **2026-12-08** — Branche `feature/14-traductions`. ADR 0008 et lot 1 (routage `/{_locale}`) commités et poussés (`cb9a00c`). Piège : la clé SSH de WSL n'est pas reconnue par GitHub, pousser depuis Git Bash Windows (`git -C //wsl.localhost/Ubuntu-22.04/home/webdev/TP-WEB2026-Symfony-With-Claude push`).
+- **2026-12-08 14:43** — Branche `feature/14-traductions`. **Lot 2 terminé, en attente de commit** (fiche `documentation-dev/2026-12-08_14-43_Etape-14-lot-2-textes-en-cles.md`) : catalogues `fr` de référence, front entièrement en clés, enums `TranslatableInterface`, flash `TranslatableMessage` ; back-office laissé en français en dur ; `verificateur` OK (461 tests, 1640 assertions). Si PHPUnit reste bloqué sans CPU : processus d'une run interrompue → `docker compose restart php`. Prochaine action : commit, puis lot 3 (catalogues `en` / `nl`, `PriceFormatter`, dates via `format.datetime`, pays localisés).
 
 ## À faire
 

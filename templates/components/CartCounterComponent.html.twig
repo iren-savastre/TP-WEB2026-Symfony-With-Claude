@@ -1,1 +1,1 @@
-<a{{ attributes.defaults({href: path('app_cart')}) }}>Panier ({{ this.count }}<span class="visually-hidden"> article{{ this.count > 1 ? 's' : '' }}</span>)</a>
+<a{{ attributes.defaults({href: path('app_cart')}) }}>{{ 'cart.link'|trans }} ({{ this.count }}<span class="visually-hidden">{{ 'cart.counter.unit'|trans({count: this.count}) }}</span>)</a>

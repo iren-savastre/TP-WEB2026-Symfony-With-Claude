@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Workflow\Event\CompletedEvent;
 use Symfony\Component\Workflow\Marking;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class OrderPaidSubscriberTest extends TestCase
 {
@@ -23,7 +24,7 @@ final class OrderPaidSubscriberTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::never())->method('refresh');
 
-        $abonne = new OrderPaidSubscriber($repository, $em, $mailer, 'boutique@example.com', 'Boutique');
+        $abonne = new OrderPaidSubscriber($repository, $em, $mailer, $this->createStub(TranslatorInterface::class), 'boutique@example.com', 'Boutique');
         $abonne->onPaid(new CompletedEvent(new \stdClass(), new Marking()));
     }
 }

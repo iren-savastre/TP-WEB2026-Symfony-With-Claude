@@ -1,0 +1,244 @@
+# Catalogue français de référence (ADR 0008) : interface, formulaires, messages flash, enums.
+# Domaine « messages » au format ICU : les accolades {param} sont des paramètres, une apostrophe
+# ASCII ne pose problème que devant « { » ou « } » (à éviter), et les pluriels s'écrivent en ICU.
+# Clés sémantiques en anglais, snake_case ; ce fichier est maintenu à la main (jamais « translation:extract --force »).
+
+brand:
+  name: 'Maison Anche & Ivoire'
+
+layout:
+  skip_link: 'Aller au contenu'
+  footer:
+    tagline: 'Maison Anche & Ivoire — clarinettes et pianos pour passionnés et collectionneurs.'
+    demo: "Boutique de démonstration : aucun paiement réel n'est effectué."
+
+nav:
+  main_label: 'Navigation principale'
+  home: 'Accueil'
+  catalog: 'Catalogue'
+  clarinets: 'Clarinettes'
+  pianos: 'Pianos'
+  account: 'Mon compte'
+  logout: 'Déconnexion'
+  login: 'Connexion'
+  register: 'Inscription'
+
+breadcrumb:
+  label: "Fil d'Ariane"
+
+pagination:
+  label: 'Pagination'
+  previous: 'Précédente'
+  next: 'Suivante'
+  page_of: 'Page {page} sur {pages}'
+
+table:
+  article: 'Article'
+  unit_price: 'Prix unitaire'
+  quantity: 'Quantité'
+  total: 'Total'
+
+order:
+  delivery: 'Livraison'
+  delivery_free: 'Offerte'
+  total_incl_tax: 'Total TTC'
+  summary_caption: 'Articles de la commande {reference}'
+  title: 'Commande {reference}'
+  status: 'Statut'
+  placed_at: 'Passée le'
+  paid_at: 'Payée le'
+  shipped_at: 'Expédiée le'
+  shipping_address: 'Adresse de livraison'
+  pay: 'Payer cette commande'
+
+home:
+  title: 'Accueil'
+  hero:
+    title: 'Clarinettes et pianos, du studio à la vitrine de collection'
+    text: "Maison Anche & Ivoire sélectionne instruments, anches, becs et accessoires pour les musiciens exigeants et les collectionneurs d'instruments rares."
+  latest:
+    title: 'Dernières arrivées'
+    empty: 'Le catalogue est en cours de préparation.'
+    see_all: 'Voir tout le catalogue'
+
+catalog:
+  title: 'Catalogue'
+  browse: 'Parcourir le catalogue'
+  filter:
+    family: 'Famille'
+    category: 'Catégorie'
+    sort: 'Tri'
+    all: 'Toutes'
+    submit: 'Filtrer'
+    reset: 'Réinitialiser'
+  count: '{count, plural, one {# article} other {# articles}}'
+  empty: 'Aucun article ne correspond à votre recherche.'
+
+product:
+  no_photo: 'Pas de photo'
+  no_photo_for: 'Pas de photo pour {name}'
+  sold_out: 'Épuisé'
+  unavailable: 'Indisponible'
+  in_stock: 'En stock.'
+  low_stock: 'Plus que {count} en stock.'
+  vat_included: 'TTC'
+  description: 'Description'
+  spec:
+    family: 'Famille'
+    category: 'Catégorie'
+    brand: 'Marque'
+    year: 'Année de fabrication'
+    condition: 'État'
+
+cart:
+  title: 'Panier'
+  heading: 'Votre panier'
+  link: 'Panier'
+  counter:
+    unit: '{count, plural, one { article} other { articles}}'
+  empty: 'Votre panier est vide.'
+  caption: 'Contenu de votre panier'
+  actions: 'Actions'
+  subtotal: 'Sous-total ({count, plural, one {# article} other {# articles}}, TTC)'
+  clear: 'Vider le panier'
+  checkout: 'Valider ma commande'
+  remove: 'Retirer'
+  remove_aria: 'Retirer {name} du panier'
+  decrease_aria: 'Diminuer la quantité de {name}'
+  increase_aria: 'Augmenter la quantité de {name}'
+  quantity_aria: 'Quantité de {name}'
+  login_required:
+    intro: 'Connexion requise pour passer commande :'
+    login: 'se connecter'
+    or: 'ou'
+    register: 'créer un compte'
+  add:
+    quantity: 'Quantité'
+    submit: 'Ajouter au panier'
+    view_cart: 'Voir le panier'
+    unavailable: "Ce produit n'est plus disponible."
+    limited: 'Quantité limitée (stock ou maximum par article) : {count} dans votre panier.'
+    added: 'Ajouté au panier ({count} dans votre panier).'
+  adjust:
+    removed: "Un article n'est plus disponible : il a été retiré de votre panier."
+    removed_named: "« {name} » n'est plus disponible : il a été retiré de votre panier."
+    capped_max: 'La quantité de « {name} » a été ramenée à {count} (maximum par article).'
+    capped_stock: 'La quantité de « {name} » a été ramenée à {count} (stock disponible).'
+
+checkout:
+  title: 'Validation de la commande'
+  summary: 'Récapitulatif'
+  items_caption: 'Articles de votre commande'
+  edit_cart: 'Modifier mon panier'
+  address:
+    title: 'Adresse de livraison'
+    info: 'Livraison offerte en France, Belgique, Luxembourg et Pays-Bas.'
+  submit: 'Valider ma commande'
+  field:
+    full_name: 'Nom du destinataire'
+    street: 'Adresse'
+    street_complement: "Complément d'adresse (facultatif)"
+    postal_code: 'Code postal'
+    city: 'Ville'
+    country: 'Pays'
+
+account:
+  title: 'Mon compte'
+  name: 'Nom'
+  email: 'Adresse e-mail'
+  profile: 'Profil'
+  role:
+    admin: 'Administrateur'
+    customer: 'Client'
+  orders:
+    title: 'Mes commandes'
+    history_link: "Consulter l'historique de mes commandes"
+    empty: "Vous n'avez pas encore passé de commande."
+    caption: 'Historique de vos commandes'
+    reference: 'Référence'
+    date: 'Date'
+    status: 'Statut'
+    total: 'Total'
+
+payment:
+  title: 'Paiement sécurisé (simulation)'
+  heading: 'Paiement de la commande {reference}'
+  simulation:
+    strong: 'Simulation — aucun paiement réel.'
+    text: 'Cette page imite une passerelle bancaire à des fins de démonstration.'
+  summary: 'Récapitulatif'
+  amount_due: 'Montant à régler :'
+  outcome:
+    title: "Choisir l'issue du paiement"
+    success: 'Simuler un succès'
+    failure: 'Simuler un échec (fonds insuffisants)'
+    abandon: 'Simuler un abandon'
+  processing: 'Traitement…'
+
+login:
+  title: 'Connexion'
+  email: 'Adresse e-mail'
+  password: 'Mot de passe'
+  remember_me: 'Rester connecté'
+  submit: 'Se connecter'
+  no_account: 'Pas encore de compte ?'
+
+register:
+  title: 'Inscription'
+  heading: 'Créer un compte'
+  create: 'Créer un compte'
+  submit: 'Créer mon compte'
+  already_registered: 'Déjà inscrit ?'
+  login: 'Se connecter'
+  field:
+    first_name: 'Prénom'
+    last_name: 'Nom'
+    email: 'Adresse e-mail'
+    password: 'Mot de passe (12 caractères minimum)'
+    password_confirm: 'Confirmation du mot de passe'
+  too_many:
+    title: 'Trop de tentatives'
+    heading: "Trop de tentatives d'inscription"
+    message: "Vous avez effectué trop de tentatives d'inscription depuis cette connexion."
+    retry: 'Veuillez réessayer dans {minutes} minute(s).'
+    back_home: "Retour à l'accueil"
+
+flash:
+  checkout:
+    cart_empty: 'Votre panier est vide.'
+    order_placed: 'Commande {reference} enregistrée : elle est en attente de paiement.'
+    problem:
+      unavailable: "Un article n'est plus disponible."
+      product_unavailable: "« {name} » n'est plus disponible."
+      limited_stock: "« {name} » n'est disponible qu'en {count} exemplaire(s)."
+      max_quantity: '« {name} » est limité à {count} exemplaires par commande.'
+      total_changed: 'Le total de votre panier a changé depuis son affichage : vérifiez le nouveau montant avant de valider.'
+  payment:
+    session_expired: 'Votre session de paiement a expiré, veuillez réessayer.'
+    declined: 'Paiement refusé : fonds insuffisants. Votre commande reste en attente, vous pouvez réessayer.'
+    abandoned: 'Paiement abandonné : la commande {reference} a été annulée. Votre panier est intact.'
+    out_of_stock: "Un article n'est plus disponible : la commande {reference} a été annulée et aucun paiement n'a été débité. Vérifiez votre panier."
+    accepted: 'Paiement accepté : la commande {reference} est payée. Un e-mail de confirmation vous a été envoyé.'
+    already_processed: 'Cette commande a déjà été traitée.'
+  registration:
+    welcome: 'Bienvenue chez Maison Anche & Ivoire, {first_name} !'
+
+enum:
+  order_status:
+    cart: 'Panier'
+    pending_payment: 'En attente de paiement'
+    paid: 'Payée'
+    shipped: 'Expédiée'
+    cancelled: 'Annulée'
+    refunded: 'Remboursée'
+  product_condition:
+    new: 'Neuf'
+    used: 'Occasion'
+    restored: 'Restauré'
+  instrument_family:
+    clarinet: 'Clarinettes'
+    piano: 'Pianos'
+  product_sort:
+    nouveautes: 'Nouveautés'
+    prix-croissant: 'Prix croissant'
+    prix-decroissant: 'Prix décroissant'

@@ -16,13 +16,13 @@ final class CheckoutData
     /** Pays de livraison proposés (livraison offerte). */
     public const array DELIVERY_COUNTRIES = ['FR', 'BE', 'LU', 'NL'];
 
-    #[Assert\NotBlank(message: 'Le nom du destinataire est obligatoire.')]
+    #[Assert\NotBlank(message: 'checkout.full_name.not_blank')]
     #[Assert\Length(max: 150)]
     public string $fullName = '' {
         set(?string $value) => trim($value ?? '');
     }
 
-    #[Assert\NotBlank(message: "L'adresse est obligatoire.")]
+    #[Assert\NotBlank(message: 'checkout.street.not_blank')]
     #[Assert\Length(max: 255)]
     public string $street = '' {
         set(?string $value) => trim($value ?? '');
@@ -33,21 +33,21 @@ final class CheckoutData
         set(?string $value) => null === $value || '' === trim($value) ? null : trim($value);
     }
 
-    #[Assert\NotBlank(message: 'Le code postal est obligatoire.')]
+    #[Assert\NotBlank(message: 'checkout.postal_code.not_blank')]
     #[Assert\Length(max: 10)]
     public string $postalCode = '' {
         set(?string $value) => trim($value ?? '');
     }
 
-    #[Assert\NotBlank(message: 'La ville est obligatoire.')]
+    #[Assert\NotBlank(message: 'checkout.city.not_blank')]
     #[Assert\Length(max: 100)]
     public string $city = '' {
         set(?string $value) => trim($value ?? '');
     }
 
-    #[Assert\NotBlank(message: 'Le pays est obligatoire.')]
+    #[Assert\NotBlank(message: 'checkout.country.not_blank')]
     #[Assert\Country]
-    #[Assert\Choice(choices: self::DELIVERY_COUNTRIES, message: 'Nous ne livrons pas dans ce pays.')]
+    #[Assert\Choice(choices: self::DELIVERY_COUNTRIES, message: 'checkout.country.not_deliverable')]
     public string $countryCode = 'FR' {
         set(?string $value) => strtoupper(trim($value ?? ''));
     }

@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV7;
 
@@ -249,9 +250,11 @@ final class CartServiceTest extends TestCase
         self::assertCount(1, $vue->lines);
         self::assertSame(500, $vue->subtotalInCents);
         self::assertCount(3, $vue->messages);
-        self::assertContains("« Inactif » n'est plus disponible : il a été retiré de votre panier.", $vue->messages);
-        self::assertContains("« Epuisé » n'est plus disponible : il a été retiré de votre panier.", $vue->messages);
-        self::assertContains("Un article n'est plus disponible : il a été retiré de votre panier.", $vue->messages);
+        self::assertEquals([
+            new TranslatableMessage('cart.adjust.removed_named', ['name' => 'Inactif']),
+            new TranslatableMessage('cart.adjust.removed_named', ['name' => 'Epuisé']),
+            new TranslatableMessage('cart.adjust.removed'),
+        ], $vue->messages);
         self::assertSame([$bon->getId()->toRfc4122() => 1], $this->session->get('cart'), 'La session est nettoyée.');
     }
 
@@ -265,7 +268,7 @@ final class CartServiceTest extends TestCase
 
         self::assertSame(2, $vue->lines[0]->quantity);
         self::assertSame(500, $vue->subtotalInCents);
-        self::assertSame(['La quantité de « Anche » a été ramenée à 2 (stock disponible).'], $vue->messages);
+        self::assertEquals([new TranslatableMessage('cart.adjust.capped_stock', ['name' => 'Anche', 'count' => 2])], $vue->messages);
         self::assertSame([$produit->getId()->toRfc4122() => 2], $this->session->get('cart'));
     }
 
@@ -294,7 +297,7 @@ final class CartServiceTest extends TestCase
 
         self::assertSame(99, $vue->lines[0]->quantity);
         self::assertSame(9900, $vue->subtotalInCents);
-        self::assertSame(['La quantité de « Anche » a été ramenée à 99 (maximum par article).'], $vue->messages);
+        self::assertEquals([new TranslatableMessage('cart.adjust.capped_max', ['name' => 'Anche', 'count' => 99])], $vue->messages);
         self::assertSame([$produit->getId()->toRfc4122() => 99], $this->session->get('cart'), 'La session est corrigée.');
     }
 }
