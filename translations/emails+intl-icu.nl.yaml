@@ -6,7 +6,6 @@ order_confirmation:
   subject: 'Bevestiging van uw bestelling {reference}'
   heading: 'Bedankt voor uw bestelling, {name}'
   payment_received: 'Wij hebben uw betaling voor bestelling {reference} ontvangen.'
-  payment_received_html: 'Wij hebben uw betaling voor bestelling <strong>{reference}</strong> ontvangen.'
   table:
     article: 'Artikel'
     unit_price: 'Stuksprijs'

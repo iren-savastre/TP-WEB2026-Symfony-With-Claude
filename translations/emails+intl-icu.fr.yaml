@@ -6,7 +6,6 @@ order_confirmation:
   subject: 'Confirmation de votre commande {reference}'
   heading: 'Merci pour votre commande, {name}'
   payment_received: 'Nous avons bien reçu votre paiement pour la commande {reference}.'
-  payment_received_html: 'Nous avons bien reçu votre paiement pour la commande <strong>{reference}</strong>.'
   table:
     article: 'Article'
     unit_price: 'Prix unitaire'

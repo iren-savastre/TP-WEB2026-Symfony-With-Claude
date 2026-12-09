@@ -184,7 +184,7 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 - [x] `AppLocale::Ro`, `enabled_locales`, `app.locales` ; sélecteur « Română », redirection de `/` selon Accept-Language.
 - [x] Catalogues `messages`, `validators`, `emails` en roumain ; prix et dates au format roumain.
-- [ ] **Relecture des traductions roumaines par l'utilisateur** (`var/relecture-ro.md`).
+- [x] **Relecture des traductions roumaines par l'utilisateur** (`var/relecture-ro.md`) — validées telles quelles le 2026-12-09 ; `ro` ajouté aux parcours complets d'inscription et de commande.
 - [x] Livraison : Roumanie (`RO`) ajoutée aux pays de livraison (FR, BE, LU, NL, RO).
 - [x] CI : `ro` dans le contrôle des traductions ; parcours de test en `ro` ; test de parité.
 

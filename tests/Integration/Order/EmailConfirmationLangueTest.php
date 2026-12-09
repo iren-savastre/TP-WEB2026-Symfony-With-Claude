@@ -99,6 +99,8 @@ final class EmailConfirmationLangueTest extends KernelTestCase
         self::assertStringContainsString($titre, $html);
         self::assertStringContainsString($prix, $html, 'Prix au format de la langue de la commande.');
         self::assertStringContainsString($pays, $html, 'Pays dans la langue de la commande.');
+        self::assertStringContainsString('<strong>'.$commande->getReference().'</strong>', $html, 'Référence en gras, insérée après échappement du texte traduit (B2).');
+        self::assertStringNotContainsString('%reference%', $html);
         self::assertStringContainsString($titre, $texte);
         self::assertStringContainsString($ligneTotale, $texte);
         self::assertStringContainsString($pays, $texte);

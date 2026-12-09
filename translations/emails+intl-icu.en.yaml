@@ -6,7 +6,6 @@ order_confirmation:
   subject: 'Confirmation of your order {reference}'
   heading: 'Thank you for your order, {name}'
   payment_received: 'We have received your payment for order {reference}.'
-  payment_received_html: 'We have received your payment for order <strong>{reference}</strong>.'
   table:
     article: 'Item'
     unit_price: 'Unit price'

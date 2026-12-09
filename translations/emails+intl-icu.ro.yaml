@@ -6,7 +6,6 @@ order_confirmation:
   subject: 'Confirmarea comenzii dumneavoastră {reference}'
   heading: 'Vă mulțumim pentru comandă, {name}'
   payment_received: 'Am primit plata pentru comanda {reference}.'
-  payment_received_html: 'Am primit plata pentru comanda <strong>{reference}</strong>.'
   table:
     article: 'Articol'
     unit_price: 'Preț unitar'

@@ -1,6 +1,6 @@
 # 0009 — Familles d'instruments : flûte de Pan et bucium (remplace en partie l'ADR 0002)
 
-- **Statut :** Proposé le 2026-12-09 (étape 15, branche `feature/15-instruments`). Le remplacement des familles est un choix de l'utilisateur du 2026-12-09 ; les points ouverts du §6 restent à trancher par lui.
+- **Statut :** **Accepté le 2026-12-09** (proposé le 2026-12-09 ; étape 15, branche `feature/15-instruments`, mis en œuvre et fusionné dans `main` par la PR n° 5). Le remplacement des familles est un choix de l'utilisateur du 2026-12-09 ; les points ouverts du §6 ont été tranchés par lui (§6, « Choix de l'utilisateur »).
 - **Date :** 2026-12-09
 - **Auteur :** agent `architecte`
 - **Remplace en partie :** ADR 0002 (contexte métier et valeurs de l'enum ; la structure « option B » reste en vigueur)
@@ -50,6 +50,13 @@ Pourquoi un nouvel ADR plutôt qu'une réécriture de 0002 : 0002 est **accepté
 1. **Nom de la boutique** : « Maison Anche & Ivoire » ne correspond plus (anche = clarinette, ivoire = touches de piano).
 2. **Valeur d'URL** : `pan_flute` (anglais, cohérent avec la base) ou une valeur française / roumaine (`flute-de-pan`, `nai`) au prix d'un découplage URL / base.
 3. **Libellés des familles** : « Flûtes de Pan » ou « Nais » ; « Buciums », « Bucium et trompes des Carpates »… dans chaque langue.
+
+**Choix de l'utilisateur (2026-12-09)** :
+
+1. Boutique renommée **« Souffle des Carpates »**.
+2. Valeurs d'URL = valeurs de l'enum : **`pan_flute`** / **`bucium`** (pas de découplage URL / base).
+3. Libellés **Flûtes de Pan / Buciums** (en : Pan flutes / Buciums ; nl : Panfluiten / Buciums ; ro : Naiuri / Buciume).
+4. En outre : **une catégorie commune « Accessoires et entretien »** aux deux familles ; catalogue de démo final de **22 produits** (et non ~25 comme annoncé aux §1 et §5 : 3 produits retirés faute de photo libre fidèle).
 
 ## 7. Alternatives écartées
 
