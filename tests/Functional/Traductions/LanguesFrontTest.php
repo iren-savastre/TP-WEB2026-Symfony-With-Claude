@@ -79,6 +79,20 @@ final class LanguesFrontTest extends WebTestCase
         self::assertSelectorTextContains('.grid', "1\u{202F}234,56\u{00A0}€");
     }
 
+    public function testLeSelecteurDeLangueGardeLaQueryStringSansLesParametresReserves(): void
+    {
+        $client = static::createClient();
+
+        $crawler = $client->request('GET', '/fr/catalogue?famille=piano&_fragment=piege&_locale=nl');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('/en/catalogue?famille=piano', $crawler->filter('a[hreflang="en"]')->attr('href'));
+        self::assertSame(
+            'http://localhost/nl/catalogue?famille=piano',
+            $crawler->filter('link[rel="alternate"][hreflang="nl"]')->attr('href'),
+        );
+    }
+
     /**
      * @return iterable<string, array{string, string, string, string}>
      */

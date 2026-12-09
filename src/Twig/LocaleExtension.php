@@ -42,7 +42,13 @@ final class LocaleExtension
         }
 
         $params['_locale'] = $locale;
-        $query = $request->query->all();
+        // Les paramètres réservés du routeur (`_fragment`, `_locale`…) ne viennent jamais de la query string :
+        // sinon un lien piégé (`?_fragment=…`) se recopierait dans le sélecteur et les hreflang (audit étape 14, B1).
+        $query = array_filter(
+            $request->query->all(),
+            static fn (int|string $key): bool => !str_starts_with((string) $key, '_'),
+            \ARRAY_FILTER_USE_KEY,
+        );
 
         return $this->urlGenerator->generate($route, $params + $query, $type);
     }
