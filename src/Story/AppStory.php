@@ -243,7 +243,7 @@ final class AppStory extends Story
             // Banquettes
             ['Banquettes et accessoires', $pi, 'Banquette de piano réglable hêtre noir', 'Yamaha', null, $n, 14900, 12, 'banquette-reglable', 'Banquette à hauteur réglable, assise capitonnée.'],
             ['Banquettes et accessoires', $pi, 'Banquette de concert double Steinway', 'Steinway & Sons', null, $n, 42900, 3, 'banquette-concert-double', 'Banquette en bois massif pour duo, finition noir brillant.'],
-            ['Banquettes et accessoires', $pi, 'Housse de protection pour piano à queue', 'Bechstein', null, $n, 22900, 6, null, 'Housse matelassée à bandes élastiques.'],
+            ['Banquettes et accessoires', $pi, 'Clé d\'accord pour piano manche en noyer', 'Hamacher', null, $n, 8900, 10, 'cle-accord-piano', 'Clé d\'accord à tête coudée, manche en noyer tourné, pour les chevilles standard.'],
             // Métronomes
             ['Métronomes et accompagnement', $pi, 'Métronome Wittner mécanique acajou', 'Wittner', null, $n, 8900, 14, 'metronome-wittner-acajou', 'Métronome à pendule, mécanisme suisse, boîtier en acajou.'],
             ['Métronomes et accompagnement', $pi, 'Métronome Seth Thomas vintage 1950', 'Seth Thomas', 1950, $r, 12900, 2, 'metronome-seth-thomas-1950', 'Métronome de collection révisé, balancier calibré.'],

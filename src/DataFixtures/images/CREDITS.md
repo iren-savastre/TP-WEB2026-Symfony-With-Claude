@@ -2,8 +2,6 @@
 
 Photos des produits de démonstration (fixtures, `src/Story/AppStory.php`), toutes issues de [Wikimedia Commons](https://commons.wikimedia.org/) sous licence libre : domaine public, CC0, CC BY ou CC BY-SA. Chaque fichier a été **modifié** : redimensionné et recadré en 1200 × 800 px (3:2), parfois pivoté de 90° ou complété par une bande de couleur ou un fond flou ; les photos sous CC BY-SA restent diffusées sous la même licence. Les noms de marque visibles appartiennent à leurs propriétaires ; la boutique est fictive.
 
-Le produit « Housse de protection pour piano à queue » n'a pas de photo (aucune image libre trouvée).
-
 | Fichier | Fichier source sur Commons | Auteur | Licence |
 |---------|----------------------------|--------|---------|
 | `anches-vandoren-rue-lepic.jpg` | [ClarinetReed.jpg](https://commons.wikimedia.org/wiki/File:ClarinetReed.jpg) | さいとうくん | Public domain |
@@ -25,6 +23,7 @@ Le produit « Housse de protection pour piano à queue » n'a pas de photo (aucu
 | `clarinette-selmer-series10.jpg` | [Clarinette Selmer 10S.jpg](https://commons.wikimedia.org/wiki/File:Clarinette_Selmer_10S.jpg) | Clarioio | CC BY-SA 4.0 |
 | `clarinette-selmer-vintage-1962.jpg` | [Selmer clarinet in two parts.jpg](https://commons.wikimedia.org/wiki/File:Selmer_clarinet_in_two_parts.jpg) | Jud McCranie | CC BY-SA 4.0 |
 | `clarinette-yamaha-ycl255.jpg` | [Yamaha Clarinet YCL-457II-22 (rotated).jpg](https://commons.wikimedia.org/wiki/File:Yamaha_Clarinet_YCL-457II-22_(rotated).jpg) | Yamaha Corporation; rotation by  — Chris Woodrich (talk) | CC BY-SA 4.0 |
+| `cle-accord-piano.jpg` | [Impact piano tuning lever.jpg](https://commons.wikimedia.org/wiki/File:Impact_piano_tuning_lever.jpg) | Pianotech | CC BY-SA 3.0 |
 | `etui-clarinette-basse.jpg` | [Leblanc clarinette basse à l'ut modèle 430 dans étui BAM.jpg](https://commons.wikimedia.org/wiki/File:Leblanc_clarinette_basse_%C3%A0_l%27ut_mod%C3%A8le_430_dans_%C3%A9tui_BAM.jpg) | Clarioio | CC BY-SA 4.0 |
 | `etui-clarinette-double.jpg` | [Clarinet buffet crampon rc prestige double dk7216.jpg](https://commons.wikimedia.org/wiki/File:Clarinet_buffet_crampon_rc_prestige_double_dk7216.jpg) | DrKssn | CC BY-SA 3.0 |
 | `graisse-liege.jpg` | [Selmer Signet 100 clarinet - upper joint.jpg](https://commons.wikimedia.org/wiki/File:Selmer_Signet_100_clarinet_-_upper_joint.jpg) | Jud McCranie | CC BY-SA 4.0 |
