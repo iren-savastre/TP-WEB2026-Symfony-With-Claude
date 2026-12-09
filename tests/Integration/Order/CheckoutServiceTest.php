@@ -8,6 +8,7 @@ use App\Dto\Checkout\CheckoutData;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Factory\OrderFactory;
 use App\Factory\UserFactory;
@@ -86,6 +87,22 @@ final class CheckoutServiceTest extends KernelTestCase
     private function nombreDeCommandes(): int
     {
         return $this->em()->getRepository(Order::class)->count([]);
+    }
+
+    public function testLaLangueDeLaCommandeEstCelleTransmiseEtFrancaisParDefaut(): void
+    {
+        $client = $this->client();
+        $produit = $this->creerProduit(['priceInCents' => 2000, 'stock' => 5]);
+        $this->remplirPanier([[$produit, 1]]);
+
+        $neerlandaise = $this->service()->placeOrder($client, $this->donnees(2000), AppLocale::Nl);
+        $this->remplirPanier([[$produit, 1]]);
+        $francaise = $this->service()->placeOrder($client, $this->donnees(2000));
+
+        $this->em()->clear();
+        $repository = $this->em()->getRepository(Order::class);
+        self::assertSame(AppLocale::Nl, $repository->find($neerlandaise->getId())->getLocale());
+        self::assertSame(AppLocale::Fr, $repository->find($francaise->getId())->getLocale());
     }
 
     public function testLaCommandeEstCreeeEnAttenteDePaiementAvecUnSnapshotExact(): void
@@ -181,7 +198,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->service()->placeOrder($client, $donnees);
             self::fail('Le changement de prix aurait dû être détecté (HINT_REFRESH).');
         } catch (CartChangedException $e) {
-            self::assertStringContainsString('Le total de votre panier a changé', $e->getMessage());
+            self::assertSame('flash.checkout.problem.total_changed', $e->getProblems()[0]['key']);
         }
         self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande ne doit être créée.');
         self::assertTrue($this->em()->isOpen());
@@ -195,19 +212,19 @@ final class CheckoutServiceTest extends KernelTestCase
         yield 'produit désactivé' => [static function (self $t, Product $p): void {
             $p->setActive(false);
             $t->em()->flush();
-        }, 'n\'est plus disponible'];
+        }, 'flash.checkout.problem.product_unavailable'];
         yield 'produit épuisé' => [static function (self $t, Product $p): void {
             $p->setStock(0);
             $t->em()->flush();
-        }, 'n\'est plus disponible'];
+        }, 'flash.checkout.problem.product_unavailable'];
         yield 'produit supprimé' => [static function (self $t, Product $p): void {
             $t->em()->remove($p);
             $t->em()->flush();
-        }, 'Un article n\'est plus disponible'];
+        }, 'flash.checkout.problem.unavailable'];
         yield 'quantité supérieure au stock' => [static function (self $t, Product $p): void {
             $p->setStock(1);
             $t->em()->flush();
-        }, 'n\'est disponible qu\'en 1 exemplaire'];
+        }, 'flash.checkout.problem.limited_stock'];
     }
 
     /**
@@ -225,8 +242,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->service()->placeOrder($client, $this->donnees(2000));
             self::fail('Une CartChangedException était attendue.');
         } catch (CartChangedException $e) {
-            self::assertStringContainsString($messageAttendu, $e->getMessage());
-            self::assertNotSame([], $e->getMessages());
+            self::assertSame($messageAttendu, $e->getProblems()[0]['key']);
         }
 
         self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande ne doit être persistée.');
@@ -243,7 +259,8 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->service()->placeOrder($client, $this->donnees(10000));
             self::fail('Une CartChangedException était attendue.');
         } catch (CartChangedException $e) {
-            self::assertStringContainsString('limité à 99 exemplaires', $e->getMessage());
+            self::assertSame('flash.checkout.problem.max_quantity', $e->getProblems()[0]['key']);
+            self::assertSame(99, $e->getProblems()[0]['parameters']['count']);
         }
 
         self::assertSame(0, $this->nombreDeCommandes());
@@ -269,7 +286,7 @@ final class CheckoutServiceTest extends KernelTestCase
             $this->service()->placeOrder($client, $this->donnees(0));
             self::fail('Une EmptyCartException était attendue.');
         } catch (EmptyCartException $e) {
-            self::assertSame('Votre panier est vide.', $e->getMessage());
+            self::assertSame('flash.checkout.cart_empty', $e->getMessage());
         }
 
         self::assertSame(0, $this->nombreDeCommandes());

@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription{% endblock %}
+{% block title %}{{ 'register.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Créer un compte</h1>
+    <h1>{{ 'register.heading'|trans }}</h1>
 
     {{ form_start(form) }}
         {{ form_errors(form) }}
@@ -12,8 +12,8 @@
         {{ form_row(form.email) }}
         {{ form_row(form.plainPassword.first) }}
         {{ form_row(form.plainPassword.second) }}
-        <button class="button" type="submit">Créer mon compte</button>
+        <button class="button" type="submit">{{ 'register.submit'|trans }}</button>
     {{ form_end(form) }}
 
-    <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+    <p>{{ 'register.already_registered'|trans }} <a href="{{ path('app_login') }}">{{ 'register.login'|trans }}</a></p>
 {% endblock %}

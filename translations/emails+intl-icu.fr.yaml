@@ -1,0 +1,25 @@
+# Textes des e-mails (ADR 0008), domaine « emails » au format ICU.
+# Les balises HTML ne figurent que dans les clés suffixées « _html » (rendues avec |raw, paramètres échappés
+# au préalable) ; la version texte utilise les clés sans balises (« text.* » : lignes complètes).
+
+order_confirmation:
+  subject: 'Confirmation de votre commande {reference}'
+  heading: 'Merci pour votre commande, {name}'
+  payment_received: 'Nous avons bien reçu votre paiement pour la commande {reference}.'
+  payment_received_html: 'Nous avons bien reçu votre paiement pour la commande <strong>{reference}</strong>.'
+  table:
+    article: 'Article'
+    unit_price: 'Prix unitaire'
+    quantity: 'Quantité'
+    total: 'Total'
+  delivery: 'Livraison'
+  delivery_free: 'Offerte'
+  total_incl_tax: 'Total TTC'
+  shipping_address: 'Adresse de livraison'
+  team: "L'équipe {shop_name}"
+  disclaimer: 'Boutique fictive (démonstrateur technique) : aucun article ne sera expédié.'
+  text:
+    item_line: '- {name} : {quantity} x {unit_price} = {line_total}'
+    delivery_line: 'Livraison : offerte'
+    total_line: 'Total TTC : {total}'
+    shipping_address: 'Adresse de livraison :'

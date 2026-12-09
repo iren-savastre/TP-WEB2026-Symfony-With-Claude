@@ -35,6 +35,6 @@ final class AdminRememberMeTest extends WebTestCase
         $client->getCookieJar()->set(new Cookie($cookie->getName(), $cookie->getValue()));
         $client->request('GET', '/admin');
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
     }
 }

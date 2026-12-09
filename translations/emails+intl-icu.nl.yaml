@@ -1,0 +1,25 @@
+# E-mailteksten (ADR 0008), domein « emails » in ICU-formaat.
+# HTML-tags staan alleen in sleutels met het achtervoegsel « _html » (weergegeven met |raw, parameters vooraf
+# ge-escaped); de tekstversie gebruikt de sleutels zonder tags (« text.* »: volledige regels).
+
+order_confirmation:
+  subject: 'Bevestiging van uw bestelling {reference}'
+  heading: 'Bedankt voor uw bestelling, {name}'
+  payment_received: 'Wij hebben uw betaling voor bestelling {reference} ontvangen.'
+  payment_received_html: 'Wij hebben uw betaling voor bestelling <strong>{reference}</strong> ontvangen.'
+  table:
+    article: 'Artikel'
+    unit_price: 'Stuksprijs'
+    quantity: 'Aantal'
+    total: 'Totaal'
+  delivery: 'Levering'
+  delivery_free: 'Gratis'
+  total_incl_tax: 'Totaal incl. btw'
+  shipping_address: 'Afleveradres'
+  team: 'Het team van {shop_name}'
+  disclaimer: 'Fictieve winkel (technische demonstrator): er wordt geen enkel artikel verzonden.'
+  text:
+    item_line: '- {name}: {quantity} x {unit_price} = {line_total}'
+    delivery_line: 'Levering: gratis'
+    total_line: 'Totaal incl. btw: {total}'
+    shipping_address: 'Afleveradres:'

@@ -20,15 +20,14 @@ final class CheckoutType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('fullName', TextType::class, ['label' => 'Nom du destinataire', 'empty_data' => '', 'attr' => ['autocomplete' => 'name', 'maxlength' => 150]])
-            ->add('street', TextType::class, ['label' => 'Adresse', 'empty_data' => '', 'attr' => ['autocomplete' => 'address-line1', 'maxlength' => 255]])
-            ->add('streetComplement', TextType::class, ['label' => "Complément d'adresse (facultatif)", 'required' => false, 'attr' => ['autocomplete' => 'address-line2', 'maxlength' => 255]])
-            ->add('postalCode', TextType::class, ['label' => 'Code postal', 'empty_data' => '', 'attr' => ['autocomplete' => 'postal-code', 'maxlength' => 10]])
-            ->add('city', TextType::class, ['label' => 'Ville', 'empty_data' => '', 'attr' => ['autocomplete' => 'address-level2', 'maxlength' => 100]])
+            ->add('fullName', TextType::class, ['label' => 'checkout.field.full_name', 'empty_data' => '', 'attr' => ['autocomplete' => 'name', 'maxlength' => 150]])
+            ->add('street', TextType::class, ['label' => 'checkout.field.street', 'empty_data' => '', 'attr' => ['autocomplete' => 'address-line1', 'maxlength' => 255]])
+            ->add('streetComplement', TextType::class, ['label' => 'checkout.field.street_complement', 'required' => false, 'attr' => ['autocomplete' => 'address-line2', 'maxlength' => 255]])
+            ->add('postalCode', TextType::class, ['label' => 'checkout.field.postal_code', 'empty_data' => '', 'attr' => ['autocomplete' => 'postal-code', 'maxlength' => 10]])
+            ->add('city', TextType::class, ['label' => 'checkout.field.city', 'empty_data' => '', 'attr' => ['autocomplete' => 'address-level2', 'maxlength' => 100]])
             ->add('countryCode', CountryType::class, [
-                'label' => 'Pays',
+                'label' => 'checkout.field.country',
                 'alpha3' => false,
-                'choice_translation_locale' => 'fr',
                 'choice_filter' => static fn (?string $code): bool => \in_array($code, CheckoutData::DELIVERY_COUNTRIES, true),
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'country'],

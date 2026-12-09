@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Entity;
 
 use App\Entity\Order;
 use App\Entity\Product;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Workflow\OrderStatusMarkingStore;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,18 @@ final class OrderTest extends TestCase
         self::assertSame(OrderStatus::Cart, $order->getStatus());
         self::assertSame(0, $order->getTotalInCents());
         self::assertMatchesRegularExpression('/^CMD-[0-9A-HJKMNP-TV-Z]{8}$/', $order->getReference());
+    }
+
+    public function testLaLangueParDefautEstLeFrancais(): void
+    {
+        self::assertSame(AppLocale::Fr, (new Order())->getLocale());
+    }
+
+    public function testLaLangueEstCelleDuConstructeurSansSetter(): void
+    {
+        self::assertSame(AppLocale::Nl, (new Order(AppLocale::Nl))->getLocale());
+        self::assertSame(AppLocale::En, (new Order(locale: AppLocale::En))->getLocale());
+        self::assertFalse(method_exists(Order::class, 'setLocale'));
     }
 
     public function testAucunSetStatusPublic(): void

@@ -67,7 +67,7 @@ final class PaiementCsrfDoubleSubmitTest extends WebTestCase
         if ($doubleSubmit) {
             $client->getCookieJar()->set(new Cookie('csrf-token_'.self::JETON, 'csrf-token'));
         }
-        $client->request('POST', \sprintf('/paiement/simulation/%s/%s', $commande->getId()->toRfc4122(), $issue), [
+        $client->request('POST', \sprintf('/fr/paiement/simulation/%s/%s', $commande->getId()->toRfc4122(), $issue), [
             '_token' => $doubleSubmit ? self::JETON : 'csrf-token',
         ]);
     }
@@ -76,13 +76,13 @@ final class PaiementCsrfDoubleSubmitTest extends WebTestCase
     {
         [$client, $commande] = $this->scenario();
 
-        $crawler = $client->request('GET', '/paiement/simulation/'.$commande->getId()->toRfc4122());
+        $crawler = $client->request('GET', '/fr/paiement/simulation/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
-        self::assertCount(3, $crawler->filter('form[action*="/paiement/simulation/"]'), 'Trois formulaires de simulation attendus.');
+        self::assertCount(3, $crawler->filter('form[action*="/fr/paiement/simulation/"]'), 'Trois formulaires de simulation attendus.');
         self::assertCount(
             3,
-            $crawler->filter('form[action*="/paiement/simulation/"] input[type="hidden"][name="_token"][data-controller="csrf-protection"]'),
+            $crawler->filter('form[action*="/fr/paiement/simulation/"] input[type="hidden"][name="_token"][data-controller="csrf-protection"]'),
             'Chaque formulaire doit porter un champ jeton avec data-controller="csrf-protection" (sinon pas de double-submit).',
         );
     }
@@ -93,7 +93,7 @@ final class PaiementCsrfDoubleSubmitTest extends WebTestCase
 
         // Validation antérieure par double-submit (comme la connexion) : marque la session.
         $this->poster($client, $commande, 'echec', doubleSubmit: true);
-        self::assertResponseRedirects('/commande/validation');
+        self::assertResponseRedirects('/fr/commande/validation');
 
         $this->poster($client, $commande, 'succes', doubleSubmit: true);
 
@@ -109,7 +109,7 @@ final class PaiementCsrfDoubleSubmitTest extends WebTestCase
         // Reproduction du bug : seul l'en-tête Origin est valide, pas de double-submit.
         $this->poster($client, $commande, 'succes', doubleSubmit: false, avecOrigine: true);
 
-        self::assertResponseRedirects('/paiement/simulation/'.$commande->getId()->toRfc4122());
+        self::assertResponseRedirects('/fr/paiement/simulation/'.$commande->getId()->toRfc4122());
         $crawler = $client->followRedirect();
         self::assertStringContainsString(self::MESSAGE_EXPIRATION, $crawler->filter('.flashes')->text(), "Le message d'expiration doit s'afficher.");
         self::assertSame('pending_payment', $this->statut($commande), 'Sans double-submit, la commande ne doit pas être payée.');

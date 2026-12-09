@@ -41,7 +41,22 @@ final class AppStoryTest extends KernelTestCase
 
         foreach ($this->em()->getRepository(Product::class)->findAll() as $product) {
             self::assertGreaterThan(0, $product->getPriceInCents(), 'Prix invalide pour '.$product->getName());
-            self::assertNotNull($product->getImageFilename(), 'Image manquante pour '.$product->getName());
+        }
+    }
+
+    public function testChaqueProduitADeSaPropreImageVersionnee(): void
+    {
+        AppStory::load();
+
+        $sources = \dirname(__DIR__, 2).'/src/DataFixtures/images/';
+        $images = [];
+
+        foreach ($this->em()->getRepository(Product::class)->findAll() as $product) {
+            $image = $product->getImageFilename();
+            self::assertNotNull($image, 'Image manquante pour '.$product->getName());
+            self::assertFileExists($sources.$image, 'Image source non versionnée pour '.$product->getName());
+            self::assertArrayNotHasKey($image, $images, 'Image partagée par « '.$product->getName().' » et « '.($images[$image] ?? '').' ».');
+            $images[$image] = $product->getName();
         }
     }
 

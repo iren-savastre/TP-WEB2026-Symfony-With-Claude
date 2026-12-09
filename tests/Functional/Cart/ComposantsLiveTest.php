@@ -46,6 +46,9 @@ final class ComposantsLiveTest extends WebTestCase
         $pile = self::getContainer()->get('request_stack');
         if (null === $pile->getMainRequest()) {
             $requete = new Request();
+            // Une Request nue vaut « en » : sans catalogue en, le repli français masquait ce défaut ; comme la route des composants (_locale: fr).
+            $requete->setLocale('fr');
+            $requete->attributes->set('_locale', 'fr');
             $requete->setSession(new Session(new MockArraySessionStorage()));
             $pile->push($requete);
         }

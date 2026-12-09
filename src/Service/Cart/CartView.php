@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Cart;
 
+use Symfony\Component\Translation\TranslatableMessage;
+
 /**
  * Vue détaillée du panier : lignes, sous-total (centimes) et messages d'ajustement.
  */
@@ -11,7 +13,7 @@ final readonly class CartView
 {
     /**
      * @param list<CartLine> $lines
-     * @param list<string>   $messages ajustements effectués (retraits, quantités plafonnées)
+     * @param list<TranslatableMessage> $messages ajustements effectués (retraits, quantités plafonnées)
      */
     public function __construct(
         public array $lines,

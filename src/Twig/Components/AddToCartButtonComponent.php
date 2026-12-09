@@ -8,6 +8,7 @@ use App\Entity\Product;
 use App\Repository\ProductRepository;
 use App\Service\CartService;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -41,6 +42,7 @@ final class AddToCartButtonComponent
     public function __construct(
         private readonly CartService $cart,
         private readonly ProductRepository $productRepository,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -74,7 +76,7 @@ final class AddToCartButtonComponent
         $max = $this->getMaxQuantity();
 
         if (null === $product || $max <= 0) {
-            $this->feedback("Ce produit n'est plus disponible.", true);
+            $this->feedback($this->translator->trans('cart.add.unavailable'), true);
 
             return;
         }
@@ -86,9 +88,9 @@ final class AddToCartButtonComponent
         $after = $this->cart->add($product, $quantity);
 
         if ($after < $before + $quantity) {
-            $this->feedback(\sprintf('Quantité limitée (stock ou maximum par article) : %d dans votre panier.', $after), false);
+            $this->feedback($this->translator->trans('cart.add.limited', ['count' => $after]), false);
         } else {
-            $this->feedback(\sprintf('Ajouté au panier (%d dans votre panier).', $after), false);
+            $this->feedback($this->translator->trans('cart.add.added', ['count' => $after]), false);
         }
 
         $this->emit('cart:updated');

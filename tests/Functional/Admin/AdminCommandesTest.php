@@ -76,7 +76,7 @@ final class AdminCommandesTest extends WebTestCase
     {
         $client = static::createClient();
         $client->request('GET', '/admin/order');
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
 
         $client->loginUser(UserFactory::createOne());
         $client->request('GET', '/admin/order');

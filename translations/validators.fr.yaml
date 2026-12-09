@@ -1,0 +1,51 @@
+# Messages des contraintes de validation du front (ADR 0008).
+# Domaine « validators » SANS ICU : les contraintes utilisent {{ limit }}, {{ compared_value }}…
+# Les messages par défaut de Symfony (NotBlank, Length, Country…) viennent des catalogues du framework.
+
+checkout:
+  full_name:
+    not_blank: 'Le nom du destinataire est obligatoire.'
+  street:
+    not_blank: "L'adresse est obligatoire."
+  postal_code:
+    not_blank: 'Le code postal est obligatoire.'
+  city:
+    not_blank: 'La ville est obligatoire.'
+  country:
+    not_blank: 'Le pays est obligatoire.'
+    not_deliverable: 'Nous ne livrons pas dans ce pays.'
+
+registration:
+  first_name:
+    not_blank: 'Le prénom est obligatoire.'
+  last_name:
+    not_blank: 'Le nom est obligatoire.'
+  email:
+    not_blank: "L'adresse e-mail est obligatoire."
+    invalid: "L'adresse e-mail n'est pas valide."
+    already_used: 'Un compte existe déjà avec cette adresse e-mail.'
+  password:
+    not_blank: 'Le mot de passe est obligatoire.'
+    too_short: 'Le mot de passe doit contenir au moins {{ limit }} caractères.'
+    compromised: 'Ce mot de passe a été compromis dans une fuite de données : choisissez-en un autre.'
+    mismatch: 'Les deux mots de passe ne correspondent pas.'
+
+catalog:
+  category:
+    invalid: 'Catégorie invalide.'
+    name_not_blank: 'Le nom est obligatoire.'
+    name_unique: 'Une catégorie porte déjà ce nom.'
+  product:
+    category_required: 'La catégorie est obligatoire.'
+    family_required: 'La famille est obligatoire.'
+    name_not_blank: 'Le nom est obligatoire.'
+    description_not_blank: 'La description est obligatoire.'
+    price_positive: 'Le prix doit être strictement positif.'
+    stock_not_negative: 'Le stock ne peut pas être négatif.'
+    stock_too_high: 'Le stock ne peut pas dépasser {{ compared_value }}.'
+    year_too_old: "L'année de fabrication doit être postérieure ou égale à {{ compared_value }}."
+    year_in_future: "L'année de fabrication ne peut pas être dans le futur."
+  stock_adjustment:
+    quantity_required: 'Saisissez une quantité.'
+    not_zero: "L'ajustement ne peut pas être nul."
+    out_of_range: "L'ajustement doit être compris entre {{ min }} et {{ max }}."

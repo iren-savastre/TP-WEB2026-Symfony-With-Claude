@@ -12,27 +12,27 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Données du formulaire d'inscription (mutable : requis par le composant Form).
  * Aucun rôle n'est accepté : il est fixé par UserRegistration.
  */
-#[UniqueEntity(fields: ['email'], entityClass: User::class, message: 'Un compte existe déjà avec cette adresse e-mail.')]
+#[UniqueEntity(fields: ['email'], entityClass: User::class, message: 'registration.email.already_used')]
 final class RegistrationData
 {
-    #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
+    #[Assert\NotBlank(message: 'registration.first_name.not_blank')]
     #[Assert\Length(max: 100)]
     public string $firstName = '';
 
-    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\NotBlank(message: 'registration.last_name.not_blank')]
     #[Assert\Length(max: 100)]
     public string $lastName = '';
 
-    #[Assert\NotBlank(message: "L'adresse e-mail est obligatoire.")]
-    #[Assert\Email(message: "L'adresse e-mail n'est pas valide.")]
+    #[Assert\NotBlank(message: 'registration.email.not_blank')]
+    #[Assert\Email(message: 'registration.email.invalid')]
     #[Assert\Length(max: 180)]
     public string $email = '' {
         set(?string $value) => mb_strtolower(trim($value ?? ''));
     }
 
-    #[Assert\NotBlank(message: 'Le mot de passe est obligatoire.')]
-    #[Assert\Length(min: 12, minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.', max: 4096)]
-    #[Assert\NotCompromisedPassword(message: 'Ce mot de passe a été compromis dans une fuite de données : choisissez-en un autre.', skipOnError: true)]
+    #[Assert\NotBlank(message: 'registration.password.not_blank')]
+    #[Assert\Length(min: 12, minMessage: 'registration.password.too_short', max: 4096)]
+    #[Assert\NotCompromisedPassword(message: 'registration.password.compromised', skipOnError: true)]
     public string $plainPassword = '' {
         set(?string $value) => $value ?? '';
     }

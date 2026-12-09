@@ -16,7 +16,7 @@ final readonly class CatalogQuery
     public function __construct(
         public ?InstrumentFamily $famille = null,
         #[Assert\Length(max: 120)]
-        #[Assert\Regex(pattern: '/^[a-z0-9-]+$/', message: 'Catégorie invalide.')]
+        #[Assert\Regex(pattern: '/^[a-z0-9-]+$/', message: 'catalog.category.invalid')]
         public ?string $categorie = null,
         public ProductSort $tri = ProductSort::Newest,
         #[Assert\Positive]

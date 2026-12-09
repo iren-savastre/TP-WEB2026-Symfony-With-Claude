@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}{{ 'login.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Connexion</h1>
+    <h1>{{ 'login.title'|trans }}</h1>
 
     {% if error %}
         <p class="flash flash-error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
@@ -11,19 +11,19 @@
 
     <form method="post" action="{{ path('app_login') }}" data-controller="csrf-protection">
         <p>
-            <label for="email">Adresse e-mail</label><br>
+            <label for="email">{{ 'login.email'|trans }}</label><br>
             <input type="email" id="email" name="email" value="{{ last_username }}" autocomplete="email" required autofocus>
         </p>
         <p>
-            <label for="password">Mot de passe</label><br>
+            <label for="password">{{ 'login.password'|trans }}</label><br>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
         </p>
         <p>
-            <label><input type="checkbox" name="_remember_me" value="on"> Rester connecté</label>
+            <label><input type="checkbox" name="_remember_me" value="on"> {{ 'login.remember_me'|trans }}</label>
         </p>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-        <button class="button" type="submit">Se connecter</button>
+        <button class="button" type="submit">{{ 'login.submit'|trans }}</button>
     </form>
 
-    <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+    <p>{{ 'login.no_account'|trans }} <a href="{{ path('app_register') }}">{{ 'register.create'|trans }}</a></p>
 {% endblock %}

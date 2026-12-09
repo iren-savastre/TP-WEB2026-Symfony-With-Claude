@@ -1,25 +1,25 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon compte{% endblock %}
+{% block title %}{{ 'account.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Mon compte</h1>
+    <h1>{{ 'account.title'|trans }}</h1>
 
     <dl>
-        <dt>Nom</dt>
+        <dt>{{ 'account.name'|trans }}</dt>
         <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
-        <dt>Adresse e-mail</dt>
+        <dt>{{ 'account.email'|trans }}</dt>
         <dd>{{ app.user.email }}</dd>
-        <dt>Profil</dt>
+        <dt>{{ 'account.profile'|trans }}</dt>
         <dd>
             {% for role in app.user.roles %}
-                {{ role == 'ROLE_ADMIN' ? 'Administrateur' : 'Client' }}{% if not loop.last %}, {% endif %}
+                {{ (role == 'ROLE_ADMIN' ? 'account.role.admin' : 'account.role.customer')|trans }}{% if not loop.last %}, {% endif %}
             {% endfor %}
         </dd>
     </dl>
 
     <section aria-labelledby="commandes">
-        <h2 id="commandes">Mes commandes</h2>
-        <p><a href="{{ path('app_account_orders') }}">Consulter l'historique de mes commandes</a></p>
+        <h2 id="commandes">{{ 'account.orders.title'|trans }}</h2>
+        <p><a href="{{ path('app_account_orders') }}">{{ 'account.orders.history_link'|trans }}</a></p>
     </section>
 {% endblock %}

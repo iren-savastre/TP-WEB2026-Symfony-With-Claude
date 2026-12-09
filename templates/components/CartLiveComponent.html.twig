@@ -1,22 +1,22 @@
 {% set view = this.view %}
 <div{{ attributes }}>
     {% for message in view.messages %}
-        <p class="flash flash-warning" role="status">{{ message }}</p>
+        <p class="flash flash-warning" role="status">{{ message|trans }}</p>
     {% endfor %}
 
     {% if view.empty %}
-        <p>Votre panier est vide.</p>
-        <p><a class="button" href="{{ path('app_catalog') }}">Parcourir le catalogue</a></p>
+        <p>{{ 'cart.empty'|trans }}</p>
+        <p><a class="button" href="{{ path('app_catalog') }}">{{ 'catalog.browse'|trans }}</a></p>
     {% else %}
         <table class="cart-table">
-            <caption class="visually-hidden">Contenu de votre panier</caption>
+            <caption class="visually-hidden">{{ 'cart.caption'|trans }}</caption>
             <thead>
                 <tr>
-                    <th scope="col">Article</th>
-                    <th scope="col">Prix unitaire</th>
-                    <th scope="col">Quantité</th>
-                    <th scope="col">Total</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <th scope="col">{{ 'table.article'|trans }}</th>
+                    <th scope="col">{{ 'table.unit_price'|trans }}</th>
+                    <th scope="col">{{ 'table.quantity'|trans }}</th>
+                    <th scope="col">{{ 'table.total'|trans }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ 'cart.actions'|trans }}</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -36,27 +36,27 @@
                         <td>{{ product.priceInCents | price }}</td>
                         <td>
                             <div class="qty-control">
-                                <button type="button" class="button button-secondary" aria-label="Diminuer la quantité de {{ product.name }}"
+                                <button type="button" class="button button-secondary" aria-label="{{ 'cart.decrease_aria'|trans({name: product.name}) }}"
                                         data-action="live#action" data-live-action-param="decrement" data-live-id-param="{{ id }}">−</button>
                                 <input type="number" min="0" max="{{ product.stock }}" step="1" inputmode="numeric"
-                                       aria-label="Quantité de {{ product.name }}"
+                                       aria-label="{{ 'cart.quantity_aria'|trans({name: product.name}) }}"
                                        data-model="on(change)|quantities[{{ id }}]" value="{{ line.quantity }}">
-                                <button type="button" class="button button-secondary" aria-label="Augmenter la quantité de {{ product.name }}"
+                                <button type="button" class="button button-secondary" aria-label="{{ 'cart.increase_aria'|trans({name: product.name}) }}"
                                         data-action="live#action" data-live-action-param="increment" data-live-id-param="{{ id }}"
                                         {% if line.quantity >= product.stock %}disabled{% endif %}>+</button>
                             </div>
                         </td>
                         <td>{{ line.lineTotalInCents | price }}</td>
                         <td>
-                            <button type="button" class="link-button" aria-label="Retirer {{ product.name }} du panier"
-                                    data-action="live#action" data-live-action-param="remove" data-live-id-param="{{ id }}">Retirer</button>
+                            <button type="button" class="link-button" aria-label="{{ 'cart.remove_aria'|trans({name: product.name}) }}"
+                                    data-action="live#action" data-live-action-param="remove" data-live-id-param="{{ id }}">{{ 'cart.remove'|trans }}</button>
                         </td>
                     </tr>
                 {% endfor %}
             </tbody>
             <tfoot>
                 <tr>
-                    <th scope="row" colspan="3">Sous-total ({{ view.itemCount }} article{{ view.itemCount > 1 ? 's' : '' }}, TTC)</th>
+                    <th scope="row" colspan="3">{{ 'cart.subtotal'|trans({count: view.itemCount}) }}</th>
                     <td class="price">{{ view.subtotalInCents | price }}</td>
                     <td></td>
                 </tr>
@@ -64,13 +64,13 @@
         </table>
 
         <div class="cart-actions">
-            <button type="button" class="button button-secondary" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
+            <button type="button" class="button button-secondary" data-action="live#action" data-live-action-param="clear">{{ 'cart.clear'|trans }}</button>
             {% if is_granted('IS_AUTHENTICATED') %}
-                <a class="button" href="{{ path('app_checkout') }}">Valider ma commande</a>
+                <a class="button" href="{{ path('app_checkout') }}">{{ 'cart.checkout'|trans }}</a>
             {% endif %}
         </div>
         {% if not is_granted('IS_AUTHENTICATED') %}
-            <p class="muted">Connexion requise pour passer commande : <a href="{{ path('app_login') }}">se connecter</a> ou <a href="{{ path('app_register') }}">créer un compte</a>.</p>
+            <p class="muted">{{ 'cart.login_required.intro'|trans }} <a href="{{ path('app_login') }}">{{ 'cart.login_required.login'|trans }}</a> {{ 'cart.login_required.or'|trans }} <a href="{{ path('app_register') }}">{{ 'cart.login_required.register'|trans }}</a>.</p>
         {% endif %}
     {% endif %}
 </div>

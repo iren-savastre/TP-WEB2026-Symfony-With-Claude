@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Form\CheckoutType;
 use App\Payment\PaymentGatewayInterface;
 use App\Service\CartService;
@@ -17,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class CheckoutController extends AbstractController
@@ -33,7 +35,7 @@ final class CheckoutController extends AbstractController
     {
         $view = $this->cart->buildView();
         if ($view->isEmpty()) {
-            $this->addFlash('warning', 'Votre panier est vide.');
+            $this->addFlash('warning', new TranslatableMessage('flash.checkout.cart_empty'));
 
             return $this->redirectToRoute('app_cart');
         }
@@ -43,20 +45,20 @@ final class CheckoutController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $order = $this->checkout->placeOrder($user, $form->getData());
+                $order = $this->checkout->placeOrder($user, $form->getData(), AppLocale::tryFrom($request->getLocale()) ?? AppLocale::Fr);
             } catch (EmptyCartException $e) {
-                $this->addFlash('warning', $e->getMessage());
+                $this->addFlash('warning', new TranslatableMessage(EmptyCartException::TRANSLATION_KEY));
 
                 return $this->redirectToRoute('app_cart');
             } catch (CartChangedException $e) {
-                foreach ($e->getMessages() as $message) {
-                    $this->addFlash('warning', $message);
+                foreach ($e->getProblems() as $problem) {
+                    $this->addFlash('warning', new TranslatableMessage($problem['key'], $problem['parameters']));
                 }
 
                 return $this->redirectToRoute('app_cart');
             }
 
-            $this->addFlash('success', \sprintf('Commande %s enregistrée : elle est en attente de paiement.', $order->getReference()));
+            $this->addFlash('success', new TranslatableMessage('flash.checkout.order_placed', ['reference' => $order->getReference()]));
 
             return $this->redirect($this->paymentGateway->startPayment($order));
         }

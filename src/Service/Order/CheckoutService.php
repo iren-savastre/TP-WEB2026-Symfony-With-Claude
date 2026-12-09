@@ -7,6 +7,7 @@ namespace App\Service\Order;
 use App\Dto\Checkout\CheckoutData;
 use App\Entity\Order;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderTransition;
 use App\Repository\OrderRepository;
 use App\Repository\ProductRepository;
@@ -47,10 +48,12 @@ class CheckoutService
     }
 
     /**
+     * @param AppLocale $locale langue de la requête, figée dans la commande (e-mails ultérieurs)
+     *
      * @throws EmptyCartException    panier vide
      * @throws CartChangedException  produit retiré, stock insuffisant ou total différent de celui affiché
      */
-    public function placeOrder(User $user, CheckoutData $data): Order
+    public function placeOrder(User $user, CheckoutData $data, AppLocale $locale = AppLocale::Fr): Order
     {
         // Tous les contrôles qui peuvent échouer précèdent la transaction : une exception dans
         // wrapInTransaction() fermerait l'EntityManager (ADR 0005).
@@ -64,22 +67,23 @@ class CheckoutService
             $products[$product->getId()->toRfc4122()] = $product;
         }
 
-        $order = new Order();
+        $order = new Order($locale);
         $order->setUser($user);
         $order->setCustomerEmail($user->getEmail());
         $order->setShippingAddress($data->toShippingAddress());
 
+        /** @var list<array{key: string, parameters: array<string, int|string>}> $problems */
         $problems = [];
         foreach ($quantities as $key => $quantity) {
             $product = $products[$key] ?? null;
             if (null === $product || !$product->isActive() || $product->getStock() <= 0) {
                 $problems[] = null === $product
-                    ? "Un article n'est plus disponible."
-                    : \sprintf('« %s » n\'est plus disponible.', $product->getName());
+                    ? ['key' => 'flash.checkout.problem.unavailable', 'parameters' => []]
+                    : ['key' => 'flash.checkout.problem.product_unavailable', 'parameters' => ['name' => $product->getName()]];
             } elseif ($quantity > $product->getStock()) {
-                $problems[] = \sprintf('« %s » n\'est disponible qu\'en %d exemplaire(s).', $product->getName(), $product->getStock());
+                $problems[] = ['key' => 'flash.checkout.problem.limited_stock', 'parameters' => ['name' => $product->getName(), 'count' => $product->getStock()]];
             } elseif ($quantity > CartService::MAX_QUANTITY_PER_LINE) {
-                $problems[] = \sprintf('« %s » est limité à %d exemplaires par commande.', $product->getName(), CartService::MAX_QUANTITY_PER_LINE);
+                $problems[] = ['key' => 'flash.checkout.problem.max_quantity', 'parameters' => ['name' => $product->getName(), 'count' => CartService::MAX_QUANTITY_PER_LINE]];
             } else {
                 $order->addItem($product, $quantity);
             }
@@ -89,7 +93,7 @@ class CheckoutService
         }
 
         if ($order->getTotalInCents() !== $data->expectedTotalInCents) {
-            throw new CartChangedException(['Le total de votre panier a changé depuis son affichage : vérifiez le nouveau montant avant de valider.']);
+            throw new CartChangedException([['key' => 'flash.checkout.problem.total_changed', 'parameters' => []]]);
         }
 
         $this->entityManager->wrapInTransaction(function () use ($user, $order): void {

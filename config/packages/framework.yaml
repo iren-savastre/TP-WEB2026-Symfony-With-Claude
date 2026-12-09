@@ -2,6 +2,10 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # En-tête Content-Language dérivé de la locale de la requête (ADR 0008).
+    # set_locale_from_accept_language reste désactivé : il changerait la langue de /admin.
+    set_content_language_from_locale: true
+
     # Note that the session will be started ONLY if you read or write from it.
     session:
         # Sessions sur disque dans var/share/sessions (volume persistant) : elles survivent au

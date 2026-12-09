@@ -35,7 +35,7 @@ final class ConnexionTest extends WebTestCase
 
     private function soumettre(KernelBrowser $client, string $email, string $motDePasse): void
     {
-        $client->request('GET', '/connexion');
+        $client->request('GET', '/fr/connexion');
         $client->submitForm('Se connecter', ['email' => $email, 'password' => $motDePasse]);
     }
 
@@ -46,8 +46,8 @@ final class ConnexionTest extends WebTestCase
 
         $this->soumettre($client, 'marie@example.com', 'un-mot-de-passe-solide');
 
-        self::assertResponseRedirects('/', 302);
-        $client->request('GET', '/mon-compte');
+        self::assertResponseRedirects('/fr', 302);
+        $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful('La session doit être authentifiée.');
     }
 
@@ -58,7 +58,7 @@ final class ConnexionTest extends WebTestCase
 
         $this->soumettre($client, 'marie@example.com', 'mauvais');
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         $client->followRedirect();
         self::assertSelectorTextContains('[role="alert"]', 'Identifiants invalides');
     }
@@ -69,7 +69,7 @@ final class ConnexionTest extends WebTestCase
 
         $this->soumettre($client, 'inconnu@example.com', 'nimporte-quoi-123');
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         $client->followRedirect();
         self::assertSelectorTextContains('[role="alert"]', 'Identifiants invalides');
     }
@@ -79,17 +79,17 @@ final class ConnexionTest extends WebTestCase
         $client = $this->client();
         UserFactory::createOne(['email' => 'marie@example.com', 'plainPassword' => 'un-mot-de-passe-solide']);
 
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             'email' => 'marie@example.com',
             'password' => 'un-mot-de-passe-solide',
             '_csrf_token' => 'faux',
         ]);
 
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         $client->followRedirect();
         self::assertSelectorExists('[role="alert"]');
-        $client->request('GET', '/mon-compte');
-        self::assertResponseRedirects('/connexion', null, 'Aucune session ne doit être ouverte.');
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseRedirects('/fr/connexion', null, 'Aucune session ne doit être ouverte.');
     }
 
     public function testConnexionSansOrigineNiCookieEstRefusee(): void
@@ -98,14 +98,14 @@ final class ConnexionTest extends WebTestCase
         UserFactory::createOne(['email' => 'marie@example.com', 'plainPassword' => 'un-mot-de-passe-solide']);
 
         // Le Referer posé par le navigateur de test compte comme preuve d'origine : on poste donc directement.
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             'email' => 'marie@example.com',
             'password' => 'un-mot-de-passe-solide',
             '_csrf_token' => 'csrf-token',
         ]);
 
-        $client->request('GET', '/mon-compte');
-        self::assertResponseRedirects('/connexion', null, "Sans preuve d'origine, le jeton stateless doit être refusé.");
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseRedirects('/fr/connexion', null, "Sans preuve d'origine, le jeton stateless doit être refusé.");
     }
 
     public function testSixiemeTentativeEchoueeEstBloqueeParLaLimitation(): void
@@ -121,25 +121,25 @@ final class ConnexionTest extends WebTestCase
 
         // Même avec le bon mot de passe, la 6e tentative est bloquée.
         $this->soumettre($client, 'marie@example.com', 'un-mot-de-passe-solide');
-        self::assertResponseRedirects('/connexion');
+        self::assertResponseRedirects('/fr/connexion');
         $client->followRedirect();
         self::assertSelectorTextContains('[role="alert"]', 'Trop de tentatives');
-        $client->request('GET', '/mon-compte');
-        self::assertResponseRedirects('/connexion', null, 'Le compte ne doit pas être ouvert malgré le bon mot de passe.');
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseRedirects('/fr/connexion', null, 'Le compte ne doit pas être ouvert malgré le bon mot de passe.');
     }
 
     public function testDeconnexionPostAvecJetonValideVideLaSession(): void
     {
         $client = $this->client();
         $client->loginUser(UserFactory::createOne());
-        $client->request('GET', '/catalogue');
+        $client->request('GET', '/fr/catalogue');
         self::assertSelectorExists('.logout-form');
 
         $client->submitForm('Déconnexion');
 
-        self::assertResponseRedirects('/');
-        $client->request('GET', '/mon-compte');
-        self::assertResponseRedirects('/connexion', 302, 'La session doit être vidée.');
+        self::assertResponseRedirects('/fr');
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseRedirects('/fr/connexion', 302, 'La session doit être vidée.');
     }
 
     public function testDeconnexionEnGetEstRefuseeEn405(): void
@@ -147,10 +147,10 @@ final class ConnexionTest extends WebTestCase
         $client = $this->client();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/deconnexion');
+        $client->request('GET', '/fr/deconnexion');
 
         self::assertResponseStatusCodeSame(405);
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful("L'utilisateur doit rester connecté.");
     }
 
@@ -159,10 +159,10 @@ final class ConnexionTest extends WebTestCase
         $client = $this->client();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('POST', '/deconnexion');
+        $client->request('POST', '/fr/deconnexion');
 
         self::assertResponseStatusCodeSame(403, 'Une déconnexion sans jeton valide doit être refusée.');
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful("L'utilisateur doit rester connecté.");
     }
 }

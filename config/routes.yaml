@@ -1,11 +1,24 @@
 # yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
+# Point d'entrée du routage (ADR 0008).
+# Pour lister les routes : bin/console debug:router
 
-# To list all registered routes, run the following command:
-#   bin/console debug:router
+# « / » (non préfixé) : redirection vers la langue préférée du navigateur. Déclaré avant l'import préfixé.
+app_root:
+    path: /
+    controller: App\Controller\RootController
+    methods: [GET]
 
+# Front public : toutes les routes sont préfixées par la langue (/fr, /en, /nl).
+# Pas de valeur par défaut pour _locale (sinon path('app_home', {_locale: 'fr'}) générerait « / »).
+# src/Controller/Admin/ est exclu : EasyAdmin charge son propre routage (easyadmin.yaml), sans préfixe.
 controllers:
-    resource: routing.controllers
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+    exclude: ../src/Controller/Admin/
+    prefix: /{_locale}
+    requirements:
+        _locale: '%app.locales%'
+    trailing_slash_on_root: false

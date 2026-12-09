@@ -3,9 +3,9 @@
 {% block title %}{{ product.name }}{% endblock %}
 
 {% block body %}
-    <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href="{{ path('app_catalog') }}">Catalogue</a> ›
-        <a href="{{ path('app_catalog', {famille: product.family.value}) }}">{{ product.family.label }}</a> ›
+    <nav class="breadcrumb" aria-label="{{ 'breadcrumb.label'|trans }}">
+        <a href="{{ path('app_catalog') }}">{{ 'nav.catalog'|trans }}</a> ›
+        <a href="{{ path('app_catalog', {famille: product.family.value}) }}">{{ product.family|trans }}</a> ›
         <span aria-current="page">{{ product.name }}</span>
     </nav>
 
@@ -15,29 +15,29 @@
                 <img src="{{ product.imageFilename | imagine_filter('product_detail') }}"
                      alt="{{ product.name }}" width="800" height="800">
             {% else %}
-                <div class="no-image" role="img" aria-label="Pas de photo pour {{ product.name }}">Pas de photo</div>
+                <div class="no-image" role="img" aria-label="{{ 'product.no_photo_for'|trans({name: product.name}) }}">{{ 'product.no_photo'|trans }}</div>
             {% endif %}
         </div>
         <div>
             <h1>{{ product.name }}</h1>
             <dl class="specs">
-                <dt>Famille</dt><dd>{{ product.family.label }}</dd>
-                <dt>Catégorie</dt><dd>{{ product.category.name }}</dd>
-                {% if product.brand %}<dt>Marque</dt><dd>{{ product.brand }}</dd>{% endif %}
-                {% if product.yearOfManufacture %}<dt>Année de fabrication</dt><dd>{{ product.yearOfManufacture }}</dd>{% endif %}
-                <dt>État</dt><dd>{{ product.condition.label }}</dd>
+                <dt>{{ 'product.spec.family'|trans }}</dt><dd>{{ product.family|trans }}</dd>
+                <dt>{{ 'product.spec.category'|trans }}</dt><dd>{{ product.category.name }}</dd>
+                {% if product.brand %}<dt>{{ 'product.spec.brand'|trans }}</dt><dd>{{ product.brand }}</dd>{% endif %}
+                {% if product.yearOfManufacture %}<dt>{{ 'product.spec.year'|trans }}</dt><dd>{{ product.yearOfManufacture }}</dd>{% endif %}
+                <dt>{{ 'product.spec.condition'|trans }}</dt><dd>{{ product.condition|trans }}</dd>
             </dl>
-            <p class="price price-large">{{ product.priceInCents | price }} <span class="muted">TTC</span></p>
+            <p class="price price-large">{{ product.priceInCents | price }} <span class="muted">{{ 'product.vat_included'|trans }}</span></p>
 
             {% if product.stock > 0 %}
-                <p>{% if product.stock <= 3 %}Plus que {{ product.stock }} en stock.{% else %}En stock.{% endif %}</p>
+                <p>{% if product.stock <= 3 %}{{ 'product.low_stock'|trans({count: product.stock}) }}{% else %}{{ 'product.in_stock'|trans }}{% endif %}</p>
                 <twig:AddToCartButtonComponent :product="product" />
             {% else %}
-                <p class="soldout">Épuisé</p>
-                <button class="button" type="button" disabled aria-disabled="true">Indisponible</button>
+                <p class="soldout">{{ 'product.sold_out'|trans }}</p>
+                <button class="button" type="button" disabled aria-disabled="true">{{ 'product.unavailable'|trans }}</button>
             {% endif %}
 
-            <h2>Description</h2>
+            <h2>{{ 'product.description'|trans }}</h2>
             <p>{{ product.description | nl2br }}</p>
         </div>
     </article>

@@ -3,15 +3,15 @@
 <div{{ attributes.defaults({class: 'add-to-cart'}) }}>
     {% if max > 0 %}
         <form data-action="live#action:prevent" data-live-action-param="add">
-            <label for="qty-{{ this.productId }}">Quantité</label>
+            <label for="qty-{{ this.productId }}">{{ 'cart.add.quantity'|trans }}</label>
             <input id="qty-{{ this.productId }}" type="number" name="quantity" min="1" max="{{ max }}" step="1"
                    inputmode="numeric" data-model="on(change)|quantity" value="{{ quantity }}">
-            <button class="button" type="submit" data-loading="addAttribute(disabled)">Ajouter au panier</button>
+            <button class="button" type="submit" data-loading="addAttribute(disabled)">{{ 'cart.add.submit'|trans }}</button>
         </form>
     {% else %}
-        <button class="button" type="button" disabled aria-disabled="true">Indisponible</button>
+        <button class="button" type="button" disabled aria-disabled="true">{{ 'product.unavailable'|trans }}</button>
     {% endif %}
     <p class="cart-feedback{% if error %} cart-feedback-error{% endif %}" role="status" aria-live="polite">
-        {% if message %}{{ message }} {% if not error %}<a href="{{ path('app_cart') }}">Voir le panier</a>{% endif %}{% endif %}
+        {% if message %}{{ message }} {% if not error %}<a href="{{ path('app_cart') }}">{{ 'cart.add.view_cart'|trans }}</a>{% endif %}{% endif %}
     </p>
 </div>

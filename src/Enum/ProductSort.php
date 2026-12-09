@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Enum;
 
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
 /**
  * Critères de tri du catalogue public.
  */
-enum ProductSort: string
+enum ProductSort: string implements TranslatableInterface
 {
     case Newest = 'nouveautes';
     case PriceAsc = 'prix-croissant';
     case PriceDesc = 'prix-decroissant';
 
-    public function label(): string
+    /** Libellé traduit : clé « enum.product_sort.<valeur> » du domaine « messages ». */
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        return match ($this) {
-            self::Newest => 'Nouveautés',
-            self::PriceAsc => 'Prix croissant',
-            self::PriceDesc => 'Prix décroissant',
-        };
+        return $translator->trans('enum.product_sort.'.$this->value, [], null, $locale);
     }
 }

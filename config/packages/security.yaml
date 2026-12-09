@@ -55,11 +55,12 @@ security:
     access_control:
         # Plusieurs « roles » = OU logique : on exige ROLE_ADMIN ET une authentification complète
         # (un simple cookie « Rester connecté » ne suffit pas pour le back-office).
+        # Zones front : préfixe de langue obligatoire (ADR 0008) ; chaque contrôleur porte aussi #[IsGranted].
         - { path: ^/admin, allow_if: "is_granted('ROLE_ADMIN') and is_granted('IS_AUTHENTICATED_FULLY')" }
-        - { path: ^/commande, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/paiement, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/mon-compte/commandes, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/mon-compte, roles: ROLE_USER }
+        - { path: '^/(%app.locales%)/commande', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/(%app.locales%)/paiement', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/(%app.locales%)/mon-compte/commandes', roles: IS_AUTHENTICATED_FULLY }
+        - { path: '^/(%app.locales%)/mon-compte', roles: ROLE_USER }
 
 when@test:
     security:

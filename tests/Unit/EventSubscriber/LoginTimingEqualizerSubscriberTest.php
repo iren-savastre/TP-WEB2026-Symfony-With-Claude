@@ -24,7 +24,7 @@ final class LoginTimingEqualizerSubscriberTest extends TestCase
         return new LoginFailureEvent(
             $exception,
             $this->createStub(AuthenticatorInterface::class),
-            Request::create('/connexion', 'POST', ['password' => 'secret-soumis']),
+            Request::create('/fr/connexion', 'POST', ['password' => 'secret-soumis']),
             null,
             $pareFeu,
         );

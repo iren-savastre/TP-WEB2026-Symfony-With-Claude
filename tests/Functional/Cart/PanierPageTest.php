@@ -23,7 +23,7 @@ final class PanierPageTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Votre panier est vide');
@@ -36,7 +36,7 @@ final class PanierPageTest extends WebTestCase
         $b = $this->creerProduit(['name' => 'Anche', 'priceInCents' => 33, 'stock' => 10]);
         $this->remplirPanier($client, [$a->getId()->toRfc4122() => 3, $b->getId()->toRfc4122() => 7]);
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.cart-table', 'Clarinette Buffet');
@@ -52,7 +52,7 @@ final class PanierPageTest extends WebTestCase
         $produit = $this->creerProduit();
         $this->remplirPanier($client, [$produit->getId()->toRfc4122() => 1]);
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         self::assertSelectorTextContains('body', 'Connexion requise pour passer commande');
     }
@@ -64,7 +64,7 @@ final class PanierPageTest extends WebTestCase
         $produit = $this->creerProduit();
         $this->remplirPanier($client, [$produit->getId()->toRfc4122() => 1]);
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextNotContains('body', 'Connexion requise');
@@ -75,7 +75,7 @@ final class PanierPageTest extends WebTestCase
         $client = static::createClient();
         $produit = $this->creerProduit(['stock' => 3]);
 
-        $client->request('GET', '/catalogue/'.$produit->getId()->toRfc4122());
+        $client->request('GET', '/fr/catalogue/'.$produit->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.add-to-cart');
@@ -88,7 +88,7 @@ final class PanierPageTest extends WebTestCase
         $a = $this->creerProduit();
         $this->remplirPanier($client, [$a->getId()->toRfc4122() => 4]);
 
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         self::assertSelectorTextContains('header', 'Panier (4');
     }
@@ -103,7 +103,7 @@ final class PanierPageTest extends WebTestCase
         $this->remplirPanier($client, $panier);
         $client->enableProfiler();
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         self::assertResponseIsSuccessful();
         $profil = $client->getProfile();
@@ -128,11 +128,11 @@ final class PanierPageTest extends WebTestCase
         $produit = $this->creerProduit(['stock' => 5]);
         $this->remplirPanier($client, [$produit->getId()->toRfc4122() => 2]);
 
-        $client->request('GET', '/connexion');
+        $client->request('GET', '/fr/connexion');
         $client->submitForm('Se connecter', ['email' => 'marie@example.com', 'password' => 'un-mot-de-passe-solide']);
-        self::assertResponseRedirects('/', 302);
+        self::assertResponseRedirects('/fr', 302);
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
         self::assertSelectorTextContains('tfoot', '2 articles', 'Le panier anonyme doit survivre à la connexion.');
         self::assertSame([$produit->getId()->toRfc4122() => 2], $this->lirePanier($client));
     }

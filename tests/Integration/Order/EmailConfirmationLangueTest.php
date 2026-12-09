@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Order;
+
+use App\Enum\AppLocale;
+use App\Enum\OrderStatus;
+use App\Factory\OrderFactory;
+use App\Factory\UserFactory;
+use App\Service\Order\OrderPaymentService;
+use App\Tests\Support\CatalogDonneesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Event\MessageEvent;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
+
+/**
+ * E-mail de confirmation dans la langue de la commande (ADR 0008 §7) : le rendu passe par le vrai
+ * écouteur de mailer (BodyRenderer + LocaleSwitcher), comme dans le worker Messenger, alors que la
+ * requête courante et la locale du traducteur sont en français.
+ */
+final class EmailConfirmationLangueTest extends KernelTestCase
+{
+    use CatalogDonneesTrait;
+    use Factories;
+    use ResetDatabase;
+
+    /**
+     * @return iterable<string, array{AppLocale, string, string, string, string, string}>
+     */
+    public static function langues(): iterable
+    {
+        yield 'nl' => [AppLocale::Nl, 'Bevestiging van uw bestelling', 'Bedankt voor uw bestelling, Julien Martin', "€\u{00A0}1.234,56", 'België', 'Totaal incl. btw: '];
+        yield 'en' => [AppLocale::En, 'Confirmation of your order', 'Thank you for your order, Julien Martin', '€1,234.56', 'Belgium', 'Total incl. VAT: '];
+        yield 'fr' => [AppLocale::Fr, 'Confirmation de votre commande', 'Merci pour votre commande, Julien Martin', "1\u{202F}234,56\u{00A0}€", 'Belgique', 'Total TTC : '];
+    }
+
+    #[DataProvider('langues')]
+    public function testLEmailEstRenduDansLaLangueDeLaCommandeMemeSiLaRequeteEstEnFrancais(
+        AppLocale $langue,
+        string $objet,
+        string $titre,
+        string $prix,
+        string $pays,
+        string $libelleTotal,
+    ): void {
+        self::bootKernel();
+        // Contexte « français » : requête courante et traducteur, comme un client qui aurait changé de langue après le checkout.
+        $requete = Request::create('/fr/paiement');
+        $requete->setLocale('fr');
+        self::getContainer()->get(RequestStack::class)->push($requete);
+        $traducteur = self::getContainer()->get('translator');
+        $traducteur->setLocale('fr');
+
+        $produit = $this->creerProduit(['name' => 'Clarinette Buffet R13', 'priceInCents' => 123456, 'stock' => 5]);
+        $commande = OrderFactory::createOne([
+            'user' => UserFactory::createOne(['email' => 'julien@example.com']),
+            'status' => OrderStatus::PendingPayment,
+            'locale' => $langue,
+            'shippingAddress' => OrderFactory::address('Julien Martin', '8 place Saint-Lambert', '4000', 'Liège', null, 'BE'),
+            'lines' => [[$produit, 1]],
+        ]);
+
+        self::getContainer()->get(OrderPaymentService::class)->confirm($commande);
+
+        $transport = self::getContainer()->get('messenger.transport.async');
+        \assert($transport instanceof InMemoryTransport);
+        $messages = array_values(array_filter($transport->getSent(), static fn ($e): bool => $e->getMessage() instanceof SendEmailMessage));
+        self::assertCount(1, $messages);
+        $courriel = $messages[0]->getMessage()->getMessage();
+        self::assertInstanceOf(TemplatedEmail::class, $courriel);
+        self::assertSame($langue->value, $courriel->getLocale());
+        self::assertSame($objet.' '.$commande->getReference(), $courriel->getSubject());
+
+        // Rendu réel : MessageListener -> BodyRenderer -> LocaleSwitcher::runWithLocale().
+        self::getContainer()->get(EventDispatcherInterface::class)
+            ->dispatch(new MessageEvent($courriel, Envelope::create($courriel), 'smtp'));
+
+        $html = (string) $courriel->getHtmlBody();
+        $texte = (string) $courriel->getTextBody();
+        self::assertStringContainsString($titre, $html);
+        self::assertStringContainsString($prix, $html, 'Prix au format de la langue de la commande.');
+        self::assertStringContainsString($pays, $html, 'Pays dans la langue de la commande.');
+        self::assertStringContainsString($titre, $texte);
+        self::assertStringContainsString($libelleTotal.$prix, $texte);
+        self::assertStringContainsString($pays, $texte);
+
+        self::assertSame('fr', $traducteur->getLocale(), 'La locale du contexte appelant est restaurée après le rendu.');
+    }
+}

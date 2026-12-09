@@ -157,9 +157,29 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] GitHub Actions : installation, lints, migrations sur une base de test, PHPUnit à chaque push / pull request (`.github/workflows/ci.yml`, plus build de l'image prod ; à confirmer au premier push).
 - [ ] Déploiement sur VPS de préproduction (`docs/devops/vps-preprod.md`) — préparé (image prod, `compose.prod.yaml`, procédure), pas de VPS pour l'instant.
 
+## Étape 14 — Traductions (fr, en, nl)
+
+**Agents :** `architecte` → `dev-symfony` + `testeur` → `migrations` → `devops` → `auditeur-securite` → `verificateur` (ADR 0008)
+
+- [x] Conception : ADR 0008 (langue en préfixe d'URL, interface seule, e-mail dans la langue de la commande).
+- [x] Lot 1 — Routage `/{_locale}` (front public, Live Components), `/` → langue du navigateur, `access_control`, sélecteur de langue, `hreflang` ; URL des tests passées en `/fr`.
+- [x] Lot 2 — Textes français extraits en clés (`messages`, `validators`, `emails`), enums `TranslatableInterface`, flash `TranslatableMessage` : rendu français identique.
+- [x] Lot 3 — Catalogues anglais et néerlandais, prix et dates localisés, pays localisés.
+- [x] Lot 4 — `Order.locale` (migration) et e-mail de confirmation dans la langue de la commande.
+- [x] Lot 5 — CI : `lint:translations`, `debug:translation --only-missing` (en, nl) ; tests de parité des catalogues et parcours en `en` / `nl`.
+- [x] Revue `auditeur-securite` (motifs `access_control`) puis `verificateur` — 2026-12-09 : aucune faille critique, haute ni moyenne (2 basses notées dans `.claude/MEMORY.md`) ; `verificateur` OK (588 tests).
+
+## Étape 15 — Nouveaux instruments : flûte de Pan et bucium
+
+**Agents :** `architecte` → `dev-symfony` + `testeur` → `redacteur-docs` → `auditeur-securite` → `verificateur`
+
+- [ ] Conception : amender l'ADR 0002 et la décision de l'étape 0 (flûte de Pan et bucium **remplacent** clarinettes et pianos) ; catégories des deux familles.
+- [ ] Enum `InstrumentFamily` (`pan_flute`, `bucium`), libellés fr/en/nl.
+- [ ] Données de démo : environ 25 produits, ateliers fictifs, une photo libre par produit (`CREDITS.md`).
+- [ ] Tests adaptés, textes du site et documentation (`README.md`, `docs/architecture/overview.md`).
+
 ## Plus tard
 
-- [ ] Traduction (Symfony Translation) dans les langues choisies à l'étape 0.
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
 - [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
 - [ ] Production.

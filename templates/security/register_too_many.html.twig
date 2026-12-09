@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Trop de tentatives{% endblock %}
+{% block title %}{{ 'register.too_many.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Trop de tentatives d'inscription</h1>
+    <h1>{{ 'register.too_many.heading'|trans }}</h1>
 
     <p class="flash flash-error" role="alert">
-        Vous avez effectué trop de tentatives d'inscription depuis cette connexion.
-        Veuillez réessayer dans {{ (retry_after / 60)|round(0, 'ceil') }} minute(s).
+        {{ 'register.too_many.message'|trans }}
+        {{ 'register.too_many.retry'|trans({minutes: (retry_after / 60)|round(0, 'ceil')}) }}
     </p>
 
-    <p><a href="{{ path('app_login') }}">Se connecter</a> · <a href="{{ path('app_home') }}">Retour à l'accueil</a></p>
+    <p><a href="{{ path('app_login') }}">{{ 'register.login'|trans }}</a> · <a href="{{ path('app_home') }}">{{ 'register.too_many.back_home'|trans }}</a></p>
 {% endblock %}

@@ -1,0 +1,25 @@
+# Email texts (ADR 0008), domain « emails » in ICU format.
+# HTML tags appear only in keys suffixed « _html » (rendered with |raw, parameters escaped beforehand);
+# the plain-text version uses the keys without tags (« text.* »: complete lines).
+
+order_confirmation:
+  subject: 'Confirmation of your order {reference}'
+  heading: 'Thank you for your order, {name}'
+  payment_received: 'We have received your payment for order {reference}.'
+  payment_received_html: 'We have received your payment for order <strong>{reference}</strong>.'
+  table:
+    article: 'Item'
+    unit_price: 'Unit price'
+    quantity: 'Quantity'
+    total: 'Total'
+  delivery: 'Delivery'
+  delivery_free: 'Free'
+  total_incl_tax: 'Total incl. VAT'
+  shipping_address: 'Delivery address'
+  team: 'The {shop_name} team'
+  disclaimer: 'Fictitious shop (technical demonstrator): no item will be dispatched.'
+  text:
+    item_line: '- {name}: {quantity} x {unit_price} = {line_total}'
+    delivery_line: 'Delivery: free'
+    total_line: 'Total incl. VAT: {total}'
+    shipping_address: 'Delivery address:'

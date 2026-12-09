@@ -1,35 +1,35 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes commandes{% endblock %}
+{% block title %}{{ 'account.orders.title'|trans }}{% endblock %}
 
 {% block body %}
-    <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href="{{ path('app_account') }}">Mon compte</a> ›
-        <span aria-current="page">Mes commandes</span>
+    <nav class="breadcrumb" aria-label="{{ 'breadcrumb.label'|trans }}">
+        <a href="{{ path('app_account') }}">{{ 'account.title'|trans }}</a> ›
+        <span aria-current="page">{{ 'account.orders.title'|trans }}</span>
     </nav>
 
-    <h1>Mes commandes</h1>
+    <h1>{{ 'account.orders.title'|trans }}</h1>
 
     {% if orders is empty %}
-        <p>Vous n'avez pas encore passé de commande.</p>
-        <p><a class="button" href="{{ path('app_catalog') }}">Parcourir le catalogue</a></p>
+        <p>{{ 'account.orders.empty'|trans }}</p>
+        <p><a class="button" href="{{ path('app_catalog') }}">{{ 'catalog.browse'|trans }}</a></p>
     {% else %}
         <table class="cart-table">
-            <caption class="visually-hidden">Historique de vos commandes</caption>
+            <caption class="visually-hidden">{{ 'account.orders.caption'|trans }}</caption>
             <thead>
                 <tr>
-                    <th scope="col">Référence</th>
-                    <th scope="col">Date</th>
-                    <th scope="col">Statut</th>
-                    <th scope="col">Total</th>
+                    <th scope="col">{{ 'account.orders.reference'|trans }}</th>
+                    <th scope="col">{{ 'account.orders.date'|trans }}</th>
+                    <th scope="col">{{ 'account.orders.status'|trans }}</th>
+                    <th scope="col">{{ 'account.orders.total'|trans }}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for order in orders %}
                     <tr>
                         <td><a href="{{ path('app_account_order_show', {id: order.id}) }}">{{ order.reference }}</a></td>
-                        <td><time datetime="{{ order.createdAt|date('c') }}">{{ order.createdAt|date('d/m/Y H:i') }}</time></td>
-                        <td><span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></td>
+                        <td><time datetime="{{ order.createdAt|date('c') }}">{{ order.createdAt|date('format.datetime_short'|trans) }}</time></td>
+                        <td><span class="badge badge-{{ order.status.value }}">{{ order.status|trans }}</span></td>
                         <td>{{ order.totalInCents | price }}</td>
                     </tr>
                 {% endfor %}

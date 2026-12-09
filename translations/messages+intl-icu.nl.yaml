@@ -1,0 +1,247 @@
+# Nederlandse catalogus (u-vorm) — dezelfde sleutels als de Franse referentiecatalogus (ADR 0008).
+# ICU-berichtformaat: {param} zijn parameters; vermijd een ASCII-apostrof vlak voor « { » of « } ».
+
+brand:
+  name: 'Maison Anche & Ivoire'
+
+layout:
+  skip_link: 'Naar de inhoud'
+  footer:
+    tagline: 'Maison Anche & Ivoire — klarinetten en piano''s voor liefhebbers en verzamelaars.'
+    demo: 'Demonstratiewinkel: er wordt geen echte betaling uitgevoerd.'
+
+nav:
+  main_label: 'Hoofdnavigatie'
+  home: 'Home'
+  catalog: 'Catalogus'
+  clarinets: 'Klarinetten'
+  pianos: 'Piano''s'
+  account: 'Mijn account'
+  logout: 'Uitloggen'
+  login: 'Inloggen'
+  register: 'Registreren'
+
+breadcrumb:
+  label: 'Kruimelpad'
+
+pagination:
+  label: 'Paginering'
+  previous: 'Vorige'
+  next: 'Volgende'
+  page_of: 'Pagina {page} van {pages}'
+
+table:
+  article: 'Artikel'
+  unit_price: 'Stuksprijs'
+  quantity: 'Aantal'
+  total: 'Totaal'
+
+order:
+  delivery: 'Levering'
+  delivery_free: 'Gratis'
+  total_incl_tax: 'Totaal incl. btw'
+  summary_caption: 'Artikelen van bestelling {reference}'
+  title: 'Bestelling {reference}'
+  status: 'Status'
+  placed_at: 'Geplaatst op'
+  paid_at: 'Betaald op'
+  shipped_at: 'Verzonden op'
+  shipping_address: 'Afleveradres'
+  pay: 'Deze bestelling betalen'
+
+home:
+  title: 'Home'
+  hero:
+    title: 'Klarinetten en piano''s, van de studio tot de vitrine van de verzamelaar'
+    text: 'Maison Anche & Ivoire selecteert instrumenten, rieten, mondstukken en accessoires voor veeleisende musici en verzamelaars van zeldzame instrumenten.'
+  latest:
+    title: 'Nieuw binnen'
+    empty: 'De catalogus wordt momenteel samengesteld.'
+    see_all: 'Bekijk de hele catalogus'
+
+catalog:
+  title: 'Catalogus'
+  browse: 'Bekijk de catalogus'
+  filter:
+    family: 'Familie'
+    category: 'Categorie'
+    sort: 'Sorteren'
+    all: 'Alle'
+    submit: 'Filteren'
+    reset: 'Herstellen'
+  count: '{count, plural, one {# artikel} other {# artikelen}}'
+  empty: 'Geen enkel artikel komt overeen met uw zoekopdracht.'
+
+product:
+  no_photo: 'Geen foto'
+  no_photo_for: 'Geen foto van {name}'
+  sold_out: 'Uitverkocht'
+  unavailable: 'Niet beschikbaar'
+  in_stock: 'Op voorraad.'
+  low_stock: 'Nog maar {count} op voorraad.'
+  vat_included: 'incl. btw'
+  description: 'Beschrijving'
+  spec:
+    family: 'Familie'
+    category: 'Categorie'
+    brand: 'Merk'
+    year: 'Bouwjaar'
+    condition: 'Staat'
+
+cart:
+  title: 'Winkelwagen'
+  heading: 'Uw winkelwagen'
+  link: 'Winkelwagen'
+  counter:
+    unit: '{count, plural, one { artikel} other { artikelen}}'
+  empty: 'Uw winkelwagen is leeg.'
+  caption: 'Inhoud van uw winkelwagen'
+  actions: 'Acties'
+  subtotal: 'Subtotaal ({count, plural, one {# artikel} other {# artikelen}}, incl. btw)'
+  clear: 'Winkelwagen legen'
+  checkout: 'Bestelling afronden'
+  remove: 'Verwijderen'
+  remove_aria: '{name} uit de winkelwagen verwijderen'
+  decrease_aria: 'Aantal van {name} verlagen'
+  increase_aria: 'Aantal van {name} verhogen'
+  quantity_aria: 'Aantal van {name}'
+  login_required:
+    intro: 'U moet ingelogd zijn om te bestellen:'
+    login: 'inloggen'
+    or: 'of'
+    register: 'een account aanmaken'
+  add:
+    quantity: 'Aantal'
+    submit: 'In winkelwagen'
+    view_cart: 'Winkelwagen bekijken'
+    unavailable: 'Dit product is niet meer beschikbaar.'
+    limited: 'Beperkt aantal (voorraad of maximum per artikel): {count} in uw winkelwagen.'
+    added: 'Toegevoegd aan de winkelwagen ({count} in uw winkelwagen).'
+  adjust:
+    removed: 'Een artikel is niet meer beschikbaar: het is uit uw winkelwagen verwijderd.'
+    removed_named: '“{name}” is niet meer beschikbaar: het is uit uw winkelwagen verwijderd.'
+    capped_max: 'Het aantal van “{name}” is teruggebracht tot {count} (maximum per artikel).'
+    capped_stock: 'Het aantal van “{name}” is teruggebracht tot {count} (beschikbare voorraad).'
+
+checkout:
+  title: 'Bestelling afronden'
+  summary: 'Overzicht'
+  items_caption: 'Artikelen van uw bestelling'
+  edit_cart: 'Mijn winkelwagen aanpassen'
+  address:
+    title: 'Afleveradres'
+    info: 'Gratis levering in Frankrijk, België, Luxemburg en Nederland.'
+  submit: 'Bestelling afronden'
+  field:
+    full_name: 'Naam van de ontvanger'
+    street: 'Adres'
+    street_complement: 'Adresaanvulling (optioneel)'
+    postal_code: 'Postcode'
+    city: 'Plaats'
+    country: 'Land'
+
+account:
+  title: 'Mijn account'
+  name: 'Naam'
+  email: 'E-mailadres'
+  profile: 'Profiel'
+  role:
+    admin: 'Beheerder'
+    customer: 'Klant'
+  orders:
+    title: 'Mijn bestellingen'
+    history_link: 'Mijn bestelgeschiedenis bekijken'
+    empty: 'U hebt nog geen bestelling geplaatst.'
+    caption: 'Uw bestelgeschiedenis'
+    reference: 'Referentie'
+    date: 'Datum'
+    status: 'Status'
+    total: 'Totaal'
+
+payment:
+  title: 'Veilig betalen (simulatie)'
+  heading: 'Betaling van bestelling {reference}'
+  simulation:
+    strong: 'Simulatie — geen echte betaling.'
+    text: 'Deze pagina bootst een betaalprovider van een bank na, voor demonstratiedoeleinden.'
+  summary: 'Overzicht'
+  amount_due: 'Te betalen bedrag:'
+  outcome:
+    title: 'Kies de afloop van de betaling'
+    success: 'Succes simuleren'
+    failure: 'Mislukking simuleren (onvoldoende saldo)'
+    abandon: 'Afbreken simuleren'
+  processing: 'Bezig met verwerken…'
+
+login:
+  title: 'Inloggen'
+  email: 'E-mailadres'
+  password: 'Wachtwoord'
+  remember_me: 'Ingelogd blijven'
+  submit: 'Inloggen'
+  no_account: 'Nog geen account?'
+
+register:
+  title: 'Registreren'
+  heading: 'Een account aanmaken'
+  create: 'Een account aanmaken'
+  submit: 'Mijn account aanmaken'
+  already_registered: 'Al geregistreerd?'
+  login: 'Inloggen'
+  field:
+    first_name: 'Voornaam'
+    last_name: 'Achternaam'
+    email: 'E-mailadres'
+    password: 'Wachtwoord (minimaal 12 tekens)'
+    password_confirm: 'Wachtwoord bevestigen'
+  too_many:
+    title: 'Te veel pogingen'
+    heading: 'Te veel registratiepogingen'
+    message: 'Vanaf deze verbinding zijn te veel registratiepogingen gedaan.'
+    retry: 'Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.'
+    back_home: 'Terug naar de homepage'
+
+flash:
+  checkout:
+    cart_empty: 'Uw winkelwagen is leeg.'
+    order_placed: 'Bestelling {reference} is geregistreerd: zij wacht op betaling.'
+    problem:
+      unavailable: 'Een artikel is niet meer beschikbaar.'
+      product_unavailable: '“{name}” is niet meer beschikbaar.'
+      limited_stock: '“{name}” is nog maar in {count, plural, one {# exemplaar} other {# exemplaren}} beschikbaar.'
+      max_quantity: '“{name}” is beperkt tot {count} exemplaren per bestelling.'
+      total_changed: 'Het totaal van uw winkelwagen is gewijzigd sinds het werd weergegeven: controleer het nieuwe bedrag voordat u bevestigt.'
+  payment:
+    session_expired: 'Uw betaalsessie is verlopen, probeer het opnieuw.'
+    declined: 'Betaling geweigerd: onvoldoende saldo. Uw bestelling blijft in behandeling, u kunt het opnieuw proberen.'
+    abandoned: 'Betaling afgebroken: bestelling {reference} is geannuleerd. Uw winkelwagen is ongewijzigd.'
+    out_of_stock: 'Een artikel is niet meer beschikbaar: bestelling {reference} is geannuleerd en er is niets afgeschreven. Controleer uw winkelwagen.'
+    accepted: 'Betaling geaccepteerd: bestelling {reference} is betaald. Er is een bevestigingsmail naar u verzonden.'
+    already_processed: 'Deze bestelling is al verwerkt.'
+  registration:
+    welcome: 'Welkom bij Maison Anche & Ivoire, {first_name}!'
+
+enum:
+  order_status:
+    cart: 'Winkelwagen'
+    pending_payment: 'In afwachting van betaling'
+    paid: 'Betaald'
+    shipped: 'Verzonden'
+    cancelled: 'Geannuleerd'
+    refunded: 'Terugbetaald'
+  product_condition:
+    new: 'Nieuw'
+    used: 'Tweedehands'
+    restored: 'Gerestaureerd'
+  instrument_family:
+    clarinet: 'Klarinetten'
+    piano: 'Piano''s'
+  product_sort:
+    nouveautes: 'Nieuwste eerst'
+    prix-croissant: 'Prijs oplopend'
+    prix-decroissant: 'Prijs aflopend'
+
+# PHP-datumformaten (Twig-filter date). Een backslash maakt van een letter een letterlijke tekst.
+format:
+  datetime: 'd-m-Y \o\m H:i'
+  datetime_short: 'd-m-Y H:i'

@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Checkout;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Factory\OrderFactory;
 use App\Factory\UserFactory;
@@ -65,7 +66,7 @@ final class ValidationCommandeTest extends WebTestCase
      */
     private function valeursDuFormulaire(KernelBrowser $client, array $valeurs = []): array
     {
-        $crawler = $client->request('GET', '/commande/validation');
+        $crawler = $client->request('GET', '/fr/commande/validation');
         self::assertResponseIsSuccessful();
         $formulaire = $crawler->selectButton('Valider ma commande')->form();
         $formulaire->disableValidation();
@@ -89,9 +90,9 @@ final class ValidationCommandeTest extends WebTestCase
     {
         $client = $this->client();
 
-        $client->request('GET', '/commande/validation');
+        $client->request('GET', '/fr/commande/validation');
 
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
     }
 
     public function testConnecteUniquementParRememberMeDoitSeReconnecter(): void
@@ -106,11 +107,11 @@ final class ValidationCommandeTest extends WebTestCase
         $session->save();
         $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
 
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful('Le remember_me suffit pour consulter son compte (ROLE_USER).');
 
-        $client->request('GET', '/commande/validation');
-        self::assertResponseRedirects('/connexion', 302, 'Le passage de commande exige IS_AUTHENTICATED_FULLY.');
+        $client->request('GET', '/fr/commande/validation');
+        self::assertResponseRedirects('/fr/connexion', 302, 'Le passage de commande exige IS_AUTHENTICATED_FULLY.');
     }
 
     public function testPanierVideRedirigeVersLePanierAvecUnMessage(): void
@@ -118,9 +119,9 @@ final class ValidationCommandeTest extends WebTestCase
         $client = $this->client();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/commande/validation');
+        $client->request('GET', '/fr/commande/validation');
 
-        self::assertResponseRedirects('/panier');
+        self::assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-warning', 'Votre panier est vide');
     }
@@ -129,7 +130,7 @@ final class ValidationCommandeTest extends WebTestCase
     {
         [$client] = $this->clientConnecteAvecPanier(prix: 4999, quantite: 3);
 
-        $client->request('GET', '/commande/validation');
+        $client->request('GET', '/fr/commande/validation');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.cart-table', 'Clarinette Buffet R13');
@@ -149,7 +150,7 @@ final class ValidationCommandeTest extends WebTestCase
             'lines' => [[$produit, 1]],
         ]);
 
-        $client->request('GET', '/commande/validation');
+        $client->request('GET', '/fr/commande/validation');
 
         self::assertInputValueSame('checkout[fullName]', 'Julien M.');
         self::assertInputValueSame('checkout[street]', '8 place Saint-Lambert');
@@ -163,7 +164,7 @@ final class ValidationCommandeTest extends WebTestCase
         [$client] = $this->clientConnecteAvecPanier();
         $valeurs = $this->valeursDuFormulaire($client, ['checkout[street]' => '', 'checkout[city]' => '   ']);
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('body', "L'adresse est obligatoire.");
@@ -177,7 +178,7 @@ final class ValidationCommandeTest extends WebTestCase
         $valeurs = $this->valeursDuFormulaire($client);
         $valeurs['checkout']['_token'] = 'jeton-falsifie';
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->nombreDeCommandes(), 'Aucune commande avec un jeton CSRF invalide.');
@@ -188,7 +189,7 @@ final class ValidationCommandeTest extends WebTestCase
         [$client] = $this->clientConnecteAvecPanier();
         $valeurs = $this->valeursDuFormulaire($client, ['checkout[countryCode]' => 'US']);
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame(0, $this->nombreDeCommandes());
@@ -211,7 +212,7 @@ final class ValidationCommandeTest extends WebTestCase
         [$client] = $this->clientConnecteAvecPanier();
         $valeurs = $this->valeursDuFormulaire($client, ['checkout[countryCode]' => $pays]);
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         self::assertResponseStatusCodeSame(302);
         $commande = $this->em()->getRepository(Order::class)->findOneBy([]);
@@ -223,7 +224,7 @@ final class ValidationCommandeTest extends WebTestCase
         [$client, $utilisateur] = $this->clientConnecteAvecPanier(prix: 4999, quantite: 3, stock: 10);
         $valeurs = $this->valeursDuFormulaire($client);
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         $commandes = $this->em()->getRepository(Order::class)->findAll();
         self::assertCount(1, $commandes);
@@ -231,7 +232,7 @@ final class ValidationCommandeTest extends WebTestCase
         self::assertSame(OrderStatus::PendingPayment, $commande->getStatus());
         self::assertSame(14997, $commande->getTotalInCents());
         self::assertSame($utilisateur->getEmail(), $commande->getCustomerEmail());
-        self::assertResponseRedirects('/paiement/simulation/'.$commande->getId()->toRfc4122(), 302);
+        self::assertResponseRedirects('/fr/paiement/simulation/'.$commande->getId()->toRfc4122(), 302);
 
         $client->followRedirect();
         self::assertResponseIsSuccessful();
@@ -239,12 +240,46 @@ final class ValidationCommandeTest extends WebTestCase
         self::assertSelectorTextContains('body', 'Simulation');
     }
 
+    /**
+     * @return iterable<string, array{string, AppLocale}>
+     */
+    public static function languesDeCommande(): iterable
+    {
+        yield 'nl' => ['nl', AppLocale::Nl];
+        yield 'en' => ['en', AppLocale::En];
+        yield 'fr' => ['fr', AppLocale::Fr];
+    }
+
+    #[DataProvider('languesDeCommande')]
+    public function testLaCommandeMemoriseLaLangueDeLUrlDuCheckout(string $langue, AppLocale $attendue): void
+    {
+        [$client] = $this->clientConnecteAvecPanier();
+        $crawler = $client->request('GET', '/'.$langue.'/commande/validation');
+        self::assertResponseIsSuccessful();
+        $formulaire = $crawler->filter('form[name="checkout"]')->form();
+        $formulaire->disableValidation();
+        $formulaire->setValues([
+            'checkout[fullName]' => 'Julien Martin',
+            'checkout[street]' => '12 rue des Lilas',
+            'checkout[postalCode]' => '69003',
+            'checkout[city]' => 'Lyon',
+            'checkout[countryCode]' => 'FR',
+        ]);
+
+        $client->request('POST', '/'.$langue.'/commande/validation', $formulaire->getPhpValues());
+
+        $commande = $this->em()->getRepository(Order::class)->findOneBy([]);
+        self::assertNotNull($commande);
+        self::assertSame($attendue, $commande->getLocale());
+        self::assertResponseRedirects('/'.$langue.'/paiement/simulation/'.$commande->getId()->toRfc4122(), 302);
+    }
+
     public function testLeStockEstIntactApresLaValidation(): void
     {
         [$client, , $produit] = $this->clientConnecteAvecPanier(quantite: 2, stock: 5);
         $valeurs = $this->valeursDuFormulaire($client);
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         $this->em()->clear();
         self::assertSame(5, $this->em()->find(Product::class, $produit->getId())->getStock());
@@ -255,8 +290,8 @@ final class ValidationCommandeTest extends WebTestCase
         [$client] = $this->clientConnecteAvecPanier();
         $valeurs = $this->valeursDuFormulaire($client);
 
-        $client->request('POST', '/commande/validation', $valeurs);
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
         self::assertSame(1, $this->nombreDeCommandes(OrderStatus::PendingPayment), 'Une seule commande en attente de paiement.');
         self::assertSame(1, $this->nombreDeCommandes(OrderStatus::Cancelled), 'La première a été annulée.');
@@ -270,9 +305,9 @@ final class ValidationCommandeTest extends WebTestCase
             ->setParameter('id', $produit->getId(), 'uuid')
             ->execute();
 
-        $client->request('POST', '/commande/validation', $valeurs);
+        $client->request('POST', '/fr/commande/validation', $valeurs);
 
-        self::assertResponseRedirects('/panier');
+        self::assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-warning', 'Le total de votre panier a changé');
         self::assertSame(0, $this->nombreDeCommandes());
@@ -284,13 +319,13 @@ final class ValidationCommandeTest extends WebTestCase
         $produit = $this->creerProduit(['priceInCents' => 1000, 'stock' => 5]);
         $this->remplirPanier($client, [$produit->getId()->toRfc4122() => 1]);
 
-        $client->request('GET', '/panier');
-        self::assertSelectorNotExists('a[href="/commande/validation"]', 'Anonyme : pas de bouton de validation.');
+        $client->request('GET', '/fr/panier');
+        self::assertSelectorNotExists('a[href="/fr/commande/validation"]', 'Anonyme : pas de bouton de validation.');
         self::assertSelectorTextContains('body', 'Connexion requise pour passer commande');
 
         $client->loginUser(UserFactory::createOne());
         $this->remplirPanier($client, [$produit->getId()->toRfc4122() => 1]);
-        $client->request('GET', '/panier');
-        self::assertSelectorTextContains('a[href="/commande/validation"]', 'Valider ma commande');
+        $client->request('GET', '/fr/panier');
+        self::assertSelectorTextContains('a[href="/fr/commande/validation"]', 'Valider ma commande');
     }
 }

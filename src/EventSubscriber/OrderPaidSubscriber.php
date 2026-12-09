@@ -14,6 +14,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Workflow\Event\CompletedEvent;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Après la transition « pay » (dans la transaction ouverte par OrderPaymentService::confirm()) :
@@ -26,6 +27,7 @@ final class OrderPaidSubscriber
         private readonly ProductRepository $productRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly MailerInterface $mailer,
+        private readonly TranslatorInterface $translator,
         #[Autowire('%app.shop_email%')]
         private readonly string $shopEmail,
         #[Autowire('%app.shop_name%')]
@@ -50,11 +52,16 @@ final class OrderPaidSubscriber
             $this->entityManager->refresh($product);
         }
 
+        // Langue de la commande (et non celle de la requête courante) : BodyRenderer rend le gabarit dans
+        // cette locale, y compris dans le worker (ADR 0008 §7).
+        $locale = $order->getLocale()->value;
+
         $this->mailer->send(
             (new TemplatedEmail())
+                ->locale($locale)
                 ->from(new Address($this->shopEmail, $this->shopName))
                 ->to($order->getCustomerEmail())
-                ->subject(\sprintf('Confirmation de votre commande %s', $order->getReference()))
+                ->subject($this->translator->trans('order_confirmation.subject', ['reference' => $order->getReference()], 'emails', $locale))
                 ->htmlTemplate('emails/order_confirmation.html.twig')
                 ->textTemplate('emails/order_confirmation.txt.twig')
                 ->context(['order' => $order, 'shopName' => $this->shopName]),

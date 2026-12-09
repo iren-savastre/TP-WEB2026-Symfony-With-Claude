@@ -1,29 +1,29 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}{{ 'home.title'|trans }}{% endblock %}
 
 {% block body %}
     <section class="hero">
-        <h1>Clarinettes et pianos, du studio à la vitrine de collection</h1>
-        <p>Maison Anche &amp; Ivoire sélectionne instruments, anches, becs et accessoires pour les musiciens exigeants et les collectionneurs d'instruments rares.</p>
+        <h1>{{ 'home.hero.title'|trans }}</h1>
+        <p>{{ 'home.hero.text'|trans }}</p>
         <p>
-            <a class="button" href="{{ path('app_catalog') }}">Parcourir le catalogue</a>
-            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'clarinet'}) }}">Clarinettes</a>
-            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'piano'}) }}">Pianos</a>
+            <a class="button" href="{{ path('app_catalog') }}">{{ 'catalog.browse'|trans }}</a>
+            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'clarinet'}) }}">{{ 'nav.clarinets'|trans }}</a>
+            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'piano'}) }}">{{ 'nav.pianos'|trans }}</a>
         </p>
     </section>
 
     <section aria-labelledby="nouveautes">
-        <h2 id="nouveautes">Dernières arrivées</h2>
+        <h2 id="nouveautes">{{ 'home.latest.title'|trans }}</h2>
         {% if featured is empty %}
-            <p>Le catalogue est en cours de préparation.</p>
+            <p>{{ 'home.latest.empty'|trans }}</p>
         {% else %}
             <div class="grid">
                 {% for product in featured %}
                     {% include 'catalog/_card.html.twig' %}
                 {% endfor %}
             </div>
-            <p><a href="{{ path('app_catalog') }}">Voir tout le catalogue</a></p>
+            <p><a href="{{ path('app_catalog') }}">{{ 'home.latest.see_all'|trans }}</a></p>
         {% endif %}
     </section>
 {% endblock %}

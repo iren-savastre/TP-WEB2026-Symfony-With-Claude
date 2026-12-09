@@ -1,6 +1,10 @@
 # yaml-language-server: $schema=../../vendor/symfony/routing/Loader/schema/routing.schema.json
+# Préfixe de langue : sans lui, les re-rendus des composants repasseraient en français (ADR 0008).
+# Le défaut _locale: fr est sans risque ici : la variable n'est pas en fin de chemin.
 live_component:
     resource: '@LiveComponentBundle/config/routes.php'
-    prefix: '/_components'
-    # adjust prefix to add localization to your components
-    #prefix: '/{_locale}/_components'
+    prefix: '/{_locale}/_components'
+    defaults:
+        _locale: fr
+    requirements:
+        _locale: '%app.locales%'

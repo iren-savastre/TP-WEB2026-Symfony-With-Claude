@@ -1,0 +1,247 @@
+# English catalogue (British English) — same keys as the French reference catalogue (ADR 0008).
+# ICU message format: {param} are parameters; avoid an ASCII apostrophe right before « { » or « } ».
+
+brand:
+  name: 'Maison Anche & Ivoire'
+
+layout:
+  skip_link: 'Skip to content'
+  footer:
+    tagline: 'Maison Anche & Ivoire — clarinets and pianos for enthusiasts and collectors.'
+    demo: 'Demonstration shop: no real payment is taken.'
+
+nav:
+  main_label: 'Main navigation'
+  home: 'Home'
+  catalog: 'Catalogue'
+  clarinets: 'Clarinets'
+  pianos: 'Pianos'
+  account: 'My account'
+  logout: 'Log out'
+  login: 'Log in'
+  register: 'Register'
+
+breadcrumb:
+  label: 'Breadcrumb'
+
+pagination:
+  label: 'Pagination'
+  previous: 'Previous'
+  next: 'Next'
+  page_of: 'Page {page} of {pages}'
+
+table:
+  article: 'Item'
+  unit_price: 'Unit price'
+  quantity: 'Quantity'
+  total: 'Total'
+
+order:
+  delivery: 'Delivery'
+  delivery_free: 'Free'
+  total_incl_tax: 'Total incl. VAT'
+  summary_caption: 'Items in order {reference}'
+  title: 'Order {reference}'
+  status: 'Status'
+  placed_at: 'Placed on'
+  paid_at: 'Paid on'
+  shipped_at: 'Dispatched on'
+  shipping_address: 'Delivery address'
+  pay: 'Pay for this order'
+
+home:
+  title: 'Home'
+  hero:
+    title: 'Clarinets and pianos, from the studio to the collector''s display case'
+    text: 'Maison Anche & Ivoire selects instruments, reeds, mouthpieces and accessories for discerning musicians and collectors of rare instruments.'
+  latest:
+    title: 'Latest arrivals'
+    empty: 'The catalogue is being prepared.'
+    see_all: 'View the whole catalogue'
+
+catalog:
+  title: 'Catalogue'
+  browse: 'Browse the catalogue'
+  filter:
+    family: 'Family'
+    category: 'Category'
+    sort: 'Sort by'
+    all: 'All'
+    submit: 'Filter'
+    reset: 'Reset'
+  count: '{count, plural, one {# item} other {# items}}'
+  empty: 'No items match your search.'
+
+product:
+  no_photo: 'No photo'
+  no_photo_for: 'No photo for {name}'
+  sold_out: 'Sold out'
+  unavailable: 'Unavailable'
+  in_stock: 'In stock.'
+  low_stock: 'Only {count} left in stock.'
+  vat_included: 'incl. VAT'
+  description: 'Description'
+  spec:
+    family: 'Family'
+    category: 'Category'
+    brand: 'Make'
+    year: 'Year of manufacture'
+    condition: 'Condition'
+
+cart:
+  title: 'Basket'
+  heading: 'Your basket'
+  link: 'Basket'
+  counter:
+    unit: '{count, plural, one { item} other { items}}'
+  empty: 'Your basket is empty.'
+  caption: 'Contents of your basket'
+  actions: 'Actions'
+  subtotal: 'Subtotal ({count, plural, one {# item} other {# items}}, incl. VAT)'
+  clear: 'Empty basket'
+  checkout: 'Proceed to checkout'
+  remove: 'Remove'
+  remove_aria: 'Remove {name} from the basket'
+  decrease_aria: 'Decrease the quantity of {name}'
+  increase_aria: 'Increase the quantity of {name}'
+  quantity_aria: 'Quantity of {name}'
+  login_required:
+    intro: 'You must be logged in to place an order:'
+    login: 'log in'
+    or: 'or'
+    register: 'create an account'
+  add:
+    quantity: 'Quantity'
+    submit: 'Add to basket'
+    view_cart: 'View basket'
+    unavailable: 'This product is no longer available.'
+    limited: 'Quantity limited (stock or maximum per item): {count} in your basket.'
+    added: 'Added to basket ({count} in your basket).'
+  adjust:
+    removed: 'An item is no longer available: it has been removed from your basket.'
+    removed_named: '“{name}” is no longer available: it has been removed from your basket.'
+    capped_max: 'The quantity of “{name}” has been reduced to {count} (maximum per item).'
+    capped_stock: 'The quantity of “{name}” has been reduced to {count} (available stock).'
+
+checkout:
+  title: 'Checkout'
+  summary: 'Summary'
+  items_caption: 'Items in your order'
+  edit_cart: 'Edit my basket'
+  address:
+    title: 'Delivery address'
+    info: 'Free delivery to France, Belgium, Luxembourg and the Netherlands.'
+  submit: 'Place my order'
+  field:
+    full_name: 'Recipient''s name'
+    street: 'Address'
+    street_complement: 'Address line 2 (optional)'
+    postal_code: 'Postcode'
+    city: 'Town or city'
+    country: 'Country'
+
+account:
+  title: 'My account'
+  name: 'Name'
+  email: 'Email address'
+  profile: 'Profile'
+  role:
+    admin: 'Administrator'
+    customer: 'Customer'
+  orders:
+    title: 'My orders'
+    history_link: 'View my order history'
+    empty: 'You have not placed any orders yet.'
+    caption: 'Your order history'
+    reference: 'Reference'
+    date: 'Date'
+    status: 'Status'
+    total: 'Total'
+
+payment:
+  title: 'Secure payment (simulation)'
+  heading: 'Payment for order {reference}'
+  simulation:
+    strong: 'Simulation — no real payment.'
+    text: 'This page imitates a bank payment gateway for demonstration purposes.'
+  summary: 'Summary'
+  amount_due: 'Amount due:'
+  outcome:
+    title: 'Choose the outcome of the payment'
+    success: 'Simulate success'
+    failure: 'Simulate failure (insufficient funds)'
+    abandon: 'Simulate abandonment'
+  processing: 'Processing…'
+
+login:
+  title: 'Log in'
+  email: 'Email address'
+  password: 'Password'
+  remember_me: 'Keep me logged in'
+  submit: 'Log in'
+  no_account: 'Don''t have an account yet?'
+
+register:
+  title: 'Register'
+  heading: 'Create an account'
+  create: 'Create an account'
+  submit: 'Create my account'
+  already_registered: 'Already registered?'
+  login: 'Log in'
+  field:
+    first_name: 'First name'
+    last_name: 'Surname'
+    email: 'Email address'
+    password: 'Password (at least 12 characters)'
+    password_confirm: 'Confirm password'
+  too_many:
+    title: 'Too many attempts'
+    heading: 'Too many registration attempts'
+    message: 'Too many registration attempts have been made from this connection.'
+    retry: 'Please try again in {minutes, plural, one {# minute} other {# minutes}}.'
+    back_home: 'Back to the home page'
+
+flash:
+  checkout:
+    cart_empty: 'Your basket is empty.'
+    order_placed: 'Order {reference} has been recorded: it is awaiting payment.'
+    problem:
+      unavailable: 'An item is no longer available.'
+      product_unavailable: '“{name}” is no longer available.'
+      limited_stock: 'Only {count, plural, one {# copy} other {# copies}} of “{name}” available.'
+      max_quantity: '“{name}” is limited to {count} per order.'
+      total_changed: 'The total of your basket has changed since it was displayed: please check the new amount before confirming.'
+  payment:
+    session_expired: 'Your payment session has expired, please try again.'
+    declined: 'Payment declined: insufficient funds. Your order remains pending, you can try again.'
+    abandoned: 'Payment abandoned: order {reference} has been cancelled. Your basket is intact.'
+    out_of_stock: 'An item is no longer available: order {reference} has been cancelled and no payment has been taken. Please check your basket.'
+    accepted: 'Payment accepted: order {reference} is paid. A confirmation email has been sent to you.'
+    already_processed: 'This order has already been processed.'
+  registration:
+    welcome: 'Welcome to Maison Anche & Ivoire, {first_name}!'
+
+enum:
+  order_status:
+    cart: 'Basket'
+    pending_payment: 'Awaiting payment'
+    paid: 'Paid'
+    shipped: 'Dispatched'
+    cancelled: 'Cancelled'
+    refunded: 'Refunded'
+  product_condition:
+    new: 'New'
+    used: 'Used'
+    restored: 'Restored'
+  instrument_family:
+    clarinet: 'Clarinets'
+    piano: 'Pianos'
+  product_sort:
+    nouveautes: 'Newest first'
+    prix-croissant: 'Price: low to high'
+    prix-decroissant: 'Price: high to low'
+
+# PHP date formats (Twig date filter). Backslashes escape literal letters of the PHP format.
+format:
+  datetime: 'd/m/Y \a\t H:i'
+  datetime_short: 'd/m/Y H:i'

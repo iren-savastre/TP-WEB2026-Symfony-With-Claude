@@ -1,0 +1,49 @@
+# Validatieberichten van de publieke front-end (ADR 0008). Domein « validators » ZONDER ICU: {{ limit }}…
+
+checkout:
+  full_name:
+    not_blank: 'De naam van de ontvanger is verplicht.'
+  street:
+    not_blank: 'Het adres is verplicht.'
+  postal_code:
+    not_blank: 'De postcode is verplicht.'
+  city:
+    not_blank: 'De plaats is verplicht.'
+  country:
+    not_blank: 'Het land is verplicht.'
+    not_deliverable: 'Wij leveren niet in dit land.'
+
+registration:
+  first_name:
+    not_blank: 'De voornaam is verplicht.'
+  last_name:
+    not_blank: 'De achternaam is verplicht.'
+  email:
+    not_blank: 'Het e-mailadres is verplicht.'
+    invalid: 'Het e-mailadres is niet geldig.'
+    already_used: 'Er bestaat al een account met dit e-mailadres.'
+  password:
+    not_blank: 'Het wachtwoord is verplicht.'
+    too_short: 'Het wachtwoord moet minstens {{ limit }} tekens bevatten.'
+    compromised: 'Dit wachtwoord is aangetroffen in een datalek: kies een ander wachtwoord.'
+    mismatch: 'De twee wachtwoorden komen niet overeen.'
+
+catalog:
+  category:
+    invalid: 'Ongeldige categorie.'
+    name_not_blank: 'De naam is verplicht.'
+    name_unique: 'Er bestaat al een categorie met deze naam.'
+  product:
+    category_required: 'De categorie is verplicht.'
+    family_required: 'De familie is verplicht.'
+    name_not_blank: 'De naam is verplicht.'
+    description_not_blank: 'De beschrijving is verplicht.'
+    price_positive: 'De prijs moet strikt positief zijn.'
+    stock_not_negative: 'De voorraad mag niet negatief zijn.'
+    stock_too_high: 'De voorraad mag niet hoger zijn dan {{ compared_value }}.'
+    year_too_old: 'Het bouwjaar moet {{ compared_value }} of later zijn.'
+    year_in_future: 'Het bouwjaar mag niet in de toekomst liggen.'
+  stock_adjustment:
+    quantity_required: 'Geef een hoeveelheid op.'
+    not_zero: 'De aanpassing mag niet nul zijn.'
+    out_of_range: 'De aanpassing moet tussen {{ min }} en {{ max }} liggen.'

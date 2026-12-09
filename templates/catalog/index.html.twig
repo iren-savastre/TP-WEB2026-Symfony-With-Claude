@@ -1,45 +1,45 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Catalogue{% endblock %}
+{% block title %}{{ 'catalog.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Catalogue</h1>
+    <h1>{{ 'catalog.title'|trans }}</h1>
 
     <form class="filters" method="get" action="{{ path('app_catalog') }}">
         <div>
-            <label for="f-famille">Famille</label>
+            <label for="f-famille">{{ 'catalog.filter.family'|trans }}</label>
             <select id="f-famille" name="famille">
-                <option value="">Toutes</option>
+                <option value="">{{ 'catalog.filter.all'|trans }}</option>
                 {% for family in families %}
-                    <option value="{{ family.value }}"{% if query.famille == family %} selected{% endif %}>{{ family.label }}</option>
+                    <option value="{{ family.value }}"{% if query.famille == family %} selected{% endif %}>{{ family|trans }}</option>
                 {% endfor %}
             </select>
         </div>
         <div>
-            <label for="f-categorie">Catégorie</label>
+            <label for="f-categorie">{{ 'catalog.filter.category'|trans }}</label>
             <select id="f-categorie" name="categorie">
-                <option value="">Toutes</option>
+                <option value="">{{ 'catalog.filter.all'|trans }}</option>
                 {% for category in categories %}
                     <option value="{{ category.slug }}"{% if query.categorie == category.slug %} selected{% endif %}>{{ category.name }}</option>
                 {% endfor %}
             </select>
         </div>
         <div>
-            <label for="f-tri">Tri</label>
+            <label for="f-tri">{{ 'catalog.filter.sort'|trans }}</label>
             <select id="f-tri" name="tri">
                 {% for sort in sorts %}
-                    <option value="{{ sort.value }}"{% if query.tri == sort %} selected{% endif %}>{{ sort.label }}</option>
+                    <option value="{{ sort.value }}"{% if query.tri == sort %} selected{% endif %}>{{ sort|trans }}</option>
                 {% endfor %}
             </select>
         </div>
-        <button class="button" type="submit">Filtrer</button>
-        <a href="{{ path('app_catalog') }}">Réinitialiser</a>
+        <button class="button" type="submit">{{ 'catalog.filter.submit'|trans }}</button>
+        <a href="{{ path('app_catalog') }}">{{ 'catalog.filter.reset'|trans }}</a>
     </form>
 
-    <p class="muted" aria-live="polite">{{ page.total }} article{{ page.total > 1 ? 's' : '' }}</p>
+    <p class="muted" aria-live="polite">{{ 'catalog.count'|trans({count: page.total}) }}</p>
 
     {% if page.products is empty %}
-        <p>Aucun article ne correspond à votre recherche.</p>
+        <p>{{ 'catalog.empty'|trans }}</p>
     {% else %}
         <div class="grid">
             {% for product in page.products %}
@@ -49,13 +49,13 @@
     {% endif %}
 
     {% if page.pageCount > 1 %}
-        <nav class="pagination" aria-label="Pagination">
+        <nav class="pagination" aria-label="{{ 'pagination.label'|trans }}">
             {% if page.page > 1 %}
-                <a rel="prev" href="{{ path('app_catalog', query.toRouteParams | merge({page: page.page - 1})) }}">&larr; Précédente</a>
+                <a rel="prev" href="{{ path('app_catalog', query.toRouteParams | merge({page: page.page - 1})) }}">&larr; {{ 'pagination.previous'|trans }}</a>
             {% endif %}
-            <span>Page {{ page.page }} sur {{ page.pageCount }}</span>
+            <span>{{ 'pagination.page_of'|trans({page: page.page, pages: page.pageCount}) }}</span>
             {% if page.page < page.pageCount %}
-                <a rel="next" href="{{ path('app_catalog', query.toRouteParams | merge({page: page.page + 1})) }}">Suivante &rarr;</a>
+                <a rel="next" href="{{ path('app_catalog', query.toRouteParams | merge({page: page.page + 1})) }}">{{ 'pagination.next'|trans }} &rarr;</a>
             {% endif %}
         </nav>
     {% endif %}

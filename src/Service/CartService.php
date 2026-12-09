@@ -9,6 +9,7 @@ use App\Repository\ProductRepository;
 use App\Service\Cart\CartLine;
 use App\Service\Cart\CartView;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -135,6 +136,7 @@ class CartService
         }
 
         $lines = [];
+        /** @var list<TranslatableMessage> $messages */
         $messages = [];
         $clean = [];
         $subtotal = 0;
@@ -144,17 +146,17 @@ class CartService
             $product = $products[$key] ?? null;
             if (null === $product || !$product->isActive() || $product->getStock() <= 0) {
                 $messages[] = null === $product
-                    ? "Un article n'est plus disponible : il a été retiré de votre panier."
-                    : \sprintf('« %s » n\'est plus disponible : il a été retiré de votre panier.', $product->getName());
+                    ? new TranslatableMessage('cart.adjust.removed')
+                    : new TranslatableMessage('cart.adjust.removed_named', ['name' => $product->getName()]);
                 continue;
             }
 
             if ($quantity > self::MAX_QUANTITY_PER_LINE && $product->getStock() > self::MAX_QUANTITY_PER_LINE) {
                 $quantity = self::MAX_QUANTITY_PER_LINE;
-                $messages[] = \sprintf('La quantité de « %s » a été ramenée à %d (maximum par article).', $product->getName(), $quantity);
+                $messages[] = new TranslatableMessage('cart.adjust.capped_max', ['name' => $product->getName(), 'count' => $quantity]);
             } elseif ($quantity > $product->getStock()) {
                 $quantity = $product->getStock();
-                $messages[] = \sprintf('La quantité de « %s » a été ramenée à %d (stock disponible).', $product->getName(), $quantity);
+                $messages[] = new TranslatableMessage('cart.adjust.capped_stock', ['name' => $product->getName(), 'count' => $quantity]);
             }
 
             $lineTotal = $product->getPriceInCents() * $quantity;

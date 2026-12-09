@@ -1,12 +1,12 @@
 {# Récapitulatif figé d'une commande (snapshot : nom, image et prix au moment de l'achat). #}
 <table class="cart-table">
-    <caption class="visually-hidden">Articles de la commande {{ order.reference }}</caption>
+    <caption class="visually-hidden">{{ 'order.summary_caption'|trans({reference: order.reference}) }}</caption>
     <thead>
         <tr>
-            <th scope="col">Article</th>
-            <th scope="col">Prix unitaire</th>
-            <th scope="col">Quantité</th>
-            <th scope="col">Total</th>
+            <th scope="col">{{ 'table.article'|trans }}</th>
+            <th scope="col">{{ 'table.unit_price'|trans }}</th>
+            <th scope="col">{{ 'table.quantity'|trans }}</th>
+            <th scope="col">{{ 'table.total'|trans }}</th>
         </tr>
     </thead>
     <tbody>
@@ -29,11 +29,11 @@
     </tbody>
     <tfoot>
         <tr>
-            <th scope="row" colspan="3">Livraison</th>
-            <td>Offerte</td>
+            <th scope="row" colspan="3">{{ 'order.delivery'|trans }}</th>
+            <td>{{ 'order.delivery_free'|trans }}</td>
         </tr>
         <tr>
-            <th scope="row" colspan="3">Total TTC</th>
+            <th scope="row" colspan="3">{{ 'order.total_incl_tax'|trans }}</th>
             <td class="price">{{ order.totalInCents | price }}</td>
         </tr>
     </tfoot>

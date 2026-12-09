@@ -18,10 +18,10 @@ final class AccesTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/connexion');
+        $client->request('GET', '/fr/connexion');
         self::assertResponseStatusCodeSame(200, 'La page de connexion doit être publique.');
 
-        $client->request('GET', '/inscription');
+        $client->request('GET', '/fr/inscription');
         self::assertResponseStatusCodeSame(200, "La page d'inscription doit être publique.");
     }
 
@@ -30,9 +30,9 @@ final class AccesTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        foreach (['/connexion', '/inscription'] as $url) {
+        foreach (['/fr/connexion', '/fr/inscription'] as $url) {
             $client->request('GET', $url);
-            self::assertResponseRedirects('/', 302, "Un utilisateur connecté est renvoyé vers l'accueil : ".$url);
+            self::assertResponseRedirects('/fr', 302, "Un utilisateur connecté est renvoyé vers l'accueil : ".$url);
         }
     }
 
@@ -40,9 +40,9 @@ final class AccesTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
 
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
     }
 
     public function testMonCompteAfficheLEmailPourUnUtilisateur(): void
@@ -50,7 +50,7 @@ final class AccesTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne(['email' => 'client@example.com']));
 
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('dl', 'client@example.com');
@@ -62,7 +62,7 @@ final class AccesTest extends WebTestCase
 
         $client->request('GET', '/admin');
 
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
     }
 
     public function testAdminInterditAuRoleUser(): void
@@ -80,7 +80,7 @@ final class AccesTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::new()->admin()->create());
 
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
 
         self::assertResponseIsSuccessful('ROLE_ADMIN inclut ROLE_USER.');
     }
@@ -89,12 +89,12 @@ final class AccesTest extends WebTestCase
     {
         $client = static::createClient();
 
-        foreach (['/', '/catalogue'] as $url) {
+        foreach (['/fr', '/fr/catalogue'] as $url) {
             $client->request('GET', $url);
             self::assertResponseIsSuccessful($url);
-            self::assertSelectorExists('nav a[href="/connexion"]');
-            self::assertSelectorExists('nav a[href="/inscription"]');
-            self::assertSelectorNotExists('nav a[href="/mon-compte"]');
+            self::assertSelectorExists('nav a[href="/fr/connexion"]');
+            self::assertSelectorExists('nav a[href="/fr/inscription"]');
+            self::assertSelectorNotExists('nav a[href="/fr/mon-compte"]');
             self::assertSelectorNotExists('.logout-form');
         }
     }
@@ -104,12 +104,12 @@ final class AccesTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/catalogue');
+        $client->request('GET', '/fr/catalogue');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('nav a[href="/mon-compte"]');
+        self::assertSelectorExists('nav a[href="/fr/mon-compte"]');
         self::assertSelectorTextContains('.logout-form button', 'Déconnexion');
-        self::assertSelectorNotExists('nav a[href="/connexion"]');
-        self::assertSelectorNotExists('nav a[href="/inscription"]');
+        self::assertSelectorNotExists('nav a[href="/fr/connexion"]');
+        self::assertSelectorNotExists('nav a[href="/fr/inscription"]');
     }
 }

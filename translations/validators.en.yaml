@@ -1,0 +1,49 @@
+# Validation messages for the public front (ADR 0008). Domain « validators » WITHOUT ICU: {{ limit }}…
+
+checkout:
+  full_name:
+    not_blank: 'The recipient''s name is required.'
+  street:
+    not_blank: 'The address is required.'
+  postal_code:
+    not_blank: 'The postcode is required.'
+  city:
+    not_blank: 'The town or city is required.'
+  country:
+    not_blank: 'The country is required.'
+    not_deliverable: 'We do not deliver to this country.'
+
+registration:
+  first_name:
+    not_blank: 'The first name is required.'
+  last_name:
+    not_blank: 'The surname is required.'
+  email:
+    not_blank: 'The email address is required.'
+    invalid: 'The email address is not valid.'
+    already_used: 'An account already exists with this email address.'
+  password:
+    not_blank: 'The password is required.'
+    too_short: 'The password must be at least {{ limit }} characters long.'
+    compromised: 'This password has appeared in a data breach: please choose another one.'
+    mismatch: 'The two passwords do not match.'
+
+catalog:
+  category:
+    invalid: 'Invalid category.'
+    name_not_blank: 'The name is required.'
+    name_unique: 'A category with this name already exists.'
+  product:
+    category_required: 'The category is required.'
+    family_required: 'The family is required.'
+    name_not_blank: 'The name is required.'
+    description_not_blank: 'The description is required.'
+    price_positive: 'The price must be strictly positive.'
+    stock_not_negative: 'The stock cannot be negative.'
+    stock_too_high: 'The stock cannot exceed {{ compared_value }}.'
+    year_too_old: 'The year of manufacture must be {{ compared_value }} or later.'
+    year_in_future: 'The year of manufacture cannot be in the future.'
+  stock_adjustment:
+    quantity_required: 'Enter a quantity.'
+    not_zero: 'The adjustment cannot be zero.'
+    out_of_range: 'The adjustment must be between {{ min }} and {{ max }}.'

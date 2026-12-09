@@ -21,15 +21,15 @@ final class RegistrationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstName', TextType::class, ['label' => 'Prénom', 'empty_data' => '', 'attr' => ['autocomplete' => 'given-name']])
-            ->add('lastName', TextType::class, ['label' => 'Nom', 'empty_data' => '', 'attr' => ['autocomplete' => 'family-name']])
-            ->add('email', EmailType::class, ['label' => 'Adresse e-mail', 'empty_data' => '', 'attr' => ['autocomplete' => 'email']])
+            ->add('firstName', TextType::class, ['label' => 'register.field.first_name', 'empty_data' => '', 'attr' => ['autocomplete' => 'given-name']])
+            ->add('lastName', TextType::class, ['label' => 'register.field.last_name', 'empty_data' => '', 'attr' => ['autocomplete' => 'family-name']])
+            ->add('email', EmailType::class, ['label' => 'register.field.email', 'empty_data' => '', 'attr' => ['autocomplete' => 'email']])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'empty_data' => '',
-                'first_options' => ['label' => 'Mot de passe (12 caractères minimum)', 'attr' => ['autocomplete' => 'new-password']],
-                'second_options' => ['label' => 'Confirmation du mot de passe', 'attr' => ['autocomplete' => 'new-password']],
-                'invalid_message' => 'Les deux mots de passe ne correspondent pas.',
+                'first_options' => ['label' => 'register.field.password', 'attr' => ['autocomplete' => 'new-password']],
+                'second_options' => ['label' => 'register.field.password_confirm', 'attr' => ['autocomplete' => 'new-password']],
+                'invalid_message' => 'registration.password.mismatch',
             ]);
     }
 

@@ -1,15 +1,15 @@
-Merci pour votre commande, {{ order.shippingAddress.fullName }}
+{{ 'order_confirmation.heading'|trans({name: order.shippingAddress.fullName}, 'emails') }}
 
-Nous avons bien reçu votre paiement pour la commande {{ order.reference }}.
+{{ 'order_confirmation.payment_received'|trans({reference: order.reference}, 'emails') }}
 
 {% for item in order.items -%}
-- {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
+{{ 'order_confirmation.text.item_line'|trans({name: item.productName, quantity: item.quantity, unit_price: item.unitPriceInCents|price, line_total: item.lineTotalInCents|price}, 'emails') }}
 {% endfor %}
-Livraison : offerte
-Total TTC : {{ order.totalInCents|price }}
+{{ 'order_confirmation.text.delivery_line'|trans({}, 'emails') }}
+{{ 'order_confirmation.text.total_line'|trans({total: order.totalInCents|price}, 'emails') }}
 
 {% set address = order.shippingAddress -%}
-Adresse de livraison :
+{{ 'order_confirmation.text.shipping_address'|trans({}, 'emails') }}
 {{ address.fullName }}
 {{ address.street }}
 {% if address.streetComplement %}{{ address.streetComplement }}
@@ -17,5 +17,5 @@ Adresse de livraison :
 {{ address.postalCode }} {{ address.city }}
 {{ address.countryCode|country_label }}
 
-L'équipe {{ shopName }}
-Boutique fictive (démonstrateur technique) : aucun article ne sera expédié.
+{{ 'order_confirmation.team'|trans({shop_name: shopName}, 'emails') }}
+{{ 'order_confirmation.disclaimer'|trans({}, 'emails') }}

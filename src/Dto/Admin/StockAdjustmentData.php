@@ -11,8 +11,8 @@ final class StockAdjustmentData
 {
     public const int LIMIT = 1000;
 
-    #[Assert\NotNull(message: 'Saisissez une quantité.')]
-    #[Assert\NotEqualTo(value: 0, message: "L'ajustement ne peut pas être nul.")]
-    #[Assert\Range(min: -self::LIMIT, max: self::LIMIT, notInRangeMessage: "L'ajustement doit être compris entre {{ min }} et {{ max }}.")]
+    #[Assert\NotNull(message: 'catalog.stock_adjustment.quantity_required')]
+    #[Assert\NotEqualTo(value: 0, message: 'catalog.stock_adjustment.not_zero')]
+    #[Assert\Range(min: -self::LIMIT, max: self::LIMIT, notInRangeMessage: 'catalog.stock_adjustment.out_of_range')]
     public ?int $delta = null;
 }

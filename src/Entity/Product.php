@@ -35,15 +35,15 @@ class Product
 
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'products')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
-    #[Assert\NotNull(message: "La catégorie est obligatoire.")]
+    #[Assert\NotNull(message: 'catalog.product.category_required')]
     private ?Category $category = null;
 
     #[ORM\Column(length: 20, enumType: InstrumentFamily::class)]
-    #[Assert\NotNull(message: "La famille est obligatoire.")]
+    #[Assert\NotNull(message: 'catalog.product.family_required')]
     private ?InstrumentFamily $family = null;
 
     #[ORM\Column(length: 150)]
-    #[Assert\NotBlank(message: "Le nom est obligatoire.")]
+    #[Assert\NotBlank(message: 'catalog.product.name_not_blank')]
     #[Assert\Length(min: 2, max: 150)]
     private string $name = '';
 
@@ -51,18 +51,18 @@ class Product
     private string $slug = '';
 
     #[ORM\Column(type: Types::TEXT)]
-    #[Assert\NotBlank(message: "La description est obligatoire.")]
+    #[Assert\NotBlank(message: 'catalog.product.description_not_blank')]
     private string $description = '';
 
     /** Prix TTC en centimes. */
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
-    #[Assert\Positive(message: "Le prix doit être strictement positif.")]
+    #[Assert\Positive(message: 'catalog.product.price_positive')]
     #[Assert\LessThanOrEqual(100_000_000)]
     private int $priceInCents = 0;
 
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
-    #[Assert\PositiveOrZero(message: "Le stock ne peut pas être négatif.")]
-    #[Assert\LessThanOrEqual(value: self::STOCK_MAX, message: "Le stock ne peut pas dépasser {{ compared_value }}.")]
+    #[Assert\PositiveOrZero(message: 'catalog.product.stock_not_negative')]
+    #[Assert\LessThanOrEqual(value: self::STOCK_MAX, message: 'catalog.product.stock_too_high')]
     private int $stock = 0;
 
     #[ORM\Column(name: 'is_active', options: ['default' => true])]
@@ -74,7 +74,7 @@ class Product
     private ?string $brand = null;
 
     #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
-    #[Assert\GreaterThanOrEqual(value: self::YEAR_MIN, message: "L'année de fabrication doit être postérieure ou égale à {{ compared_value }}.")]
+    #[Assert\GreaterThanOrEqual(value: self::YEAR_MIN, message: 'catalog.product.year_too_old')]
     private ?int $yearOfManufacture = null;
 
     /** Colonne « item_condition » : « condition » est un mot réservé SQL. */
@@ -116,7 +116,7 @@ class Product
     public function validateYearOfManufacture(ExecutionContextInterface $context): void
     {
         if (null !== $this->yearOfManufacture && $this->yearOfManufacture > (int) Clock::get()->now()->format('Y')) {
-            $context->buildViolation("L'année de fabrication ne peut pas être dans le futur.")
+            $context->buildViolation('catalog.product.year_in_future')
                 ->atPath('yearOfManufacture')
                 ->addViolation();
         }

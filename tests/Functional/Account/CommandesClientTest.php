@@ -40,9 +40,9 @@ final class CommandesClientTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/mon-compte/commandes');
+        $client->request('GET', '/fr/mon-compte/commandes');
 
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
     }
 
     public function testLHistoriqueExigeUneAuthentificationCompleteEtPasSeulementRememberMe(): void
@@ -58,12 +58,12 @@ final class CommandesClientTest extends WebTestCase
         $session->save();
         $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
 
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful('Le remember_me suffit pour le tableau de bord.');
 
-        foreach (['/mon-compte/commandes', '/mon-compte/commandes/'.$commande->getId()->toRfc4122()] as $url) {
+        foreach (['/fr/mon-compte/commandes', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122()] as $url) {
             $client->request('GET', $url);
-            self::assertResponseRedirects('/connexion', 302, 'Reconnexion exigée : '.$url);
+            self::assertResponseRedirects('/fr/connexion', 302, 'Reconnexion exigée : '.$url);
         }
     }
 
@@ -72,7 +72,7 @@ final class CommandesClientTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/mon-compte/commandes');
+        $client->request('GET', '/fr/mon-compte/commandes');
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', "Vous n'avez pas encore passé de commande");
@@ -90,7 +90,7 @@ final class CommandesClientTest extends WebTestCase
         $panier = $this->commande($moi, OrderStatus::Cart);
         $client->loginUser($moi);
 
-        $crawler = $client->request('GET', '/mon-compte/commandes');
+        $crawler = $client->request('GET', '/fr/mon-compte/commandes');
 
         self::assertResponseIsSuccessful();
         $references = $crawler->filter('tbody tr td:first-child a')->each(static fn ($n): string => $n->text());
@@ -108,7 +108,7 @@ final class CommandesClientTest extends WebTestCase
         $commande = $this->commande($moi, OrderStatus::Paid);
         $client->loginUser($moi);
 
-        $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', $commande->getReference());
@@ -125,7 +125,7 @@ final class CommandesClientTest extends WebTestCase
         $commande = $this->commande(UserFactory::createOne(), OrderStatus::Paid);
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404, "L'existence de la commande d'un autre client ne doit pas être révélée.");
     }
@@ -136,7 +136,7 @@ final class CommandesClientTest extends WebTestCase
         $commande = $this->commande(UserFactory::createOne(), OrderStatus::Paid);
         $client->loginUser(UserFactory::new()->admin()->create());
 
-        $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
         self::assertResponseIsSuccessful();
     }
@@ -146,9 +146,9 @@ final class CommandesClientTest extends WebTestCase
         $client = static::createClient();
         $commande = $this->commande(UserFactory::createOne(), OrderStatus::Paid);
 
-        $client->request('GET', '/mon-compte/commandes/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.$commande->getId()->toRfc4122());
 
-        self::assertResponseRedirects('/connexion', 302);
+        self::assertResponseRedirects('/fr/connexion', 302);
     }
 
     public function testUnUuidInconnuObtientUne404(): void
@@ -156,7 +156,7 @@ final class CommandesClientTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/mon-compte/commandes/'.Uuid::v7()->toRfc4122());
+        $client->request('GET', '/fr/mon-compte/commandes/'.Uuid::v7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -167,7 +167,7 @@ final class CommandesClientTest extends WebTestCase
         $client->loginUser(UserFactory::createOne());
 
         foreach (['123', 'abc', Uuid::v4()->toRfc4122()] as $id) {
-            $client->request('GET', '/mon-compte/commandes/'.$id);
+            $client->request('GET', '/fr/mon-compte/commandes/'.$id);
             self::assertResponseStatusCodeSame(404, 'Identifiant refusé : '.$id);
         }
     }
@@ -177,9 +177,9 @@ final class CommandesClientTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/mon-compte');
+        $client->request('GET', '/fr/mon-compte');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('a[href="/mon-compte/commandes"]');
+        self::assertSelectorExists('a[href="/fr/mon-compte/commandes"]');
     }
 }
