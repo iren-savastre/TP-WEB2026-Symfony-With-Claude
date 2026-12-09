@@ -128,7 +128,7 @@ checkout:
   edit_cart: 'Mijn winkelwagen aanpassen'
   address:
     title: 'Afleveradres'
-    info: 'Gratis levering in Frankrijk, België, Luxemburg en Nederland.'
+    info: 'Gratis levering in Frankrijk, België, Luxemburg, Nederland en Roemenië.'
   submit: 'Bestelling afronden'
   field:
     full_name: 'Naam van de ontvanger'

@@ -1,0 +1,251 @@
+# Catalogue roumain (ADR 0010) — mêmes clés, même ordre et mêmes sections que le catalogue français de référence (ADR 0008).
+# Domaine « messages » au format ICU : les accolades {param} sont des paramètres, une apostrophe
+# ASCII ne pose problème que devant « { » ou « } » (à éviter) ; guillemets roumains „…” (U+201E / U+201D).
+# Pluriels : le roumain a trois catégories ICU, one (1), few (0, 2 à 19, 101 à 119…) et other (20 et plus,
+# avec « de » : « 20 de articole ») ; tout message « plural » de ce fichier contient one, few et other.
+# Diacritiques à virgule souscrite uniquement : ș ț Ș Ț (jamais les formes à cédille).
+# Registre : vouvoiement (forme de politesse « dumneavoastră »). Fichier maintenu à la main.
+
+brand:
+  name: 'Souffle des Carpates'
+
+layout:
+  skip_link: 'Salt la conținut'
+  footer:
+    tagline: '{shop_name} — naiuri și buciume pentru pasionați și colecționari.'
+    demo: 'Magazin demonstrativ: nu se efectuează nicio plată reală.'
+
+nav:
+  main_label: 'Navigare principală'
+  home: 'Acasă'
+  catalog: 'Catalog'
+  account: 'Contul meu'
+  logout: 'Deconectare'
+  login: 'Autentificare'
+  register: 'Înregistrare'
+
+breadcrumb:
+  label: 'Cale de navigare'
+
+pagination:
+  label: 'Paginare'
+  previous: 'Anterioară'
+  next: 'Următoare'
+  page_of: 'Pagina {page} din {pages}'
+
+table:
+  article: 'Articol'
+  unit_price: 'Preț unitar'
+  quantity: 'Cantitate'
+  total: 'Total'
+
+order:
+  delivery: 'Livrare'
+  delivery_free: 'Gratuită'
+  total_incl_tax: 'Total cu TVA'
+  summary_caption: 'Articolele comenzii {reference}'
+  title: 'Comanda {reference}'
+  status: 'Stare'
+  placed_at: 'Data plasării'
+  paid_at: 'Data plății'
+  shipped_at: 'Data expedierii'
+  shipping_address: 'Adresa de livrare'
+  pay: 'Plătiți această comandă'
+
+home:
+  title: 'Acasă'
+  hero:
+    title: 'Naiuri și buciume, din Carpați până în vitrina colecționarului'
+    text: '{shop_name} selecționează naiuri, buciume și trâmbițe ciobănești, precum și accesoriile pentru întreținerea lor, pentru muzicienii exigenți și colecționarii de instrumente rare.'
+  latest:
+    title: 'Cele mai noi produse'
+    empty: 'Catalogul este în curs de pregătire.'
+    see_all: 'Vedeți întregul catalog'
+
+catalog:
+  title: 'Catalog'
+  browse: 'Răsfoiți catalogul'
+  filter:
+    family: 'Familie'
+    category: 'Categorie'
+    sort: 'Sortare'
+    all: 'Toate'
+    submit: 'Filtrați'
+    reset: 'Resetați'
+  count: '{count, plural, one {# articol} few {# articole} other {# de articole}}'
+  empty: 'Niciun articol nu corespunde căutării dumneavoastră.'
+
+product:
+  no_photo: 'Fără fotografie'
+  no_photo_for: 'Fără fotografie pentru {name}'
+  sold_out: 'Epuizat'
+  unavailable: 'Indisponibil'
+  in_stock: 'În stoc.'
+  low_stock: '{count, plural, one {Mai este doar # bucată în stoc.} few {Mai sunt doar # bucăți în stoc.} other {Mai sunt doar # de bucăți în stoc.}}'
+  vat_included: 'TVA inclus'
+  description: 'Descriere'
+  spec:
+    family: 'Familie'
+    category: 'Categorie'
+    brand: 'Marcă'
+    year: 'Anul fabricației'
+    condition: 'Stare'
+
+cart:
+  title: 'Coș'
+  heading: 'Coșul dumneavoastră'
+  link: 'Coș'
+  counter:
+    unit: '{count, plural, one { articol} few { articole} other { de articole}}'
+  empty: 'Coșul dumneavoastră este gol.'
+  caption: 'Conținutul coșului dumneavoastră'
+  actions: 'Acțiuni'
+  subtotal: 'Subtotal ({count, plural, one {# articol} few {# articole} other {# de articole}}, cu TVA)'
+  clear: 'Goliți coșul'
+  checkout: 'Finalizați comanda'
+  remove: 'Eliminați'
+  remove_aria: 'Eliminați {name} din coș'
+  decrease_aria: 'Micșorați cantitatea pentru {name}'
+  increase_aria: 'Măriți cantitatea pentru {name}'
+  quantity_aria: 'Cantitatea pentru {name}'
+  login_required:
+    intro: 'Pentru a plasa o comandă trebuie să fiți autentificat:'
+    login: 'conectați-vă'
+    or: 'sau'
+    register: 'creați un cont'
+  add:
+    quantity: 'Cantitate'
+    submit: 'Adăugați în coș'
+    view_cart: 'Vedeți coșul'
+    unavailable: 'Acest produs nu mai este disponibil.'
+    limited: 'Cantitate limitată (stoc sau maximum per articol): {count} în coșul dumneavoastră.'
+    added: 'Adăugat în coș ({count} în coșul dumneavoastră).'
+  adjust:
+    removed: 'Un articol nu mai este disponibil: a fost eliminat din coșul dumneavoastră.'
+    removed_named: '„{name}” nu mai este disponibil: a fost eliminat din coșul dumneavoastră.'
+    capped_max: 'Cantitatea pentru „{name}” a fost redusă la {count} (maximum per articol).'
+    capped_stock: 'Cantitatea pentru „{name}” a fost redusă la {count} (stocul disponibil).'
+
+checkout:
+  title: 'Finalizarea comenzii'
+  summary: 'Rezumat'
+  items_caption: 'Articolele comenzii dumneavoastră'
+  edit_cart: 'Modificați coșul'
+  address:
+    title: 'Adresa de livrare'
+    info: 'Livrare gratuită în Franța, Belgia, Luxemburg, Țările de Jos și România.'
+  submit: 'Confirmați comanda'
+  field:
+    full_name: 'Numele destinatarului'
+    street: 'Adresă'
+    street_complement: 'Detalii suplimentare de adresă (opțional)'
+    postal_code: 'Cod poștal'
+    city: 'Localitate'
+    country: 'Țară'
+
+account:
+  title: 'Contul meu'
+  name: 'Nume'
+  email: 'Adresă de e-mail'
+  profile: 'Profil'
+  role:
+    admin: 'Administrator'
+    customer: 'Client'
+  orders:
+    title: 'Comenzile mele'
+    history_link: 'Consultați istoricul comenzilor'
+    empty: 'Nu ați plasat încă nicio comandă.'
+    caption: 'Istoricul comenzilor dumneavoastră'
+    reference: 'Referință'
+    date: 'Data'
+    status: 'Stare'
+    total: 'Total'
+
+payment:
+  title: 'Plată securizată (simulare)'
+  heading: 'Plata comenzii {reference}'
+  simulation:
+    strong: 'Simulare — nicio plată reală.'
+    text: 'Această pagină imită o platformă de plată bancară, în scop demonstrativ.'
+  summary: 'Rezumat'
+  amount_due: 'Suma de plată:'
+  outcome:
+    title: 'Alegeți rezultatul plății'
+    success: 'Simulați o plată reușită'
+    failure: 'Simulați un eșec (fonduri insuficiente)'
+    abandon: 'Simulați renunțarea la plată'
+  processing: 'Se procesează…'
+
+login:
+  title: 'Autentificare'
+  email: 'Adresă de e-mail'
+  password: 'Parolă'
+  remember_me: 'Păstrați-mă autentificat'
+  submit: 'Conectați-vă'
+  no_account: 'Nu aveți încă un cont?'
+
+register:
+  title: 'Înregistrare'
+  heading: 'Creați un cont'
+  create: 'Creați un cont'
+  submit: 'Creați contul'
+  already_registered: 'Aveți deja un cont?'
+  login: 'Conectați-vă'
+  field:
+    first_name: 'Prenume'
+    last_name: 'Nume'
+    email: 'Adresă de e-mail'
+    password: 'Parolă (minimum 12 caractere)'
+    password_confirm: 'Confirmarea parolei'
+  too_many:
+    title: 'Prea multe încercări'
+    heading: 'Prea multe încercări de înregistrare'
+    message: 'Ați efectuat prea multe încercări de înregistrare de pe această conexiune.'
+    retry: 'Vă rugăm să încercați din nou peste {minutes, plural, one {# minut} few {# minute} other {# de minute}}.'
+    back_home: 'Înapoi la pagina principală'
+
+flash:
+  checkout:
+    cart_empty: 'Coșul dumneavoastră este gol.'
+    order_placed: 'Comanda {reference} a fost înregistrată și așteaptă plata.'
+    problem:
+      unavailable: 'Un articol nu mai este disponibil.'
+      product_unavailable: '„{name}” nu mai este disponibil.'
+      limited_stock: '„{name}” este disponibil doar în {count, plural, one {# exemplar} few {# exemplare} other {# de exemplare}}.'
+      max_quantity: '„{name}” este limitat la {count, plural, one {# exemplar} few {# exemplare} other {# de exemplare}} per comandă.'
+      total_changed: 'Totalul coșului dumneavoastră s-a modificat între timp: verificați noua sumă înainte de a confirma.'
+  payment:
+    session_expired: 'Sesiunea de plată a expirat; vă rugăm să încercați din nou.'
+    declined: 'Plată refuzată: fonduri insuficiente. Comanda dumneavoastră rămâne în așteptare; puteți încerca din nou.'
+    abandoned: 'Plată abandonată: comanda {reference} a fost anulată. Coșul dumneavoastră a rămas neschimbat.'
+    out_of_stock: 'Un articol nu mai este disponibil: comanda {reference} a fost anulată și nu a fost debitată nicio sumă. Verificați-vă coșul.'
+    accepted: 'Plată acceptată: comanda {reference} a fost plătită. V-am trimis un e-mail de confirmare.'
+    already_processed: 'Această comandă a fost deja procesată.'
+  registration:
+    welcome: 'Bine ați venit la {shop_name}, {first_name}!'
+
+enum:
+  order_status:
+    cart: 'Coș'
+    pending_payment: 'În așteptarea plății'
+    paid: 'Plătită'
+    shipped: 'Expediată'
+    cancelled: 'Anulată'
+    refunded: 'Rambursată'
+  product_condition:
+    new: 'Nou'
+    used: 'Folosit'
+    restored: 'Restaurat'
+  instrument_family:
+    pan_flute: 'Naiuri'
+    bucium: 'Buciume'
+  product_sort:
+    nouveautes: 'Noutăți'
+    prix-croissant: 'Preț crescător'
+    prix-decroissant: 'Preț descrescător'
+
+# Formats de date PHP (filtre Twig date). Pas d'ICU ici : les antislashs échappent les lettres littérales
+# du format PHP (« \o\r\a » affiche « ora » : 08.12.2026, ora 14:43) et ne sont pas interprétés par le format de message.
+format:
+  datetime: 'd.m.Y, \o\r\a H:i'
+  datetime_short: 'd.m.Y H:i'

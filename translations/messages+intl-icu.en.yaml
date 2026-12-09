@@ -128,7 +128,7 @@ checkout:
   edit_cart: 'Edit my basket'
   address:
     title: 'Delivery address'
-    info: 'Free delivery to France, Belgium, Luxembourg and the Netherlands.'
+    info: 'Free delivery to France, Belgium, Luxembourg, the Netherlands and Romania.'
   submit: 'Place my order'
   field:
     full_name: 'Recipient''s name'

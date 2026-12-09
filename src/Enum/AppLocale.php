@@ -10,6 +10,7 @@ enum AppLocale: string
     case Fr = 'fr';
     case En = 'en';
     case Nl = 'nl';
+    case Ro = 'ro';
 
     /** Nom de la langue dans sa propre langue (non traduit). */
     public function nativeName(): string
@@ -18,10 +19,11 @@ enum AppLocale: string
             self::Fr => 'Français',
             self::En => 'English',
             self::Nl => 'Nederlands',
+            self::Ro => 'Română',
         };
     }
 
-    /** @return list<string> codes de langue (fr, en, nl) */
+    /** @return list<string> codes de langue (fr, en, nl, ro) */
     public static function values(): array
     {
         return array_map(static fn (self $l): string => $l->value, self::cases());

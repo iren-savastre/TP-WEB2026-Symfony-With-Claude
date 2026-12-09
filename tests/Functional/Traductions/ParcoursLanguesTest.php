@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Traductions;
 
 use App\Entity\Order;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Factory\UserFactory;
 use App\Tests\Support\CatalogDonneesTrait;
@@ -50,6 +51,7 @@ final class ParcoursLanguesTest extends WebTestCase
         yield 'fr' => ['fr'];
         yield 'en' => ['en'];
         yield 'nl' => ['nl'];
+        yield 'ro' => ['ro'];
     }
 
     /**
@@ -57,7 +59,7 @@ final class ParcoursLanguesTest extends WebTestCase
      */
     public static function zonesProtegees(): iterable
     {
-        foreach (['fr', 'en', 'nl'] as $langue) {
+        foreach (AppLocale::values() as $langue) {
             yield "$langue /mon-compte" => [$langue, '/mon-compte'];
             yield "$langue /mon-compte/commandes" => [$langue, '/mon-compte/commandes'];
             yield "$langue /commande/validation" => [$langue, '/commande/validation'];

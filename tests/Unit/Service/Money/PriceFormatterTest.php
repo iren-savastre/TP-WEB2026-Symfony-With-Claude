@@ -45,9 +45,19 @@ final class PriceFormatterTest extends TestCase
         yield 'nl un million' => ['nl', 100000000, "€\u{00A0}1.000.000,00"];
         yield 'nl négatif' => ['nl', -1050, "€\u{00A0}-10,50"];
 
+        yield 'ro zéro' => ['ro', 0, "0,00\u{00A0}€"];
+        yield 'ro 5 centimes' => ['ro', 5, "0,05\u{00A0}€"];
+        yield 'ro 19,99' => ['ro', 1999, "19,99\u{00A0}€"];
+        yield 'ro 999,99 (pas de séparateur de milliers)' => ['ro', 99999, "999,99\u{00A0}€"];
+        yield 'ro 1 234,56' => ['ro', 123456, "1.234,56\u{00A0}€"];
+        yield 'ro un million' => ['ro', 100000000, "1.000.000,00\u{00A0}€"];
+        yield 'ro négatif' => ['ro', -1050, "-10,50\u{00A0}€"];
+
         // Sous-région : seule la langue compte.
         yield 'en_GB' => ['en_GB', 123456, '€1,234.56'];
         yield 'nl-BE' => ['nl-BE', 123456, "€\u{00A0}1.234,56"];
+        yield 'ro_RO' => ['ro_RO', 123456, "1.234,56\u{00A0}€"];
+        yield 'ro-MD' => ['ro-MD', 123456, "1.234,56\u{00A0}€"];
         // Langue inconnue : repli sur le français.
         yield 'de' => ['de', 123456, "1\u{202F}234,56\u{00A0}€"];
     }

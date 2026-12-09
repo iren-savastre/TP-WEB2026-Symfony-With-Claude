@@ -40,6 +40,33 @@ final class CatalogueTest extends WebTestCase
         self::assertResponseRedirects('/fr', 302, 'La racine doit rediriger (302) vers /fr.');
     }
 
+    /**
+     * @return iterable<string, array{string, string}> [Accept-Language, redirection attendue]
+     */
+    public static function languesDuNavigateur(): iterable
+    {
+        yield 'ro' => ['ro', '/ro'];
+        yield 'ro-RO' => ['ro-RO', '/ro'];
+        yield 'ro-MD' => ['ro-MD', '/ro'];
+        yield 'ro-RO,en;q=0.8' => ['ro-RO,en;q=0.8', '/ro'];
+        yield 'en-US,ro;q=0.9 (ordre du navigateur respecté)' => ['en-US,ro;q=0.9', '/en'];
+        yield 'fr-BE,ro;q=0.5' => ['fr-BE,ro;q=0.5', '/fr'];
+        yield 'nl-BE' => ['nl-BE', '/nl'];
+        yield 'mo (code retiré, non associé au roumain)' => ['mo', '/fr'];
+        yield 'mo-MD' => ['mo-MD', '/fr'];
+        yield 'de-DE (langue non gérée)' => ['de-DE', '/fr'];
+    }
+
+    #[DataProvider('languesDuNavigateur')]
+    public function testRacineRedirigeSelonLaLangueDuNavigateur(string $acceptLanguage, string $attendu): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => $acceptLanguage]);
+
+        self::assertResponseRedirects($attendu, 302, "Accept-Language « $acceptLanguage » : redirection vers $attendu attendue.");
+    }
+
     public function testCatalogueVideAfficheUnMessageEtAucuneCarte(): void
     {
         $client = static::createClient();

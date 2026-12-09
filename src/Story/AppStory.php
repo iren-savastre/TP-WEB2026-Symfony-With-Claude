@@ -71,6 +71,7 @@ final class AppStory extends Story
             'lea' => UserFactory::createOne(['email' => 'lea.dubois@example.com', 'firstName' => 'Léa', 'lastName' => 'Dubois']),
             'marc' => UserFactory::createOne(['email' => 'marc.lefevre@example.com', 'firstName' => 'Marc', 'lastName' => 'Lefèvre']),
             'sofia' => UserFactory::createOne(['email' => 'sofia.janssens@example.com', 'firstName' => 'Sofia', 'lastName' => 'Janssens']),
+            'ioana' => UserFactory::createOne(['email' => 'ioana.popescu@example.com', 'firstName' => 'Ioana', 'lastName' => 'Popescu']),
         ];
 
         foreach ($users as $key => $user) {
@@ -123,7 +124,7 @@ final class AppStory extends Story
         $client = $users['client'];
         $adresseClient = OrderFactory::address('Julien Martin', '12 rue des Lilas', '69003', 'Lyon');
         $adresseLea = OrderFactory::address('Léa Dubois', '5 avenue du Conservatoire', '75009', 'Paris', 'Bâtiment B');
-        $adresseMarc = OrderFactory::address('Marc Lefèvre', '8 place Saint-Lambert', '4000', 'Liège');
+        $adresseMarc = OrderFactory::address('Marc Lefèvre', '8 place Saint-Lambert', '4000', 'Liège', countryCode: 'BE');
 
         // Commande en attente de paiement (le panier vit en session : aucune commande « cart » en base).
         OrderFactory::createOne([
@@ -162,6 +163,17 @@ final class AppStory extends Story
             'shippedAt' => $ago('9 days'),
         ]);
 
+        // Commande payée en roumain, livrée en Roumanie (ADR 0010) : adresse fictive, code postal à 6 chiffres.
+        OrderFactory::createOne([
+            'user' => $users['ioana'],
+            'status' => OrderStatus::Paid,
+            'shippingAddress' => OrderFactory::address('Ioana Popescu', 'Strada Lipscani 27', '030031', 'București', 'Ap. 4', 'RO'),
+            'locale' => AppLocale::Ro,
+            'lines' => [[$p('nai-soprano-12-tubes'), 1], [$p('cire-d-accord-pour-nai-50-g'), 2]],
+            'createdAt' => $ago('2 days'),
+            'paidAt' => $ago('2 days'),
+        ]);
+
         OrderFactory::createOne([
             'user' => $client,
             'status' => OrderStatus::Shipped,
@@ -175,7 +187,7 @@ final class AppStory extends Story
         OrderFactory::createOne([
             'user' => $users['sofia'],
             'status' => OrderStatus::Cancelled,
-            'shippingAddress' => OrderFactory::address('Sofia Janssens', '21 Meir', '2000', 'Anvers'),
+            'shippingAddress' => OrderFactory::address('Sofia Janssens', '21 Meir', '2000', 'Anvers', countryCode: 'BE'),
             'locale' => AppLocale::En,
             'lines' => [[$p('bucium-de-ceremonie-3-m'), 1]],
             'createdAt' => $ago('6 days'),

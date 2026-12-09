@@ -130,7 +130,7 @@ checkout:
   edit_cart: 'Modifier mon panier'
   address:
     title: 'Adresse de livraison'
-    info: 'Livraison offerte en France, Belgique, Luxembourg et Pays-Bas.'
+    info: 'Livraison offerte en France, Belgique, Luxembourg, Pays-Bas et Roumanie.'
   submit: 'Valider ma commande'
   field:
     full_name: 'Nom du destinataire'

@@ -8,6 +8,7 @@ use App\Entity\Category;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\InstrumentFamily;
 use App\Enum\OrderStatus;
 use App\Enum\ProductCondition;
@@ -145,6 +146,36 @@ final class AppStoryTest extends KernelTestCase
                 self::assertNotNull($order->getPaidAt());
                 self::assertNotNull($order->getShippedAt());
             }
+        }
+    }
+
+    public function testUneCommandePayeeEnRoumainEstLivreeEnRoumanie(): void
+    {
+        AppStory::load();
+
+        $commandes = array_values(array_filter(
+            $this->em()->getRepository(Order::class)->findAll(),
+            static fn (Order $commande): bool => AppLocale::Ro === $commande->getLocale(),
+        ));
+        self::assertNotEmpty($commandes, 'Au moins une commande de démo est en roumain.');
+        foreach ($commandes as $commande) {
+            self::assertSame('RO', $commande->getShippingAddress()?->getCountryCode(), 'Commande en roumain : livraison en Roumanie.');
+        }
+        self::assertContains(OrderStatus::Paid, array_map(static fn (Order $c): OrderStatus => $c->getStatus(), $commandes), 'La commande en roumain est payée.');
+        self::assertNotNull($this->em()->getRepository(User::class)->findOneBy(['email' => 'ioana.popescu@example.com']));
+    }
+
+    public function testLesAdressesBelgesDeDemoPortentLeCodePaysBE(): void
+    {
+        AppStory::load();
+
+        $belges = array_filter(
+            $this->em()->getRepository(Order::class)->findAll(),
+            static fn (Order $commande): bool => \in_array($commande->getShippingAddress()?->getCity(), ['Liège', 'Anvers'], true),
+        );
+        self::assertNotEmpty($belges);
+        foreach ($belges as $commande) {
+            self::assertSame('BE', $commande->getShippingAddress()->getCountryCode(), 'Adresse belge : '.$commande->getReference());
         }
     }
 }
