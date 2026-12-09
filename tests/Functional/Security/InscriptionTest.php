@@ -94,7 +94,7 @@ final class InscriptionTest extends WebTestCase
         );
 
         $client->followRedirect();
-        self::assertSelectorTextContains('.flash-success', 'Bienvenue chez Maison Anche & Ivoire, Camille !');
+        self::assertSelectorTextContains('.flash-success', 'Bienvenue chez Souffle des Carpates, Camille !');
         $client->request('GET', '/fr/mon-compte');
         self::assertResponseIsSuccessful('Connexion automatique attendue.');
     }

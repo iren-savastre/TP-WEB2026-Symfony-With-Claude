@@ -42,7 +42,23 @@ final class LanguesFrontTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="'.$locale.'"]');
         self::assertSelectorTextContains('main', $texte);
-        self::assertSelectorTextContains('.brand', 'Maison Anche & Ivoire');
+        self::assertSelectorTextContains('.brand', 'Souffle des Carpates');
+    }
+
+    #[DataProvider('accueils')]
+    public function testLeNomDeLaBoutiqueApparaitEnTeteEtPiedDePageSansCleBrute(string $locale, string $texteAccueil): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/'.$locale);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', $texteAccueil);
+        self::assertSelectorTextContains('.brand', 'Souffle des Carpates');
+        self::assertSelectorTextContains('.site-footer', 'Souffle des Carpates');
+        self::assertSelectorTextNotContains('body', '{shop_name}');
+        self::assertSelectorTextNotContains('body', 'brand.name');
+        self::assertSelectorTextNotContains('body', 'layout.footer.tagline');
     }
 
     public function testLeCatalogueAfficheLePrixALAnglaise(): void
@@ -83,12 +99,12 @@ final class LanguesFrontTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $crawler = $client->request('GET', '/fr/catalogue?famille=piano&_fragment=piege&_locale=nl');
+        $crawler = $client->request('GET', '/fr/catalogue?famille=bucium&_fragment=piege&_locale=nl');
 
         self::assertResponseIsSuccessful();
-        self::assertSame('/en/catalogue?famille=piano', $crawler->filter('a[hreflang="en"]')->attr('href'));
+        self::assertSame('/en/catalogue?famille=bucium', $crawler->filter('a[hreflang="en"]')->attr('href'));
         self::assertSame(
-            'http://localhost/nl/catalogue?famille=piano',
+            'http://localhost/nl/catalogue?famille=bucium',
             $crawler->filter('link[rel="alternate"][hreflang="nl"]')->attr('href'),
         );
     }

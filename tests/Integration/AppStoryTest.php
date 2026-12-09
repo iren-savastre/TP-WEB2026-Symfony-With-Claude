@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Entity\Category;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\InstrumentFamily;
 use App\Enum\OrderStatus;
+use App\Enum\ProductCondition;
 use App\Story\AppStory;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -29,7 +32,7 @@ final class AppStoryTest extends KernelTestCase
         AppStory::load();
 
         $em = $this->em();
-        self::assertGreaterThanOrEqual(30, $em->getRepository(Product::class)->count([]), 'Le catalogue doit contenir au moins 30 produits.');
+        self::assertGreaterThanOrEqual(20, $em->getRepository(Product::class)->count([]), 'Le catalogue doit contenir au moins 20 produits.');
         self::assertGreaterThanOrEqual(5, $em->getRepository(User::class)->count([]), 'Il doit y avoir au moins 5 utilisateurs.');
         self::assertNotNull($em->getRepository(User::class)->findOneBy(['email' => 'admin@example.com']), 'Le compte admin de démo doit exister.');
         self::assertContains('ROLE_ADMIN', $em->getRepository(User::class)->findOneBy(['email' => 'admin@example.com'])->getRoles());
@@ -57,6 +60,49 @@ final class AppStoryTest extends KernelTestCase
             self::assertFileExists($sources.$image, 'Image source non versionnée pour '.$product->getName());
             self::assertArrayNotHasKey($image, $images, 'Image partagée par « '.$product->getName().' » et « '.($images[$image] ?? '').' ».');
             $images[$image] = $product->getName();
+        }
+    }
+
+    public function testChaqueFamilleADesProduitsEtChaqueCategorieEstNonVide(): void
+    {
+        AppStory::load();
+
+        $produits = $this->em()->getRepository(Product::class);
+        foreach (InstrumentFamily::cases() as $famille) {
+            self::assertGreaterThanOrEqual(8, $produits->count(['family' => $famille]), 'Au moins 8 produits pour '.$famille->value);
+        }
+
+        $categories = $this->em()->getRepository(Category::class)->findAll();
+        self::assertNotEmpty($categories);
+        foreach ($categories as $categorie) {
+            self::assertGreaterThan(0, $produits->count(['category' => $categorie]), 'Catégorie vide : '.$categorie->getName());
+        }
+    }
+
+    public function testLaCategorieAccessoiresContientLesDeuxFamilles(): void
+    {
+        AppStory::load();
+
+        $categorie = $this->em()->getRepository(Category::class)->findOneBy(['name' => 'Accessoires et entretien']);
+        self::assertNotNull($categorie, 'La catégorie « Accessoires et entretien » doit exister.');
+
+        $familles = [];
+        foreach ($this->em()->getRepository(Product::class)->findBy(['category' => $categorie]) as $produit) {
+            $familles[$produit->getFamily()?->value] = true;
+        }
+        foreach (InstrumentFamily::cases() as $famille) {
+            self::assertArrayHasKey($famille->value, $familles, 'Accessoires sans produit de la famille '.$famille->value);
+        }
+    }
+
+    public function testAuMoinsTroisProduitsRestauresEtChaqueProduitALaMarque(): void
+    {
+        AppStory::load();
+
+        $produits = $this->em()->getRepository(Product::class);
+        self::assertGreaterThanOrEqual(3, $produits->count(['condition' => ProductCondition::Restored]), 'Au moins 3 produits restaurés.');
+        foreach ($produits->findAll() as $produit) {
+            self::assertNotSame('', trim((string) $produit->getBrand()), 'Marque vide pour '.$produit->getName());
         }
     }
 

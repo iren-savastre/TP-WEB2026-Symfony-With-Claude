@@ -69,7 +69,7 @@ final class EnumsTraduisiblesTest extends TestCase
         self::assertSame('Annulée', OrderStatus::Cancelled->trans($traducteur));
         self::assertSame('Remboursée', OrderStatus::Refunded->trans($traducteur));
         self::assertSame('Restauré', ProductCondition::Restored->trans($traducteur));
-        self::assertSame('Clarinettes', InstrumentFamily::Clarinet->trans($traducteur));
+        self::assertSame('Flûtes de Pan', InstrumentFamily::PanFlute->trans($traducteur));
         self::assertSame('Prix décroissant', ProductSort::PriceDesc->trans($traducteur));
     }
 }

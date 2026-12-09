@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Domaine** (choix de l'étape 0, source : `README.md`) : instruments de musique — **clarinettes et pianos** (instruments et matériel). Public cible : passionnés de musique et collectionneurs d'instruments rares. Ces choix guident le modèle de données, les fixtures et les textes.
+**Domaine** (étape 15, ADR 0009, remplace le choix « clarinettes et pianos » de l'étape 0) : instruments de musique — **flûtes de Pan (nai roumain, flûtes andines) et buciums (trompes de berger des Carpates : tulnic, trâmbiță)**, instruments et accessoires ; boutique « Souffle des Carpates ». Public cible : passionnés de musique et collectionneurs d'instruments rares. Ces choix guident le modèle de données, les fixtures et les textes.
 
 **Cahier des charges** (périmètre fonctionnel, modules attendus, critères) : `Cahier des charges — TP-WEB2026 Symfony With Claude.md`. **Feuille de route par étapes** (agent à utiliser pour chaque étape) : `PLAN.md`.
 

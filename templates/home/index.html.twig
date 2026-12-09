@@ -5,11 +5,12 @@
 {% block body %}
     <section class="hero">
         <h1>{{ 'home.hero.title'|trans }}</h1>
-        <p>{{ 'home.hero.text'|trans }}</p>
+        <p>{{ 'home.hero.text'|trans({shop_name: shop_name}) }}</p>
         <p>
             <a class="button" href="{{ path('app_catalog') }}">{{ 'catalog.browse'|trans }}</a>
-            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'clarinet'}) }}">{{ 'nav.clarinets'|trans }}</a>
-            <a class="button button-secondary" href="{{ path('app_catalog', {famille: 'piano'}) }}">{{ 'nav.pianos'|trans }}</a>
+            {% for family in enum('App\\Enum\\InstrumentFamily').cases() %}
+                <a class="button button-secondary" href="{{ path('app_catalog', {famille: family.value}) }}">{{ family|trans }}</a>
+            {% endfor %}
         </p>
     </section>
 

@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        # Nom de la boutique, pour le paramètre ICU {shop_name} des textes qui le citent (ADR 0009).
+        shop_name: '%app.shop_name%'
 
 when@test:
     twig:

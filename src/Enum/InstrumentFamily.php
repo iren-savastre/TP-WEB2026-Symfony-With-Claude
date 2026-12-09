@@ -12,8 +12,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 enum InstrumentFamily: string implements TranslatableInterface
 {
-    case Clarinet = 'clarinet';
-    case Piano = 'piano';
+    case PanFlute = 'pan_flute';
+    case Bucium = 'bucium';
 
     /** Libellé traduit : clé « enum.instrument_family.<valeur> » du domaine « messages ». */
     public function trans(TranslatorInterface $translator, ?string $locale = null): string

@@ -37,10 +37,10 @@ final class ProductRepositoryTest extends KernelTestCase
 
     public function testFiltreParFamille(): void
     {
-        $this->creerProduit(['name' => 'Clarinette A', 'family' => InstrumentFamily::Clarinet]);
-        $this->creerProduit(['name' => 'Piano B', 'family' => InstrumentFamily::Piano]);
+        $this->creerProduit(['name' => 'Clarinette A', 'family' => InstrumentFamily::PanFlute]);
+        $this->creerProduit(['name' => 'Piano B', 'family' => InstrumentFamily::Bucium]);
 
-        [$produits, $total] = $this->repo()->searchCatalog(new CatalogQuery(famille: InstrumentFamily::Piano), 12);
+        [$produits, $total] = $this->repo()->searchCatalog(new CatalogQuery(famille: InstrumentFamily::Bucium), 12);
 
         self::assertSame(['Piano B'], $this->noms($produits));
         self::assertSame(1, $total, 'Le total doit refléter le filtre famille.');
@@ -62,12 +62,12 @@ final class ProductRepositoryTest extends KernelTestCase
     public function testCombinaisonFamilleEtCategorie(): void
     {
         $accessoires = $this->creerCategorie('Accessoires');
-        $this->creerProduit(['name' => 'Acc clarinette', 'category' => $accessoires, 'family' => InstrumentFamily::Clarinet]);
-        $this->creerProduit(['name' => 'Acc piano', 'category' => $accessoires, 'family' => InstrumentFamily::Piano]);
-        $this->creerProduit(['name' => 'Autre piano', 'family' => InstrumentFamily::Piano]);
+        $this->creerProduit(['name' => 'Acc clarinette', 'category' => $accessoires, 'family' => InstrumentFamily::PanFlute]);
+        $this->creerProduit(['name' => 'Acc piano', 'category' => $accessoires, 'family' => InstrumentFamily::Bucium]);
+        $this->creerProduit(['name' => 'Autre piano', 'family' => InstrumentFamily::Bucium]);
 
         [$produits, $total] = $this->repo()->searchCatalog(
-            new CatalogQuery(famille: InstrumentFamily::Piano, categorie: 'accessoires'),
+            new CatalogQuery(famille: InstrumentFamily::Bucium, categorie: 'accessoires'),
             12,
         );
 
