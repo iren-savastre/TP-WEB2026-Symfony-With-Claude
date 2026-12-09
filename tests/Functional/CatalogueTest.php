@@ -26,7 +26,7 @@ final class CatalogueTest extends WebTestCase
         $client->request('GET', '/fr');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.brand', 'Maison Anche & Ivoire');
+        self::assertSelectorTextContains('.brand', 'Souffle des Carpates');
         self::assertSelectorTextContains('.grid', 'Clarinette Buffet');
     }
 
@@ -72,10 +72,10 @@ final class CatalogueTest extends WebTestCase
     {
         $client = static::createClient();
         $becs = $this->creerCategorie('Becs');
-        $this->creerProduit(['name' => 'Bec clarinette', 'category' => $becs, 'family' => InstrumentFamily::Clarinet]);
-        $this->creerProduit(['name' => 'Piano droit', 'family' => InstrumentFamily::Piano]);
+        $this->creerProduit(['name' => 'Bec clarinette', 'category' => $becs, 'family' => InstrumentFamily::PanFlute]);
+        $this->creerProduit(['name' => 'Piano droit', 'family' => InstrumentFamily::Bucium]);
 
-        $crawler = $client->request('GET', '/fr/catalogue?famille=piano');
+        $crawler = $client->request('GET', '/fr/catalogue?famille=bucium');
         self::assertCount(1, $crawler->filter('article.card'));
         self::assertSelectorTextContains('.grid', 'Piano droit');
 
@@ -146,6 +146,8 @@ final class CatalogueTest extends WebTestCase
     public static function urlsInvalides(): iterable
     {
         yield 'famille invalide' => ['/fr/catalogue?famille=tuba'];
+        yield 'ancienne famille clarinet' => ['/fr/catalogue?famille=clarinet'];
+        yield 'ancienne famille piano' => ['/fr/catalogue?famille=piano'];
         yield 'tri invalide' => ['/fr/catalogue?tri=au-hasard'];
         yield 'page zéro' => ['/fr/catalogue?page=0'];
         yield 'page négative' => ['/fr/catalogue?page=-2'];
@@ -164,6 +166,22 @@ final class CatalogueTest extends WebTestCase
         self::assertResponseStatusCodeSame(404, 'Paramètre invalide : '.$url);
     }
 
+    public function testLeMenuAfficheUnLienParFamilleAvecLibelleTraduitEtAriaCurrent(): void
+    {
+        $client = static::createClient();
+        $this->creerProduit();
+
+        $crawler = $client->request('GET', '/fr/catalogue?famille=bucium');
+
+        self::assertResponseIsSuccessful();
+        $nav = $crawler->filter('nav:not(.lang-switcher) .nav');
+        $liens = $nav->filter('a[href*="famille="]');
+        self::assertCount(\count(InstrumentFamily::cases()), $liens, 'Un lien de menu par famille.');
+        self::assertSame(['Flûtes de Pan', 'Buciums'], $liens->each(static fn ($n): string => trim($n->text())));
+        self::assertCount(1, $nav->filter('a[aria-current="page"]'), 'Un seul lien actif.');
+        self::assertSame('Buciums', trim($nav->filter('a[aria-current="page"]')->text()), 'La famille active porte aria-current.');
+    }
+
     public function testPageHorsPlageRenvoie404(): void
     {
         $client = static::createClient();
@@ -177,7 +195,7 @@ final class CatalogueTest extends WebTestCase
     public function testDetailProduitAfficheNomEtPrixFormate(): void
     {
         $client = static::createClient();
-        $produit = $this->creerProduit(['name' => 'Piano à queue', 'priceInCents' => 1234567, 'family' => InstrumentFamily::Piano]);
+        $produit = $this->creerProduit(['name' => 'Piano à queue', 'priceInCents' => 1234567, 'family' => InstrumentFamily::Bucium]);
 
         $client->request('GET', '/fr/catalogue/'.$produit->getId());
 

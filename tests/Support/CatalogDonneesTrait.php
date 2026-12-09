@@ -28,7 +28,7 @@ trait CatalogDonneesTrait
     {
         $attributs += [
             'category' => $this->creerCategorie('Catégorie '.uniqid()),
-            'family' => InstrumentFamily::Clarinet,
+            'family' => InstrumentFamily::PanFlute,
             'stock' => 5,
             'active' => true,
         ];

@@ -38,6 +38,14 @@ final class ProductTest extends TestCase
         self::assertSame('piano-a-queue-erard-1905', $product->getSlug());
     }
 
+    public function testSlugDUnNomRoumainADiacritiquesAVirgule(): void
+    {
+        // ț = U+021B, Ț = U+021A (virgule souscrite), â = U+00E2, ă = U+0103 : translittérés sans perte de lettre.
+        $product = (new Product())->setName("Tr\u{00E2}mbi\u{021B}\u{0103} din \u{021A}ara Mo\u{021B}ilor");
+
+        self::assertSame('trambita-din-tara-motilor', $product->getSlug());
+    }
+
     public function testSetImageFileMetAJourUpdatedAt(): void
     {
         $product = new Product();

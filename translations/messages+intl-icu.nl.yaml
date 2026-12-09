@@ -2,20 +2,18 @@
 # ICU-berichtformaat: {param} zijn parameters; vermijd een ASCII-apostrof vlak voor « { » of « } ».
 
 brand:
-  name: 'Maison Anche & Ivoire'
+  name: 'Souffle des Carpates'
 
 layout:
   skip_link: 'Naar de inhoud'
   footer:
-    tagline: 'Maison Anche & Ivoire — klarinetten en piano''s voor liefhebbers en verzamelaars.'
+    tagline: '{shop_name} — panfluiten en buciums voor liefhebbers en verzamelaars.'
     demo: 'Demonstratiewinkel: er wordt geen echte betaling uitgevoerd.'
 
 nav:
   main_label: 'Hoofdnavigatie'
   home: 'Home'
   catalog: 'Catalogus'
-  clarinets: 'Klarinetten'
-  pianos: 'Piano''s'
   account: 'Mijn account'
   logout: 'Uitloggen'
   login: 'Inloggen'
@@ -52,8 +50,8 @@ order:
 home:
   title: 'Home'
   hero:
-    title: 'Klarinetten en piano''s, van de studio tot de vitrine van de verzamelaar'
-    text: 'Maison Anche & Ivoire selecteert instrumenten, rieten, mondstukken en accessoires voor veeleisende musici en verzamelaars van zeldzame instrumenten.'
+    title: 'Panfluiten en buciums, van de Karpaten tot de vitrine van de verzamelaar'
+    text: '{shop_name} selecteert panfluiten, buciums en Karpatische herdershoorns, met onderhoudsaccessoires, voor veeleisende musici en verzamelaars van zeldzame instrumenten.'
   latest:
     title: 'Nieuw binnen'
     empty: 'De catalogus wordt momenteel samengesteld.'
@@ -219,7 +217,7 @@ flash:
     accepted: 'Betaling geaccepteerd: bestelling {reference} is betaald. Er is een bevestigingsmail naar u verzonden.'
     already_processed: 'Deze bestelling is al verwerkt.'
   registration:
-    welcome: 'Welkom bij Maison Anche & Ivoire, {first_name}!'
+    welcome: 'Welkom bij {shop_name}, {first_name}!'
 
 enum:
   order_status:
@@ -234,8 +232,8 @@ enum:
     used: 'Tweedehands'
     restored: 'Gerestaureerd'
   instrument_family:
-    clarinet: 'Klarinetten'
-    piano: 'Piano''s'
+    pan_flute: 'Panfluiten'
+    bucium: 'Buciums'
   product_sort:
     nouveautes: 'Nieuwste eerst'
     prix-croissant: 'Prijs oplopend'

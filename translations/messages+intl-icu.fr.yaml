@@ -4,20 +4,18 @@
 # Clés sémantiques en anglais, snake_case ; ce fichier est maintenu à la main (jamais « translation:extract --force »).
 
 brand:
-  name: 'Maison Anche & Ivoire'
+  name: 'Souffle des Carpates'
 
 layout:
   skip_link: 'Aller au contenu'
   footer:
-    tagline: 'Maison Anche & Ivoire — clarinettes et pianos pour passionnés et collectionneurs.'
+    tagline: '{shop_name} — flûtes de Pan et buciums pour passionnés et collectionneurs.'
     demo: "Boutique de démonstration : aucun paiement réel n'est effectué."
 
 nav:
   main_label: 'Navigation principale'
   home: 'Accueil'
   catalog: 'Catalogue'
-  clarinets: 'Clarinettes'
-  pianos: 'Pianos'
   account: 'Mon compte'
   logout: 'Déconnexion'
   login: 'Connexion'
@@ -54,8 +52,8 @@ order:
 home:
   title: 'Accueil'
   hero:
-    title: 'Clarinettes et pianos, du studio à la vitrine de collection'
-    text: "Maison Anche & Ivoire sélectionne instruments, anches, becs et accessoires pour les musiciens exigeants et les collectionneurs d'instruments rares."
+    title: 'Flûtes de Pan et buciums, des Carpates à la vitrine de collection'
+    text: "{shop_name} sélectionne flûtes de Pan, buciums et trompes de berger, ainsi que leurs accessoires d'entretien, pour les musiciens exigeants et les collectionneurs d'instruments rares."
   latest:
     title: 'Dernières arrivées'
     empty: 'Le catalogue est en cours de préparation.'
@@ -221,7 +219,7 @@ flash:
     accepted: 'Paiement accepté : la commande {reference} est payée. Un e-mail de confirmation vous a été envoyé.'
     already_processed: 'Cette commande a déjà été traitée.'
   registration:
-    welcome: 'Bienvenue chez Maison Anche & Ivoire, {first_name} !'
+    welcome: 'Bienvenue chez {shop_name}, {first_name} !'
 
 enum:
   order_status:
@@ -236,8 +234,8 @@ enum:
     used: 'Occasion'
     restored: 'Restauré'
   instrument_family:
-    clarinet: 'Clarinettes'
-    piano: 'Pianos'
+    pan_flute: 'Flûtes de Pan'
+    bucium: 'Buciums'
   product_sort:
     nouveautes: 'Nouveautés'
     prix-croissant: 'Prix croissant'

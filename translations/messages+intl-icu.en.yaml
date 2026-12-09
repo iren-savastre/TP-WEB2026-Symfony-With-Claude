@@ -2,20 +2,18 @@
 # ICU message format: {param} are parameters; avoid an ASCII apostrophe right before « { » or « } ».
 
 brand:
-  name: 'Maison Anche & Ivoire'
+  name: 'Souffle des Carpates'
 
 layout:
   skip_link: 'Skip to content'
   footer:
-    tagline: 'Maison Anche & Ivoire — clarinets and pianos for enthusiasts and collectors.'
+    tagline: '{shop_name} — pan flutes and buciums for enthusiasts and collectors.'
     demo: 'Demonstration shop: no real payment is taken.'
 
 nav:
   main_label: 'Main navigation'
   home: 'Home'
   catalog: 'Catalogue'
-  clarinets: 'Clarinets'
-  pianos: 'Pianos'
   account: 'My account'
   logout: 'Log out'
   login: 'Log in'
@@ -52,8 +50,8 @@ order:
 home:
   title: 'Home'
   hero:
-    title: 'Clarinets and pianos, from the studio to the collector''s display case'
-    text: 'Maison Anche & Ivoire selects instruments, reeds, mouthpieces and accessories for discerning musicians and collectors of rare instruments.'
+    title: 'Pan flutes and buciums, from the Carpathians to the collector''s display case'
+    text: '{shop_name} selects pan flutes, buciums and Carpathian shepherd''s horns, together with care accessories, for discerning musicians and collectors of rare instruments.'
   latest:
     title: 'Latest arrivals'
     empty: 'The catalogue is being prepared.'
@@ -219,7 +217,7 @@ flash:
     accepted: 'Payment accepted: order {reference} is paid. A confirmation email has been sent to you.'
     already_processed: 'This order has already been processed.'
   registration:
-    welcome: 'Welcome to Maison Anche & Ivoire, {first_name}!'
+    welcome: 'Welcome to {shop_name}, {first_name}!'
 
 enum:
   order_status:
@@ -234,8 +232,8 @@ enum:
     used: 'Used'
     restored: 'Restored'
   instrument_family:
-    clarinet: 'Clarinets'
-    piano: 'Pianos'
+    pan_flute: 'Pan flutes'
+    bucium: 'Buciums'
   product_sort:
     nouveautes: 'Newest first'
     prix-croissant: 'Price: low to high'
