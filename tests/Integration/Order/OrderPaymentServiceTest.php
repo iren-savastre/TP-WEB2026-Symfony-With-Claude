@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Order;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Enum\OrderTransition;
 use App\Enum\PaymentResult;
@@ -20,6 +21,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\Twig\Mime\BodyRenderer;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
@@ -78,13 +80,14 @@ final class OrderPaymentServiceTest extends KernelTestCase
     /**
      * @param list<array{Product, int}> $lignes
      */
-    private function commandeEnAttente(array $lignes, ?User $client = null, OrderStatus $statut = OrderStatus::PendingPayment): Order
+    private function commandeEnAttente(array $lignes, ?User $client = null, OrderStatus $statut = OrderStatus::PendingPayment, AppLocale $langue = AppLocale::Fr): Order
     {
         $client ??= UserFactory::createOne(['email' => 'julien@example.com', 'firstName' => 'Julien', 'lastName' => 'Martin']);
 
         return OrderFactory::createOne([
             'user' => $client,
             'status' => $statut,
+            'locale' => $langue,
             'shippingAddress' => OrderFactory::address('Julien Martin', '12 rue des Lilas', '69003', 'Lyon', 'Bâtiment B', 'FR'),
             'lines' => $lignes,
         ]);
@@ -167,11 +170,11 @@ final class OrderPaymentServiceTest extends KernelTestCase
      * @param callable(self, Product): void $alterer
      */
     #[DataProvider('ruptures')]
-    public function testUneRuptureAnnuleLaCommandeSansToucherAuStockNiEnvoyerDEmail(callable $alterer): void
+    public function testUneRuptureAnnuleLaCommandeSansToucherAuStockEtEnvoieLEmailAnnuleeDansLaLangueDeLaCommande(callable $alterer): void
     {
         $produit = $this->creerProduit(['priceInCents' => 1000, 'stock' => 5]);
         $autre = $this->creerProduit(['priceInCents' => 500, 'stock' => 4]);
-        $commande = $this->commandeEnAttente([[$produit, 2], [$autre, 1]]);
+        $commande = $this->commandeEnAttente([[$produit, 2], [$autre, 1]], null, OrderStatus::PendingPayment, AppLocale::En);
         $id = $commande->getId();
         $alterer($this, $produit);
         $this->em()->clear();
@@ -184,7 +187,17 @@ final class OrderPaymentServiceTest extends KernelTestCase
         self::assertSame('cancelled', $this->statutEnBase($commande));
         self::assertSame(4, $this->stockEnBase($autre), 'Aucun stock ne doit être décrémenté, même pour les lignes disponibles.');
         self::assertNull($commande->getPaidAt());
-        self::assertSame([], $this->emailsEnFile(), 'Aucun e-mail ne doit être envoyé.');
+
+        // ADR 0011 §2 : la rupture au paiement prévient le client (e-mail « annulée »), jamais de confirmation.
+        $emails = $this->emailsEnFile();
+        self::assertCount(1, $emails, 'Un seul e-mail (« annulée ») doit être en file.');
+        $email = $emails[0];
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+        self::assertSame('en', $email->getLocale(), 'Langue de la commande.');
+        self::assertSame('Cancellation of your order '.$commande->getReference(), $email->getSubject());
+        self::assertSame('julien@example.com', $email->getTo()[0]->getAddress());
+        self::assertSame('emails/order_cancelled.html.twig', $email->getHtmlTemplate());
+        self::assertSame('out_of_stock', $email->getContext()['reason'] ?? null, 'Raison « rupture de stock » transmise au gabarit.');
     }
 
     public function testUneRuptureLaisseLeStockDuProduitConcerneInchange(): void

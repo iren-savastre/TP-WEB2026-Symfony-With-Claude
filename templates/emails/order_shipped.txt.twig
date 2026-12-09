@@ -1,0 +1,18 @@
+{% extends 'emails/_order_status_layout.txt.twig' %}
+
+{% block message -%}
+{{ 'order_shipped.body'|trans({reference: order.reference}, 'emails') }}
+{% endblock %}
+
+{% block details -%}
+{% if address %}
+
+{{ 'order_email.text.shipping_address'|trans({}, 'emails') }}
+{{ address.fullName }}
+{{ address.street }}
+{% if address.streetComplement %}{{ address.streetComplement }}
+{% endif -%}
+{{ address.postalCode }} {{ address.city }}
+{{ address.countryCode|country_label }}
+{% endif -%}
+{% endblock %}

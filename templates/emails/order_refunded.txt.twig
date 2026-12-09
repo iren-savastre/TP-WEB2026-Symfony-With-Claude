@@ -1,0 +1,6 @@
+{% extends 'emails/_order_status_layout.txt.twig' %}
+
+{% block message -%}
+{{ 'order_refunded.body'|trans({reference: order.reference}, 'emails') }}
+{{ 'order_refunded.amount'|trans({amount: order.totalInCents|price}, 'emails') }}
+{% endblock %}

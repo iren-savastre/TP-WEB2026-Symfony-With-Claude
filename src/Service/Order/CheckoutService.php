@@ -8,6 +8,7 @@ use App\Dto\Checkout\CheckoutData;
 use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\AppLocale;
+use App\Enum\CancellationReason;
 use App\Enum\OrderTransition;
 use App\Repository\OrderRepository;
 use App\Repository\ProductRepository;
@@ -100,7 +101,7 @@ class CheckoutService
             // Un seul paiement en attente par client : les précédentes sont annulées (aucun stock réservé).
             // Lecture sous verrou : deux checkouts concurrents du même client sont sérialisés.
             foreach ($this->orderRepository->findPendingPaymentForUser($user, true) as $pending) {
-                $this->transitions->apply($pending, OrderTransition::Cancel);
+                $this->transitions->apply($pending, OrderTransition::Cancel, [CancellationReason::CONTEXT_KEY => CancellationReason::Superseded]);
             }
 
             $this->entityManager->persist($order);

@@ -4,6 +4,10 @@ framework:
 
         transports:
             # https://symfony.com/doc/current/messenger.html#transport-configuration
+            # Invariant (ADR 0011 §4) : les e-mails de commande (SendEmailMessage, routé ci-dessous) passent par ce
+            # transport, Doctrine sur la connexion de l'ORM (MESSENGER_TRANSPORT_DSN=doctrine://default dans .env,
+            # non surchargé par compose.prod.yaml). Le message est donc écrit dans la transaction de la transition :
+            # annulé avec elle, invisible du worker avant le commit. Passer à Redis / AMQP imposerait un envoi après commit.
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 retry_strategy:

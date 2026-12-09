@@ -1,6 +1,8 @@
-# Textes des e-mails (ADR 0008), domaine « emails » au format ICU.
-# Les balises HTML ne figurent que dans les clés suffixées « _html » (rendues avec |raw, paramètres échappés
-# au préalable) ; la version texte utilise les clés sans balises (« text.* » : lignes complètes).
+# Textes des e-mails (ADR 0008, ADR 0011), domaine « emails » au format ICU.
+# Aucune balise HTML dans ce catalogue (CataloguesSansHtmlTest) : le gabarit HTML échappe le texte traduit, puis y
+# insère la mise en forme (référence en gras) ; la version texte utilise les clés « text.* » (lignes complètes).
+# « order_email » : libellés communs aux e-mails de suivi (expédiée, remboursée, annulée) ; « order_confirmation »
+# garde les siens (doublons voulus, ADR 0011 §7).
 
 order_confirmation:
   subject: 'Confirmation de votre commande {reference}'
@@ -22,3 +24,36 @@ order_confirmation:
     delivery_line: 'Livraison : offerte'
     total_line: 'Total TTC : {total}'
     shipping_address: 'Adresse de livraison :'
+
+order_email:
+  greeting: 'Bonjour {name},'
+  table:
+    article: 'Article'
+    unit_price: 'Prix unitaire'
+    quantity: 'Quantité'
+    total: 'Total'
+  total_incl_tax: 'Total TTC'
+  shipping_address: 'Adresse de livraison'
+  team: "L'équipe {shop_name}"
+  disclaimer: "Boutique fictive (démonstrateur technique) : aucun colis n'est réellement expédié et aucun paiement n'est réellement débité ni remboursé."
+  text:
+    item_line: '- {name} : {quantity} x {unit_price} = {line_total}'
+    total_line: 'Total TTC : {total}'
+    shipping_address: 'Adresse de livraison :'
+
+order_shipped:
+  subject: 'Votre commande {reference} a été expédiée'
+  body: 'Nous avons le plaisir de vous informer que votre commande {reference} a été expédiée.'
+
+order_refunded:
+  subject: 'Remboursement de votre commande {reference}'
+  body: 'Votre commande {reference} a été remboursée.'
+  amount: 'Montant remboursé : {amount}'
+
+order_cancelled:
+  subject: 'Annulation de votre commande {reference}'
+  body: 'Votre commande {reference} a été annulée.'
+  reason:
+    out_of_stock: "Un ou plusieurs articles n'étaient plus disponibles au moment de votre paiement."
+    admin: "L'annulation a été effectuée par notre boutique."
+  no_charge: "Aucun montant n'a été débité."

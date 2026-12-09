@@ -225,7 +225,7 @@ final class PaiementFactifTest extends WebTestCase
         self::assertResponseRedirects('/fr/panier', 302);
         self::assertSame('cancelled', $this->statutEnBase($commande));
         self::assertSame(1, $this->stockEnBase($produit), 'Le stock ne doit pas être modifié.');
-        self::assertSame(0, $this->emailsEnFile());
+        self::assertSame(1, $this->emailsEnFile(), 'Un seul e-mail : « annulée » pour rupture de stock (ADR 0011 §2), aucune confirmation.');
         self::assertSame([$produit->getId()->toRfc4122() => 2], $this->lirePanier($client), 'Le panier doit être conservé.');
         $client->followRedirect();
         self::assertSelectorTextContains('.flash-error', 'n\'est plus disponible');

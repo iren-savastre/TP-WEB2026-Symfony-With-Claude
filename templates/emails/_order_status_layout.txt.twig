@@ -1,0 +1,15 @@
+{# Gabarit texte commun des e-mails de suivi de commande (ADR 0011 §6) : voir _order_status_layout.html.twig.
+   order : App\Dto\Email\OrderEmailView (valeurs simples, aucune entité). -#}
+{% set address = order.shippingAddress -%}
+{{ 'order_email.greeting'|trans({name: address ? address.fullName : order.customerEmail}, 'emails') }}
+
+{% block message %}{% endblock %}
+
+{% for item in order.items -%}
+{{ 'order_email.text.item_line'|trans({name: item.productName, quantity: item.quantity, unit_price: item.unitPriceInCents|price, line_total: item.lineTotalInCents|price}, 'emails') }}
+{% endfor -%}
+{{ 'order_email.text.total_line'|trans({total: order.totalInCents|price}, 'emails') }}
+{% block details %}{% endblock %}
+
+{{ 'order_email.team'|trans({shop_name: shopName}, 'emails') }}
+{{ 'order_email.disclaimer'|trans({}, 'emails') }}

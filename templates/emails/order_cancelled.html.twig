@@ -1,0 +1,13 @@
+{% extends 'emails/_order_status_layout.html.twig' %}
+
+{# reason : valeur de CancellationReason, « out_of_stock » ou « admin » (seules raisons notifiées, ADR 0011 §2). #}
+{% block message %}
+<p>{{ ('order_cancelled.body'|trans({reference: '%reference%'}, 'emails')|e)|replace({'%reference%': reference_html})|raw }}</p>
+{% set reason = reason ?? null %}
+{% if reason == 'out_of_stock' %}
+<p>{{ 'order_cancelled.reason.out_of_stock'|trans({}, 'emails') }}</p>
+{% elseif reason == 'admin' %}
+<p>{{ 'order_cancelled.reason.admin'|trans({}, 'emails') }}</p>
+{% endif %}
+<p>{{ 'order_cancelled.no_charge'|trans({}, 'emails') }}</p>
+{% endblock %}

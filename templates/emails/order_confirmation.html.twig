@@ -1,3 +1,5 @@
+{# order : App\Dto\Email\OrderEmailView (valeurs simples, aucune entité : le message est sérialisé en file,
+   audit étape 17, M1) ; montants en centimes formatés par price dans la langue de l'e-mail. -#}
 <h1>{{ 'order_confirmation.heading'|trans({name: order.shippingAddress.fullName}, 'emails') }}</h1>
 {# Aucun HTML dans les catalogues (audit étape 14, B2) : le texte traduit est échappé en entier, puis la
    référence, échappée elle aussi par le bloc set, y est insérée en gras. Un paramètre ajouté plus tard reste

@@ -1,6 +1,8 @@
-# Email texts (ADR 0008), domain « emails » in ICU format.
-# HTML tags appear only in keys suffixed « _html » (rendered with |raw, parameters escaped beforehand);
-# the plain-text version uses the keys without tags (« text.* »: complete lines).
+# Email texts (ADR 0008, ADR 0011), domain « emails » in ICU format.
+# No HTML tags in this catalogue (CataloguesSansHtmlTest): the HTML template escapes the translated text, then inserts
+# the formatting (reference in bold); the plain-text version uses the « text.* » keys (complete lines).
+# « order_email »: labels shared by the follow-up emails (shipped, refunded, cancelled); « order_confirmation »
+# keeps its own (intentional duplicates, ADR 0011 §7).
 
 order_confirmation:
   subject: 'Confirmation of your order {reference}'
@@ -22,3 +24,36 @@ order_confirmation:
     delivery_line: 'Delivery: free'
     total_line: 'Total incl. VAT: {total}'
     shipping_address: 'Delivery address:'
+
+order_email:
+  greeting: 'Hello {name},'
+  table:
+    article: 'Item'
+    unit_price: 'Unit price'
+    quantity: 'Quantity'
+    total: 'Total'
+  total_incl_tax: 'Total incl. VAT'
+  shipping_address: 'Delivery address'
+  team: 'The {shop_name} team'
+  disclaimer: 'Fictitious shop (technical demonstrator): no parcel is actually dispatched and no payment is actually taken or refunded.'
+  text:
+    item_line: '- {name}: {quantity} x {unit_price} = {line_total}'
+    total_line: 'Total incl. VAT: {total}'
+    shipping_address: 'Delivery address:'
+
+order_shipped:
+  subject: 'Your order {reference} has been dispatched'
+  body: 'We are pleased to let you know that your order {reference} has been dispatched.'
+
+order_refunded:
+  subject: 'Refund of your order {reference}'
+  body: 'Your order {reference} has been refunded.'
+  amount: 'Amount refunded: {amount}'
+
+order_cancelled:
+  subject: 'Cancellation of your order {reference}'
+  body: 'Your order {reference} has been cancelled.'
+  reason:
+    out_of_stock: 'One or more items were no longer available at the time of your payment.'
+    admin: 'The cancellation was made by our shop.'
+  no_charge: 'No amount has been charged.'

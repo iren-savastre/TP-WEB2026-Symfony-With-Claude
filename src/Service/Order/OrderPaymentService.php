@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Order;
 
 use App\Entity\Order;
+use App\Enum\CancellationReason;
 use App\Enum\OrderStatus;
 use App\Enum\OrderTransition;
 use App\Enum\PaymentResult;
@@ -49,7 +50,8 @@ class OrderPaymentService
                 return PaymentResult::Paid;
             }
 
-            $this->transitions->apply($order, OrderTransition::Cancel);
+            // Raison transmise au workflow : le client reçoit l'e-mail « annulée » (ADR 0011 §2).
+            $this->transitions->apply($order, OrderTransition::Cancel, [CancellationReason::CONTEXT_KEY => CancellationReason::OutOfStock]);
 
             return PaymentResult::OutOfStock;
         });
@@ -68,7 +70,7 @@ class OrderPaymentService
                 return false;
             }
 
-            $this->transitions->apply($order, OrderTransition::Cancel);
+            $this->transitions->apply($order, OrderTransition::Cancel, [CancellationReason::CONTEXT_KEY => CancellationReason::CustomerAbandoned]);
 
             return true;
         });

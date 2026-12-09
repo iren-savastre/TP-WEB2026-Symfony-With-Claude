@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Order;
 
 use App\Entity\Order;
+use App\Enum\CancellationReason;
 use App\Enum\OrderStatus;
 use App\Enum\OrderTransition;
 use App\Service\Admin\AdminAuditLogger;
@@ -57,7 +58,8 @@ class AdminOrderTransitions
             $statutAvant = $order->getStatus();
 
             try {
-                $this->transitions->apply($order, $transition);
+                // Annulation par la boutique : le client en est prévenu par e-mail (ADR 0011 §2).
+                $this->transitions->apply($order, $transition, OrderTransition::Cancel === $transition ? [CancellationReason::CONTEXT_KEY => CancellationReason::Admin] : []);
             } catch (OrderTransitionException $e) {
                 return $e;
             }

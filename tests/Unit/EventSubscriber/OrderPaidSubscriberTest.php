@@ -8,6 +8,7 @@ use App\Entity\Order;
 use App\Enum\AppLocale;
 use App\EventSubscriber\OrderPaidSubscriber;
 use App\Repository\ProductRepository;
+use App\Service\Order\OrderMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -28,7 +29,7 @@ final class OrderPaidSubscriberTest extends TestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->expects(self::never())->method('refresh');
 
-        $abonne = new OrderPaidSubscriber($repository, $em, $mailer, $this->createStub(TranslatorInterface::class), 'boutique@example.com', 'Boutique');
+        $abonne = new OrderPaidSubscriber($repository, $em, new OrderMailer($mailer, $this->createStub(TranslatorInterface::class), 'boutique@example.com', 'Boutique'));
         $abonne->onPaid(new CompletedEvent(new \stdClass(), new Marking()));
     }
 
@@ -48,7 +49,7 @@ final class OrderPaidSubscriberTest extends TestCase
             $envoye = $message;
         });
 
-        $abonne = new OrderPaidSubscriber($this->createStub(ProductRepository::class), $this->createStub(EntityManagerInterface::class), $mailer, $traducteur, 'boutique@example.com', 'Boutique');
+        $abonne = new OrderPaidSubscriber($this->createStub(ProductRepository::class), $this->createStub(EntityManagerInterface::class), new OrderMailer($mailer, $traducteur, 'boutique@example.com', 'Boutique'));
         $abonne->onPaid(new CompletedEvent($commande, new Marking()));
 
         self::assertInstanceOf(TemplatedEmail::class, $envoye);
@@ -67,7 +68,7 @@ final class OrderPaidSubscriberTest extends TestCase
             $envoye = $message;
         });
 
-        $abonne = new OrderPaidSubscriber($this->createStub(ProductRepository::class), $this->createStub(EntityManagerInterface::class), $mailer, $this->createStub(TranslatorInterface::class), 'boutique@example.com', 'Boutique');
+        $abonne = new OrderPaidSubscriber($this->createStub(ProductRepository::class), $this->createStub(EntityManagerInterface::class), new OrderMailer($mailer, $this->createStub(TranslatorInterface::class), 'boutique@example.com', 'Boutique'));
         $abonne->onPaid(new CompletedEvent($commande, new Marking()));
 
         self::assertInstanceOf(TemplatedEmail::class, $envoye);

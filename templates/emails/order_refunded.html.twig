@@ -1,0 +1,7 @@
+{% extends 'emails/_order_status_layout.html.twig' %}
+
+{% block message %}
+<p>{{ ('order_refunded.body'|trans({reference: '%reference%'}, 'emails')|e)|replace({'%reference%': reference_html})|raw }}</p>
+{# Montant remboursé = total de la commande (remboursement intégral, ADR 0011 §6). #}
+<p><strong>{{ 'order_refunded.amount'|trans({amount: order.totalInCents|price}, 'emails') }}</strong></p>
+{% endblock %}
