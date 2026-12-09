@@ -42,7 +42,7 @@
                         {% endif %}
                     </ul>
                 </nav>
-                <nav class="lang-switcher" aria-label="Langue / Language / Taal">
+                <nav class="lang-switcher" aria-label="Langue / Language / Taal / Limbă">
                     <ul class="nav">
                         {% for l in app_locales() %}
                             <li><a href="{{ locale_url(l.value) }}" hreflang="{{ l.value }}" lang="{{ l.value }}" data-turbo="false"{% if l.value == app.request.locale %} aria-current="true"{% endif %}>{{ l.nativeName }}</a></li>

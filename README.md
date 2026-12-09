@@ -89,9 +89,7 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Public cible** : Passionnés de musique et collectionneurs d'instruments rares, vente de flûtes de Pan, de buciums et de leurs accessoires
 
-**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps mis en dans des langues étrangères :
- anglais, 
- néerlandais
+**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. L'interface du front existe en quatre langues (ADR 0008 et 0010) : français (langue de référence), anglais, néerlandais et roumain (`/ro/…`, prix `1.234,56 €`). Les catalogues sont dans `translations/*.<locale>.yaml`.
 
 **Stack** : Symfony 7.4 LTS --webapp | PHP 8.5 | MariaDB 11.4 | Docker en development | ImportMap | AssetMapper | Symfony UX.
 

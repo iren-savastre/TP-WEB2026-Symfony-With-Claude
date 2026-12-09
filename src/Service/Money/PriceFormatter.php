@@ -15,8 +15,9 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
  * et par LocaleSwitcher (e-mails rendus hors requête).
  *
  * Formats : fr « 1 234,56 € » (espace fine insécable U+202F entre les milliers, insécable U+00A0 avant €),
- * en « €1,234.56 », nl « € 1.234,56 » (espace insécable U+00A0 après €). Montant négatif : signe « - » devant le montant
- * en fr, et devant le chiffre (après le symbole) en en et nl.
+ * en « €1,234.56 », nl « € 1.234,56 » (espace insécable U+00A0 après €), ro « 1.234,56 € » (milliers « . », espace
+ * insécable U+00A0 avant €). Montant négatif : signe « - » devant le montant
+ * en fr et ro, et devant le chiffre (après le symbole) en en et nl.
  */
 final class PriceFormatter implements LocaleAwareInterface
 {
@@ -29,6 +30,7 @@ final class PriceFormatter implements LocaleAwareInterface
         'fr' => ["\u{202F}", ',', '', "\u{00A0}€"],
         'en' => [',', '.', '€', ''],
         'nl' => ['.', ',', "€\u{00A0}", ''],
+        'ro' => ['.', ',', '', "\u{00A0}€"],
     ];
 
     private const string FALLBACK = 'fr';

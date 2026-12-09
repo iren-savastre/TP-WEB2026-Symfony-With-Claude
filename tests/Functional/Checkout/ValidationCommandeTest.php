@@ -204,6 +204,7 @@ final class ValidationCommandeTest extends WebTestCase
         yield 'Luxembourg' => ['LU'];
         yield 'Pays-Bas' => ['NL'];
         yield 'France' => ['FR'];
+        yield 'Roumanie' => ['RO'];
     }
 
     #[DataProvider('paysLivrables')]
@@ -248,6 +249,7 @@ final class ValidationCommandeTest extends WebTestCase
         yield 'nl' => ['nl', AppLocale::Nl];
         yield 'en' => ['en', AppLocale::En];
         yield 'fr' => ['fr', AppLocale::Fr];
+        yield 'ro' => ['ro', AppLocale::Ro];
     }
 
     #[DataProvider('languesDeCommande')]

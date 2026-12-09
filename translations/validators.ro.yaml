@@ -1,0 +1,51 @@
+# Messages des contraintes de validation du front, en roumain (ADR 0008, ADR 0010).
+# Domaine « validators » SANS ICU : les contraintes utilisent {{ limit }}, {{ compared_value }}…
+# Les messages par défaut de Symfony (NotBlank, Length, Country…) viennent des catalogues du framework.
+
+checkout:
+  full_name:
+    not_blank: 'Numele destinatarului este obligatoriu.'
+  street:
+    not_blank: 'Adresa este obligatorie.'
+  postal_code:
+    not_blank: 'Codul poștal este obligatoriu.'
+  city:
+    not_blank: 'Localitatea este obligatorie.'
+  country:
+    not_blank: 'Țara este obligatorie.'
+    not_deliverable: 'Nu livrăm în această țară.'
+
+registration:
+  first_name:
+    not_blank: 'Prenumele este obligatoriu.'
+  last_name:
+    not_blank: 'Numele este obligatoriu.'
+  email:
+    not_blank: 'Adresa de e-mail este obligatorie.'
+    invalid: 'Adresa de e-mail nu este validă.'
+    already_used: 'Există deja un cont cu această adresă de e-mail.'
+  password:
+    not_blank: 'Parola este obligatorie.'
+    too_short: 'Parola trebuie să conțină cel puțin {{ limit }} caractere.'
+    compromised: 'Această parolă a fost compromisă într-o scurgere de date: alegeți alta.'
+    mismatch: 'Cele două parole nu coincid.'
+
+catalog:
+  category:
+    invalid: 'Categorie nevalidă.'
+    name_not_blank: 'Numele este obligatoriu.'
+    name_unique: 'Există deja o categorie cu acest nume.'
+  product:
+    category_required: 'Categoria este obligatorie.'
+    family_required: 'Familia este obligatorie.'
+    name_not_blank: 'Numele este obligatoriu.'
+    description_not_blank: 'Descrierea este obligatorie.'
+    price_positive: 'Prețul trebuie să fie strict pozitiv.'
+    stock_not_negative: 'Stocul nu poate fi negativ.'
+    stock_too_high: 'Stocul nu poate depăși {{ compared_value }}.'
+    year_too_old: 'Anul fabricației trebuie să fie cel puțin {{ compared_value }}.'
+    year_in_future: 'Anul fabricației nu poate fi în viitor.'
+  stock_adjustment:
+    quantity_required: 'Introduceți o cantitate.'
+    not_zero: 'Ajustarea nu poate fi zero.'
+    out_of_range: 'Ajustarea trebuie să fie cuprinsă între {{ min }} și {{ max }}.'

@@ -182,10 +182,11 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agents :** `architecte` (amendement ADR 0008) → `dev-symfony` + `testeur` → `devops` (CI) → `verificateur`
 
-- [ ] `AppLocale::Ro`, `enabled_locales`, `app.locales` ; sélecteur « Română », redirection de `/` selon Accept-Language.
-- [ ] Catalogues `messages`, `validators`, `emails` en roumain ; prix et dates au format roumain ; **relecture des traductions par l'utilisateur**.
-- [ ] Livraison : Roumanie (`RO`) ajoutée aux pays de livraison (FR, BE, LU, NL, RO).
-- [ ] CI : `ro` dans le contrôle des traductions ; parcours de test en `ro` ; test de parité.
+- [x] `AppLocale::Ro`, `enabled_locales`, `app.locales` ; sélecteur « Română », redirection de `/` selon Accept-Language.
+- [x] Catalogues `messages`, `validators`, `emails` en roumain ; prix et dates au format roumain.
+- [ ] **Relecture des traductions roumaines par l'utilisateur** (`var/relecture-ro.md`).
+- [x] Livraison : Roumanie (`RO`) ajoutée aux pays de livraison (FR, BE, LU, NL, RO).
+- [x] CI : `ro` dans le contrôle des traductions ; parcours de test en `ro` ; test de parité.
 
 ## Plus tard
 

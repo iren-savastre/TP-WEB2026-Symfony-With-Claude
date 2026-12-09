@@ -16,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Intl\Countries;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
@@ -35,23 +36,24 @@ final class EmailConfirmationLangueTest extends KernelTestCase
     use ResetDatabase;
 
     /**
-     * @return iterable<string, array{AppLocale, string, string, string, string, string}>
+     * @return iterable<string, array{AppLocale, ?string, ?string, string, string, ?string}> [langue, objet, titre, prix, pays, libellé du total] ; null : texte issu du traducteur (le roumain est en cours de relecture)
      */
     public static function langues(): iterable
     {
         yield 'nl' => [AppLocale::Nl, 'Bevestiging van uw bestelling', 'Bedankt voor uw bestelling, Julien Martin', "€\u{00A0}1.234,56", 'België', 'Totaal incl. btw: '];
         yield 'en' => [AppLocale::En, 'Confirmation of your order', 'Thank you for your order, Julien Martin', '€1,234.56', 'Belgium', 'Total incl. VAT: '];
+        yield 'ro' => [AppLocale::Ro, null, null, "1.234,56\u{00A0}€", Countries::getName('BE', 'ro'), null];
         yield 'fr' => [AppLocale::Fr, 'Confirmation de votre commande', 'Merci pour votre commande, Julien Martin', "1\u{202F}234,56\u{00A0}€", 'Belgique', 'Total TTC : '];
     }
 
     #[DataProvider('langues')]
     public function testLEmailEstRenduDansLaLangueDeLaCommandeMemeSiLaRequeteEstEnFrancais(
         AppLocale $langue,
-        string $objet,
-        string $titre,
+        ?string $objet,
+        ?string $titre,
         string $prix,
         string $pays,
-        string $libelleTotal,
+        ?string $libelleTotal,
     ): void {
         self::bootKernel();
         // Contexte « français » : requête courante et traducteur, comme un client qui aurait changé de langue après le checkout.
@@ -60,6 +62,10 @@ final class EmailConfirmationLangueTest extends KernelTestCase
         self::getContainer()->get(RequestStack::class)->push($requete);
         $traducteur = self::getContainer()->get('translator');
         $traducteur->setLocale('fr');
+        $titre ??= $traducteur->trans('order_confirmation.heading', ['name' => 'Julien Martin'], 'emails', $langue->value);
+        $ligneTotale = null === $libelleTotal
+            ? $traducteur->trans('order_confirmation.text.total_line', ['total' => $prix], 'emails', $langue->value)
+            : $libelleTotal.$prix;
 
         $produit = $this->creerProduit(['name' => 'Clarinette Buffet R13', 'priceInCents' => 123456, 'stock' => 5]);
         $commande = OrderFactory::createOne([
@@ -79,7 +85,10 @@ final class EmailConfirmationLangueTest extends KernelTestCase
         $courriel = $messages[0]->getMessage()->getMessage();
         self::assertInstanceOf(TemplatedEmail::class, $courriel);
         self::assertSame($langue->value, $courriel->getLocale());
-        self::assertSame($objet.' '.$commande->getReference(), $courriel->getSubject());
+        $objetAttendu = null === $objet
+            ? $traducteur->trans('order_confirmation.subject', ['reference' => $commande->getReference()], 'emails', $langue->value)
+            : $objet.' '.$commande->getReference();
+        self::assertSame($objetAttendu, $courriel->getSubject());
 
         // Rendu réel : MessageListener -> BodyRenderer -> LocaleSwitcher::runWithLocale().
         self::getContainer()->get(EventDispatcherInterface::class)
@@ -91,7 +100,7 @@ final class EmailConfirmationLangueTest extends KernelTestCase
         self::assertStringContainsString($prix, $html, 'Prix au format de la langue de la commande.');
         self::assertStringContainsString($pays, $html, 'Pays dans la langue de la commande.');
         self::assertStringContainsString($titre, $texte);
-        self::assertStringContainsString($libelleTotal.$prix, $texte);
+        self::assertStringContainsString($ligneTotale, $texte);
         self::assertStringContainsString($pays, $texte);
 
         self::assertSame('fr', $traducteur->getLocale(), 'La locale du contexte appelant est restaurée après le rendu.');

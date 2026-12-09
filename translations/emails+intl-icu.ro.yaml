@@ -1,0 +1,25 @@
+# Textes des e-mails en roumain (ADR 0008, ADR 0010), domaine « emails » au format ICU.
+# Les balises HTML ne figurent que dans les clés suffixées « _html » (rendues avec |raw, paramètres échappés
+# au préalable) ; la version texte utilise les clés sans balises (« text.* » : lignes complètes).
+
+order_confirmation:
+  subject: 'Confirmarea comenzii dumneavoastră {reference}'
+  heading: 'Vă mulțumim pentru comandă, {name}'
+  payment_received: 'Am primit plata pentru comanda {reference}.'
+  payment_received_html: 'Am primit plata pentru comanda <strong>{reference}</strong>.'
+  table:
+    article: 'Articol'
+    unit_price: 'Preț unitar'
+    quantity: 'Cantitate'
+    total: 'Total'
+  delivery: 'Livrare'
+  delivery_free: 'Gratuită'
+  total_incl_tax: 'Total cu TVA'
+  shipping_address: 'Adresa de livrare'
+  team: 'Echipa {shop_name}'
+  disclaimer: 'Magazin fictiv (demonstrator tehnic): niciun articol nu va fi expediat.'
+  text:
+    item_line: '- {name}: {quantity} x {unit_price} = {line_total}'
+    delivery_line: 'Livrare: gratuită'
+    total_line: 'Total cu TVA: {total}'
+    shipping_address: 'Adresa de livrare:'

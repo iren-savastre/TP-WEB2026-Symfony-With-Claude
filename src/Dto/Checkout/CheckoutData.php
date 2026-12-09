@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class CheckoutData
 {
     /** Pays de livraison proposés (livraison offerte). */
-    public const array DELIVERY_COUNTRIES = ['FR', 'BE', 'LU', 'NL'];
+    public const array DELIVERY_COUNTRIES = ['FR', 'BE', 'LU', 'NL', 'RO'];
 
     #[Assert\NotBlank(message: 'checkout.full_name.not_blank')]
     #[Assert\Length(max: 150)]

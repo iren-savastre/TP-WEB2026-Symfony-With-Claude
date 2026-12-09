@@ -2,7 +2,7 @@
 
 > **Statut : implémenté (étapes 4 et 5, migration `Version20261203103825`) ; règles de cycle de vie complétées à la conception de l'étape 9 (aucune migration).** Rédigé par l'agent `architecte` le 2026-12-03.
 > Classification des produits (§2) : **option B retenue** par l'utilisateur (ADR 0002).
-> Décisions associées : [ADR 0001](decisions/0001-uuid-v7-et-montants-en-centimes.md), [ADR 0002](decisions/0002-classification-des-produits.md), [ADR 0003](decisions/0003-snapshot-de-commande-et-immutabilite.md), [ADR 0004](decisions/0004-statut-de-commande-pilote-par-le-workflow.md), [ADR 0005](decisions/0005-workflow-order-process-et-cycle-de-vie-de-la-commande.md), [ADR 0006](decisions/0006-controle-du-stock-et-concurrence.md), [ADR 0008](decisions/0008-traduction-de-l-interface-et-langue-en-prefixe-d-url.md).
+> Décisions associées : [ADR 0001](decisions/0001-uuid-v7-et-montants-en-centimes.md), [ADR 0002](decisions/0002-classification-des-produits.md), [ADR 0003](decisions/0003-snapshot-de-commande-et-immutabilite.md), [ADR 0004](decisions/0004-statut-de-commande-pilote-par-le-workflow.md), [ADR 0005](decisions/0005-workflow-order-process-et-cycle-de-vie-de-la-commande.md), [ADR 0006](decisions/0006-controle-du-stock-et-concurrence.md), [ADR 0008](decisions/0008-traduction-de-l-interface-et-langue-en-prefixe-d-url.md), [ADR 0010](decisions/0010-langue-roumaine-et-livraison-en-roumanie.md).
 
 Contexte technique : Symfony 7.4, PHP 8.5, Doctrine ORM 3.8 / DBAL 4.6, MariaDB 11.4 (`utf8mb4`). Mapping par attributs (`src/Entity/`), schéma modifié **uniquement par migrations**.
 
@@ -24,7 +24,7 @@ Enums PHP (`src/Enum/`) :
 | Enum | Valeurs (`string`) | Stockage |
 | --- | --- | --- |
 | `App\Enum\OrderStatus` | `cart`, `pending_payment`, `paid`, `shipped`, `cancelled`, `refunded` | `VARCHAR(20)` via `enumType` |
-| `App\Enum\AppLocale` | `fr`, `en`, `nl` | `VARCHAR(5)` via `enumType` (colonne `customer_order.locale`) |
+| `App\Enum\AppLocale` | `fr`, `en`, `nl`, `ro` (ADR 0010) | `VARCHAR(5)` via `enumType` (colonne `customer_order.locale`) ; pas de migration pour `ro` |
 | `App\Enum\InstrumentFamily` *(option B)* | `pan_flute`, `bucium` (ADR 0009 ; remplace `clarinet` / `piano`) | `VARCHAR(20)` via `enumType` |
 | `App\Enum\ProductCondition` | `new`, `used`, `restored` | `VARCHAR(20)` via `enumType` (colonne `item_condition`) |
 
@@ -191,7 +191,7 @@ Index : `idx_product_catalogue (is_active, family)` pour la liste publique ; l'i
 | `id` | `Uuid` | `uuid` (BINARY(16)), PK | non | UUIDv7 ; URL `/mon-compte/commandes/{id}` (accès contrôlé par `OrderVoter`, refus en 404 ; ADR 0005) |
 | `reference` | `string` | `string(16)`, **unique** | non | référence lisible `CMD-XXXXXXXX` (8 caractères base 32 Crockford tirés de `random_bytes()`), générée au constructeur ; **non séquentielle** (ne révèle pas le volume de ventes) |
 | `status` | `OrderStatus` | `string(20)`, `enumType`, indexé | non | initialisé à `OrderStatus::Cart` ; **aucun setter public** (voir §6 et ADR 0004) |
-| `locale` | `AppLocale` | `string(5)`, `enumType`, `options: ['default' => 'fr']` (`NOT NULL DEFAULT 'fr'`) | non | langue de la commande (`fr`, `en`, `nl`), fixée **une fois** par le constructeur `Order::__construct(AppLocale $locale = AppLocale::Fr)` (langue de la requête de checkout), **aucun setter** ; langue des e-mails de la commande (ADR 0008 §7) ; les commandes antérieures valent `fr` |
+| `locale` | `AppLocale` | `string(5)`, `enumType`, `options: ['default' => 'fr']` (`NOT NULL DEFAULT 'fr'`) | non | langue de la commande (`fr`, `en`, `nl`, `ro`), fixée **une fois** par le constructeur `Order::__construct(AppLocale $locale = AppLocale::Fr)` (langue de la requête de checkout), **aucun setter** ; langue des e-mails de la commande (ADR 0008 §7) ; les commandes antérieures valent `fr` |
 | `user` | `?User` | ManyToOne, propriétaire, `JoinColumn(nullable: true, onDelete: 'SET NULL')` | oui | la commande survit à la suppression du compte |
 | `customerEmail` | `string` | `string(180)` | non | copie de l'e-mail au moment de la commande (destinataire de la confirmation) |
 | `shippingAddress` | `?ShippingAddress` | `#[ORM\Embedded(columnPrefix: 'shipping_')]` | oui | `null` tant que la commande est au statut `cart` (colonnes `shipping_*` nullable) ; obligatoire pour la transition `checkout` (garde, ADR 0005) ; adresse **figée** (voir 4.6) |
