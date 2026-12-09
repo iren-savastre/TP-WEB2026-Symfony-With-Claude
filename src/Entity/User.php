@@ -125,6 +125,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
     }
 
+    /**
+     * Le hash du mot de passe n'est jamais sérialisé (session, file Messenger, cache…) : on le remplace par son
+     * empreinte crc32c (audit de sécurité de l'étape 17, M1 ; recommandation de PasswordAuthenticatedUserInterface).
+     * À chaque requête, ContextListener::hasUserChanged() compare cette empreinte à celle du hash relu en base :
+     * changer le mot de passe invalide donc toujours les sessions ouvertes. Pas de __unserialize() : PHP restaure
+     * les propriétés depuis ce tableau (l'utilisateur désérialisé ne porte que l'empreinte).
+     *
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        // Lire le mot de passe d'abord : sur un proxy Doctrine non initialisé, cet accès le charge avant la copie.
+        $passwordFingerprint = hash('crc32c', $this->password);
+        $data = (array) $this;
+        $data["\0".self::class."\0password"] = $passwordFingerprint;
+
+        return $data;
+    }
+
     public function getFirstName(): string
     {
         return $this->firstName;

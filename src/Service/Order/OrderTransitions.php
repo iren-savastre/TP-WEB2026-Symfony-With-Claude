@@ -32,12 +32,15 @@ class OrderTransitions
     }
 
     /**
+     * @param array<string, mixed> $context contexte transmis au workflow, relu par les abonnés via
+     *                                     CompletedEvent::getContext() (ex. [CancellationReason::CONTEXT_KEY => …])
+     *
      * @throws OrderTransitionException si la transition n'est pas possible
      */
-    public function apply(Order $order, OrderTransition $transition): void
+    public function apply(Order $order, OrderTransition $transition, array $context = []): void
     {
         try {
-            $this->workflow->apply($order, $transition->value);
+            $this->workflow->apply($order, $transition->value, $context);
         } catch (NotEnabledTransitionException $e) {
             // Seules les raisons des gardes métier (en français) sont exposées. Le blocage
             // « marquage » de Symfony, en anglais, est remplacé par le message de repli.

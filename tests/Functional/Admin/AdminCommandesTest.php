@@ -65,6 +65,21 @@ final class AdminCommandesTest extends WebTestCase
         $client->request('POST', (string) $formulaire->attr('action'));
     }
 
+    /**
+     * Après le POST de l'action : un seul e-mail mis en file (ADR 0011), au client, en français (langue de la
+     * commande). L'e-mail journalisé par le mailer est la copie rendue avant la mise en file.
+     */
+    private function assertUnSeulEmailAuClient(Order $commande, string $objet, string $extraitHtml): void
+    {
+        self::assertQueuedEmailCount(1, null, 'Un seul e-mail de suivi par action.');
+        $email = self::getMailerMessage();
+        self::assertNotNull($email);
+        self::assertEmailAddressContains($email, 'To', $commande->getCustomerEmail());
+        self::assertEmailHeaderSame($email, 'Subject', $objet);
+        self::assertEmailHtmlBodyContains($email, '<strong>'.$commande->getReference().'</strong>');
+        self::assertEmailHtmlBodyContains($email, $extraitHtml);
+    }
+
     private function jeton(string $url): string
     {
         parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
@@ -143,6 +158,7 @@ final class AdminCommandesTest extends WebTestCase
 
         self::assertResponseRedirects($this->urlDetail($commande));
         self::assertSame('shipped', $this->statutEnBase($commande));
+        $this->assertUnSeulEmailAuClient($commande, 'Votre commande '.$commande->getReference().' a été expédiée', 'Piano droit Yamaha U1');
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'expédiée');
     }
@@ -159,6 +175,7 @@ final class AdminCommandesTest extends WebTestCase
         $this->declencher($client, $commande, 'annuler');
 
         self::assertSame('cancelled', $this->statutEnBase($commande));
+        $this->assertUnSeulEmailAuClient($commande, 'Annulation de votre commande '.$commande->getReference(), "L&#039;annulation a été effectuée par notre boutique.");
     }
 
     public function testRembourserUneCommandeExpediee(): void
@@ -169,6 +186,7 @@ final class AdminCommandesTest extends WebTestCase
         $this->declencher($client, $commande, 'rembourser');
 
         self::assertSame('refunded', $this->statutEnBase($commande));
+        $this->assertUnSeulEmailAuClient($commande, 'Remboursement de votre commande '.$commande->getReference(), "Montant remboursé : 5\u{202F}000,00\u{00A0}€");
     }
 
     public function testAucuneActionSurUneCommandeTerminee(): void
@@ -196,6 +214,7 @@ final class AdminCommandesTest extends WebTestCase
 
         self::assertResponseRedirects($this->urlDetail($commande));
         self::assertSame('paid', $this->statutEnBase($commande));
+        self::assertQueuedEmailCount(0, null, 'Transition refusée : aucun e-mail.');
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'Action refusée');
     }
@@ -208,6 +227,7 @@ final class AdminCommandesTest extends WebTestCase
         $client->request('POST', $this->urlDetail($commande).'/expedier?_token=invalide');
         self::assertResponseRedirects($this->urlDetail($commande));
         self::assertSame('paid', $this->statutEnBase($commande));
+        self::assertQueuedEmailCount(0, null, 'Jeton invalide : aucun e-mail.');
         $client->followRedirect();
         self::assertSelectorTextContains('body', 'Jeton de sécurité invalide');
 

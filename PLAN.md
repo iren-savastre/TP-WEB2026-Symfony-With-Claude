@@ -188,10 +188,22 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] Livraison : Roumanie (`RO`) ajoutée aux pays de livraison (FR, BE, LU, NL, RO).
 - [x] CI : `ro` dans le contrôle des traductions ; parcours de test en `ro` ; test de parité.
 
+## Étape 17 — E-mails au client : commande expédiée, remboursée, annulée
+
+**Agents :** `architecte` → `dev-symfony` + `testeur` → `auditeur-securite` → `verificateur`
+
+- [x] Conception (ADR 0011, accepté) : déclencheurs (événements du workflow `order_process`), envoi asynchrone par Messenger, langue de la commande.
+- [x] E-mails « expédiée », « remboursée », « annulée » (HTML et texte), en fr, en, nl, ro.
+- [x] Tests : un e-mail par transition, dans la langue de la commande ; aucun e-mail pour les autres transitions.
+- [x] Relecture des nouvelles traductions roumaines par l'utilisateur (validées telles quelles).
+- [x] Audit de sécurité : M1 (entité et hash du mot de passe sérialisés dans `messenger_messages`) corrigé par `OrderEmailView` et `User::__serialize()` ; B1 (test d'échappement) ajouté ; contexte d'`OrderMailer` contrôlé à l'exécution.
+
 ## Plus tard
 
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
-- [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
+- [x] Expédition simulée (transition `shipped`) et remboursements (`refunded`) — boutons du back-office depuis l'étape 11 (`AdminOrderTransitions`).
+- [ ] Vérification de l'adresse e-mail à l'inscription (audit étape 17, B2 : relais d'e-mails vers un tiers).
+- [ ] Idées écartées de l'étape 17 (2026-12-09) : remboursement par la passerelle (`PaymentGatewayInterface::refund()`), numéro de suivi et transporteur, remise en stock au remboursement (contraire à l'ADR 0006).
 - [ ] Production.
 
 ---

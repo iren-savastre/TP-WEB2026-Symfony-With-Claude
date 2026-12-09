@@ -1,6 +1,8 @@
-# Textes des e-mails en roumain (ADR 0008, ADR 0010), domaine « emails » au format ICU.
-# Les balises HTML ne figurent que dans les clés suffixées « _html » (rendues avec |raw, paramètres échappés
-# au préalable) ; la version texte utilise les clés sans balises (« text.* » : lignes complètes).
+# Textes des e-mails en roumain (ADR 0008, ADR 0010, ADR 0011), domaine « emails » au format ICU.
+# Aucune balise HTML dans ce catalogue (CataloguesSansHtmlTest) : le gabarit HTML échappe le texte traduit, puis y
+# insère la mise en forme (référence en gras) ; la version texte utilise les clés « text.* » (lignes complètes).
+# « order_email » : libellés communs aux e-mails de suivi (expédiée, remboursée, annulée) ; « order_confirmation »
+# garde les siens (doublons voulus, ADR 0011 §7).
 
 order_confirmation:
   subject: 'Confirmarea comenzii dumneavoastră {reference}'
@@ -22,3 +24,36 @@ order_confirmation:
     delivery_line: 'Livrare: gratuită'
     total_line: 'Total cu TVA: {total}'
     shipping_address: 'Adresa de livrare:'
+
+order_email:
+  greeting: 'Bună ziua, {name},'
+  table:
+    article: 'Articol'
+    unit_price: 'Preț unitar'
+    quantity: 'Cantitate'
+    total: 'Total'
+  total_incl_tax: 'Total cu TVA'
+  shipping_address: 'Adresa de livrare'
+  team: 'Echipa {shop_name}'
+  disclaimer: 'Magazin fictiv (demonstrator tehnic): niciun colet nu este expediat în realitate și nicio plată nu este încasată sau rambursată în realitate.'
+  text:
+    item_line: '- {name}: {quantity} x {unit_price} = {line_total}'
+    total_line: 'Total cu TVA: {total}'
+    shipping_address: 'Adresa de livrare:'
+
+order_shipped:
+  subject: 'Comanda dumneavoastră {reference} a fost expediată'
+  body: 'Avem plăcerea să vă anunțăm că comanda dumneavoastră {reference} a fost expediată.'
+
+order_refunded:
+  subject: 'Rambursarea comenzii dumneavoastră {reference}'
+  body: 'Comanda dumneavoastră {reference} a fost rambursată.'
+  amount: 'Suma rambursată: {amount}'
+
+order_cancelled:
+  subject: 'Anularea comenzii dumneavoastră {reference}'
+  body: 'Comanda dumneavoastră {reference} a fost anulată.'
+  reason:
+    out_of_stock: 'Unul sau mai multe articole nu mai erau disponibile în momentul plății dumneavoastră.'
+    admin: 'Anularea a fost efectuată de magazinul nostru.'
+  no_charge: 'Nu v-a fost debitată nicio sumă.'

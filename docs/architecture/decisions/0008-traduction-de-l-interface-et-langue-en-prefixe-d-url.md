@@ -72,6 +72,7 @@ Composants disponibles sans nouvelle dépendance : `symfony/translation`, `symfo
 - **Pas de langue préférée sur `User`** pour l'instant : aucun e-mail hors commande n'existe. Ajout simple plus tard si besoin (réinitialisation de mot de passe, etc.).
 - `OrderPaidSubscriber` : `TemplatedEmail::locale($order->getLocale()->value)` ; l'objet est traduit par `TranslatorInterface::trans('order_confirmation.subject', […], 'emails', $locale)`. La locale voyage **dans le `TemplatedEmail` sérialisé** (champ `locale` de `SendEmailMessage`) : aucun message Messenger propre. Où que le rendu ait lieu (requête de paiement ou `worker`), `BodyRenderer` l'exécute via `LocaleSwitcher::runWithLocale()` : textes, prix, dates et liens (`/nl/mon-compte/commandes/…`) sont dans la langue de la commande, même si le client a changé de langue entre le checkout et le paiement.
 - Les futurs e-mails liés à la commande (expédition, remboursement) réutiliseront `Order::getLocale()`.
+- **Note (étape 17, ADR 0011 §3 et §8)** : l'e-mail est désormais construit par `OrderMailer` (même locale, même objet, même rendu). Le contexte du `TemplatedEmail` ne contient plus l'entité `Order` mais une vue en valeurs simples `OrderEmailView` : l'e-mail est sérialisé non rendu dans `messenger_messages`, et l'entité y copiait le graphe Doctrine chargé, hash du mot de passe compris (audit de sécurité de l'étape 17, M1). Règle : aucune entité dans le contexte d'un e-mail mis en file.
 
 ### 8. Contrôle des traductions
 

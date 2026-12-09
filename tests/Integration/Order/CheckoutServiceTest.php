@@ -23,6 +23,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -311,6 +314,11 @@ final class CheckoutServiceTest extends KernelTestCase
         self::assertSame(OrderStatus::Paid, $this->em()->find(Order::class, $payee->getId())->getStatus(), 'Une commande payée n\'est pas touchée.');
         self::assertSame(OrderStatus::PendingPayment, $this->em()->find(Order::class, $dUnAutre->getId())->getStatus(), 'La commande d\'un autre client reste intacte.');
         self::assertSame(OrderStatus::PendingPayment, $this->em()->find(Order::class, $nouvelle->getId())->getStatus());
+
+        // ADR 0011 §2 : la commande remplacée (raison Superseded) ne déclenche pas d'e-mail « annulée ».
+        $transport = self::getContainer()->get('messenger.transport.async');
+        \assert($transport instanceof InMemoryTransport);
+        self::assertSame([], array_filter($transport->getSent(), static fn (Envelope $e): bool => $e->getMessage() instanceof SendEmailMessage), 'Aucun e-mail pour une commande remplacée par un nouveau checkout.');
     }
 
     public function testBuildCheckoutDataPreRemplitDepuisLaDerniereAdresse(): void

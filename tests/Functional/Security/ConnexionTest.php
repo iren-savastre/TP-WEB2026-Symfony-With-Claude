@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional\Security;
 
+use App\Entity\User;
 use App\Factory\UserFactory;
+use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -126,6 +129,45 @@ final class ConnexionTest extends WebTestCase
         self::assertSelectorTextContains('[role="alert"]', 'Trop de tentatives');
         $client->request('GET', '/fr/mon-compte');
         self::assertResponseRedirects('/fr/connexion', null, 'Le compte ne doit pas être ouvert malgré le bon mot de passe.');
+    }
+
+    /**
+     * Audit de sécurité de l'étape 17, M1 (b) : la session ne contient que l'empreinte crc32c du hash, et
+     * ContextListener la compare au hash relu en base à chaque requête (la session survit tant qu'il ne change pas).
+     */
+    public function testLaSessionNeContientPasLeHashEtSurvitAuxRequetesSuivantes(): void
+    {
+        $client = $this->client();
+        UserFactory::createOne(['email' => 'marie@example.com', 'plainPassword' => 'un-mot-de-passe-solide']);
+        $this->soumettre($client, 'marie@example.com', 'un-mot-de-passe-solide');
+        self::assertResponseRedirects('/fr', 302);
+
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseIsSuccessful();
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseIsSuccessful('Toujours connecté à la requête suivante (empreinte égale à celle du hash en base).');
+
+        $jeton = $client->getRequest()->getSession()->get('_security_main');
+        self::assertIsString($jeton, 'Précondition : jeton sérialisé en session.');
+        self::assertStringContainsString('marie@example.com', $jeton);
+        self::assertStringNotContainsString('$2y$', $jeton, 'Aucun hash bcrypt en session.');
+    }
+
+    public function testChangerLeMotDePasseEnBaseFermeLesSessionsOuvertes(): void
+    {
+        $client = $this->client();
+        UserFactory::createOne(['email' => 'marie@example.com', 'plainPassword' => 'un-mot-de-passe-solide']);
+        $this->soumettre($client, 'marie@example.com', 'un-mot-de-passe-solide');
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseIsSuccessful();
+
+        $hasheur = self::getContainer()->get(UserPasswordHasherInterface::class);
+        $nouveauHash = $hasheur->hashPassword(new User(), 'un-autre-mot-de-passe');
+        self::getContainer()->get(Connection::class)
+            ->executeStatement('UPDATE `user` SET password = ? WHERE email = ?', [$nouveauHash, 'marie@example.com']);
+
+        $client->request('GET', '/fr/mon-compte');
+        self::assertResponseRedirects('/fr/connexion', null, 'Empreinte différente de celle du nouveau hash : session fermée.');
     }
 
     public function testDeconnexionPostAvecJetonValideVideLaSession(): void

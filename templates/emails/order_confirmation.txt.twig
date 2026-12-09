@@ -1,3 +1,4 @@
+{# order : App\Dto\Email\OrderEmailView (valeurs simples, aucune entité ; voir order_confirmation.html.twig). -#}
 {{ 'order_confirmation.heading'|trans({name: order.shippingAddress.fullName}, 'emails') }}
 
 {{ 'order_confirmation.payment_received'|trans({reference: order.reference}, 'emails') }}

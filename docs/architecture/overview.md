@@ -31,7 +31,8 @@ Les formulaires HTML utilisent `FormType` + DTO mutable (`src/Form/`, `src/Dto/`
 | Workflow `order_process` | `OrderTransitions`, `OrderStatusMarkingStore`, `OrderGuardSubscriber`, `OrderTransition`, `OrderStatus` | Seul écrivain du statut : `OrderStatusMarkingStore` (ADR 0004). Gardes métier en PHP. |
 | Paiement factice | `PaymentGatewayInterface`, `FakePaymentGateway`, `FakePaymentController`, `OrderPaymentService`, `PaymentResult` | Derrière l'interface : migration possible vers Stripe sans toucher aux contrôleurs. Trois issues simulées : succès, échec, abandon. |
 | Post-paiement | `OrderPaidSubscriber` (`workflow.order_process.completed.pay`) | Décrément atomique du stock, puis e-mail de confirmation mis en file. |
-| E-mails et Messenger | `TemplatedEmail` (`emails/order_confirmation`), transport `async` (Doctrine), service `worker` | E-mails asynchrones ; le worker doit être redémarré après modification (`docker compose restart worker`). Échecs : transport `failed`. |
+| Suivi de commande | `OrderStatusEmailSubscriber` (`completed.ship`, `completed.refund`, `completed.cancel`), `CancellationReason` | E-mails « expédiée », « remboursée », « annulée » (rupture de stock et annulation par la boutique seulement), dans la langue de la commande (ADR 0011). |
+| E-mails et Messenger | `OrderMailer` + enum `OrderEmail`, vue `OrderEmailView` (`src/Dto/Email/`), gabarits `emails/order_*` et `emails/_order_status_layout`, transport `async` (Doctrine), service `worker` | E-mails asynchrones, mis en file dans la transaction de la transition (transport Doctrine sur la connexion de l'ORM). **Aucune entité dans le contexte d'un e-mail** : valeurs simples seulement (ADR 0011 §8). Le worker doit être redémarré après modification (`docker compose restart worker`). Échecs : transport `failed`. |
 | Back-office | `/admin` : `DashboardController`, `ProductCrudController`, `CategoryCrudController`, `UserCrudController`, `OrderCrudController`, `AdminOrderTransitions`, `StockAdjuster` | EasyAdmin 5, réservé à `ROLE_ADMIN`. Commandes en lecture seule, avec transitions ship / cancel / refund. Stock ajusté par action relative sous verrou. |
 
 ## Règles clés
@@ -96,6 +97,7 @@ Rédigés par l'agent `architecte`. Dossier : `docs/architecture/decisions/`.
 | 0008 | [Traduction de l'interface (fr, en, nl) et langue en préfixe d'URL](decisions/0008-traduction-de-l-interface-et-langue-en-prefixe-d-url.md) | Accepté (2026-12-09), mis en œuvre à l'étape 14 ; amendé par 0010 |
 | 0009 | [Familles d'instruments : flûte de Pan et bucium](decisions/0009-familles-flute-de-pan-et-bucium.md) | Accepté (2026-12-09), remplace en partie 0002 |
 | 0010 | [Langue roumaine (`ro`) et livraison en Roumanie](decisions/0010-langue-roumaine-et-livraison-en-roumanie.md) | Accepté (2026-12-09), amende 0008 |
+| 0011 | [E-mails de suivi de commande : expédiée, remboursée, annulée](decisions/0011-e-mails-de-suivi-de-commande.md) | Accepté (2026-12-09) |
 
 ## Points ouverts
 

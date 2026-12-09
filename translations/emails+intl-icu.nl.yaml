@@ -1,6 +1,8 @@
-# E-mailteksten (ADR 0008), domein « emails » in ICU-formaat.
-# HTML-tags staan alleen in sleutels met het achtervoegsel « _html » (weergegeven met |raw, parameters vooraf
-# ge-escaped); de tekstversie gebruikt de sleutels zonder tags (« text.* »: volledige regels).
+# E-mailteksten (ADR 0008, ADR 0011), domein « emails » in ICU-formaat.
+# Geen HTML-tags in deze catalogus (CataloguesSansHtmlTest): het HTML-sjabloon escapet de vertaalde tekst en voegt
+# daarna de opmaak toe (referentie vetgedrukt); de tekstversie gebruikt de sleutels « text.* » (volledige regels).
+# « order_email »: gemeenschappelijke labels van de opvolgingsmails (verzonden, terugbetaald, geannuleerd);
+# « order_confirmation » behoudt de zijne (bewuste dubbels, ADR 0011 §7).
 
 order_confirmation:
   subject: 'Bevestiging van uw bestelling {reference}'
@@ -22,3 +24,36 @@ order_confirmation:
     delivery_line: 'Levering: gratis'
     total_line: 'Totaal incl. btw: {total}'
     shipping_address: 'Afleveradres:'
+
+order_email:
+  greeting: 'Beste {name},'
+  table:
+    article: 'Artikel'
+    unit_price: 'Stuksprijs'
+    quantity: 'Aantal'
+    total: 'Totaal'
+  total_incl_tax: 'Totaal incl. btw'
+  shipping_address: 'Afleveradres'
+  team: 'Het team van {shop_name}'
+  disclaimer: 'Fictieve winkel (technische demonstrator): er wordt geen enkel pakket echt verzonden en geen enkele betaling echt afgeschreven of terugbetaald.'
+  text:
+    item_line: '- {name}: {quantity} x {unit_price} = {line_total}'
+    total_line: 'Totaal incl. btw: {total}'
+    shipping_address: 'Afleveradres:'
+
+order_shipped:
+  subject: 'Uw bestelling {reference} is verzonden'
+  body: 'Met genoegen laten wij u weten dat uw bestelling {reference} is verzonden.'
+
+order_refunded:
+  subject: 'Terugbetaling van uw bestelling {reference}'
+  body: 'Uw bestelling {reference} is terugbetaald.'
+  amount: 'Terugbetaald bedrag: {amount}'
+
+order_cancelled:
+  subject: 'Annulering van uw bestelling {reference}'
+  body: 'Uw bestelling {reference} is geannuleerd.'
+  reason:
+    out_of_stock: 'Een of meer artikelen waren niet meer beschikbaar op het moment van uw betaling.'
+    admin: 'De annulering is uitgevoerd door onze winkel.'
+  no_charge: 'Er is geen bedrag afgeschreven.'
