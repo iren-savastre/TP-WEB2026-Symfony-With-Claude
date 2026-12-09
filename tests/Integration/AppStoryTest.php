@@ -41,7 +41,28 @@ final class AppStoryTest extends KernelTestCase
 
         foreach ($this->em()->getRepository(Product::class)->findAll() as $product) {
             self::assertGreaterThan(0, $product->getPriceInCents(), 'Prix invalide pour '.$product->getName());
-            self::assertNotNull($product->getImageFilename(), 'Image manquante pour '.$product->getName());
+        }
+    }
+
+    public function testChaqueProduitADeSaPropreImageVersionneeSaufExceptionsDocumentees(): void
+    {
+        AppStory::load();
+
+        // Aucune photo libre trouvée pour ces produits (voir src/DataFixtures/images/CREDITS.md).
+        $sansPhoto = ['Housse de protection pour piano à queue'];
+        $sources = \dirname(__DIR__, 2).'/src/DataFixtures/images/';
+        $images = [];
+
+        foreach ($this->em()->getRepository(Product::class)->findAll() as $product) {
+            $image = $product->getImageFilename();
+            if (\in_array($product->getName(), $sansPhoto, true)) {
+                self::assertNull($image, 'Produit listé sans photo : '.$product->getName());
+                continue;
+            }
+            self::assertNotNull($image, 'Image manquante pour '.$product->getName());
+            self::assertFileExists($sources.$image, 'Image source non versionnée pour '.$product->getName());
+            self::assertArrayNotHasKey($image, $images, 'Image partagée par « '.$product->getName().' » et « '.($images[$image] ?? '').' ».');
+            $images[$image] = $product->getName();
         }
     }
 

@@ -26,7 +26,7 @@ final class ImagesLiipImagineTest extends WebTestCase
     use PanierSessionTrait;
     use ResetDatabase;
 
-    private const IMAGE = 'clarinette-la.jpg';
+    private const IMAGE = 'clarinette-la-buffet-r13.jpg';
 
     /** Vrai si le test a copié l'image source (public/uploads/ est ignoré par git, donc absent en CI). */
     private bool $imageCopiee = false;
