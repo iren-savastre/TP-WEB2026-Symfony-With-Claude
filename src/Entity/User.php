@@ -19,7 +19,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'user')]
-#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cette adresse e-mail.')]
+#[UniqueEntity(fields: ['email'], message: 'registration.email.already_used')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -27,8 +27,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Uuid $id;
 
     #[ORM\Column(length: 180, unique: true)]
-    #[Assert\NotBlank(message: "L'adresse e-mail est obligatoire.")]
-    #[Assert\Email(message: "L'adresse e-mail n'est pas valide.")]
+    #[Assert\NotBlank(message: 'registration.email.not_blank')]
+    #[Assert\Email(message: 'registration.email.invalid')]
     #[Assert\Length(max: 180)]
     private string $email = '';
 
@@ -41,12 +41,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private string $password = '';
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
+    #[Assert\NotBlank(message: 'registration.first_name.not_blank')]
     #[Assert\Length(max: 100)]
     private string $firstName = '';
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\NotBlank(message: 'registration.last_name.not_blank')]
     #[Assert\Length(max: 100)]
     private string $lastName = '';
 

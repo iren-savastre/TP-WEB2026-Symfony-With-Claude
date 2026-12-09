@@ -33,3 +33,19 @@ registration:
 catalog:
   category:
     invalid: 'Catégorie invalide.'
+    name_not_blank: 'Le nom est obligatoire.'
+    name_unique: 'Une catégorie porte déjà ce nom.'
+  product:
+    category_required: 'La catégorie est obligatoire.'
+    family_required: 'La famille est obligatoire.'
+    name_not_blank: 'Le nom est obligatoire.'
+    description_not_blank: 'La description est obligatoire.'
+    price_positive: 'Le prix doit être strictement positif.'
+    stock_not_negative: 'Le stock ne peut pas être négatif.'
+    stock_too_high: 'Le stock ne peut pas dépasser {{ compared_value }}.'
+    year_too_old: "L'année de fabrication doit être postérieure ou égale à {{ compared_value }}."
+    year_in_future: "L'année de fabrication ne peut pas être dans le futur."
+  stock_adjustment:
+    quantity_required: 'Saisissez une quantité.'
+    not_zero: "L'ajustement ne peut pas être nul."
+    out_of_range: "L'ajustement doit être compris entre {{ min }} et {{ max }}."

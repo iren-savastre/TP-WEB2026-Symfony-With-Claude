@@ -31,3 +31,19 @@ registration:
 catalog:
   category:
     invalid: 'Invalid category.'
+    name_not_blank: 'The name is required.'
+    name_unique: 'A category with this name already exists.'
+  product:
+    category_required: 'The category is required.'
+    family_required: 'The family is required.'
+    name_not_blank: 'The name is required.'
+    description_not_blank: 'The description is required.'
+    price_positive: 'The price must be strictly positive.'
+    stock_not_negative: 'The stock cannot be negative.'
+    stock_too_high: 'The stock cannot exceed {{ compared_value }}.'
+    year_too_old: 'The year of manufacture must be {{ compared_value }} or later.'
+    year_in_future: 'The year of manufacture cannot be in the future.'
+  stock_adjustment:
+    quantity_required: 'Enter a quantity.'
+    not_zero: 'The adjustment cannot be zero.'
+    out_of_range: 'The adjustment must be between {{ min }} and {{ max }}.'

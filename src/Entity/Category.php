@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CategoryRepository::class)]
 #[ORM\Table(name: 'category')]
-#[UniqueEntity(fields: ['name'], message: 'Une catégorie porte déjà ce nom.')]
+#[UniqueEntity(fields: ['name'], message: 'catalog.category.name_unique')]
 class Category
 {
     #[ORM\Id]
@@ -24,7 +24,7 @@ class Category
     private ?int $id = null;
 
     #[ORM\Column(length: 100, unique: true)]
-    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\NotBlank(message: 'catalog.category.name_not_blank')]
     #[Assert\Length(max: 100)]
     private string $name = '';
 

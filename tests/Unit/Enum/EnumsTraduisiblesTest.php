@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Enum;
 
+use App\Enum\AppLocale;
 use App\Enum\InstrumentFamily;
 use App\Enum\OrderStatus;
 use App\Enum\ProductCondition;
@@ -17,40 +18,42 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
  * Les clés dynamiques « enum.<enum>.<valeur> » échappent à l'extraction : ce test garantit que chaque cas
- * des enums affichées a sa traduction dans le catalogue français de référence (ADR 0008, §8).
+ * des enums affichées a sa traduction dans les catalogues français, anglais et néerlandais (ADR 0008, §8).
  */
 final class EnumsTraduisiblesTest extends TestCase
 {
     private const CATALOGUE_FR = __DIR__.'/../../../translations/messages+intl-icu.fr.yaml';
 
     /**
-     * @return iterable<string, array{class-string<\BackedEnum&TranslatableInterface>, string}>
+     * @return iterable<string, array{class-string<\BackedEnum&TranslatableInterface>, string, string}>
      */
     public static function enums(): iterable
     {
-        yield 'OrderStatus' => [OrderStatus::class, 'order_status'];
-        yield 'ProductCondition' => [ProductCondition::class, 'product_condition'];
-        yield 'InstrumentFamily' => [InstrumentFamily::class, 'instrument_family'];
-        yield 'ProductSort' => [ProductSort::class, 'product_sort'];
+        foreach (AppLocale::values() as $locale) {
+            yield "OrderStatus $locale" => [OrderStatus::class, 'order_status', $locale];
+            yield "ProductCondition $locale" => [ProductCondition::class, 'product_condition', $locale];
+            yield "InstrumentFamily $locale" => [InstrumentFamily::class, 'instrument_family', $locale];
+            yield "ProductSort $locale" => [ProductSort::class, 'product_sort', $locale];
+        }
     }
 
     /**
      * @param class-string<\BackedEnum&TranslatableInterface> $enum
      */
     #[DataProvider('enums')]
-    public function testChaqueCasADonneUneCleDansLeCatalogueFrancais(string $enum, string $segment): void
+    public function testChaqueCasADonneUneCleDansChaqueCatalogue(string $enum, string $segment, string $locale): void
     {
-        $catalogue = Yaml::parseFile(self::CATALOGUE_FR);
+        $catalogue = Yaml::parseFile(__DIR__.'/../../../translations/messages+intl-icu.'.$locale.'.yaml');
         self::assertIsArray($catalogue);
         $cles = $catalogue['enum'][$segment] ?? null;
-        self::assertIsArray($cles, "La section enum.$segment est absente du catalogue français.");
+        self::assertIsArray($cles, "La section enum.$segment est absente du catalogue $locale.");
 
         $valeurs = array_map(static fn (\BackedEnum $cas): string => (string) $cas->value, $enum::cases());
         foreach ($valeurs as $valeur) {
-            self::assertArrayHasKey($valeur, $cles, "Clé enum.$segment.$valeur manquante.");
+            self::assertArrayHasKey($valeur, $cles, "Clé enum.$segment.$valeur manquante ($locale).");
             self::assertNotSame('', trim((string) $cles[$valeur]));
         }
-        self::assertEqualsCanonicalizing($valeurs, array_keys($cles), "enum.$segment contient des clés qui ne correspondent à aucun cas.");
+        self::assertEqualsCanonicalizing($valeurs, array_keys($cles), "enum.$segment ($locale) contient des clés qui ne correspondent à aucun cas.");
     }
 
     public function testLeLibelleFrancaisDesStatutsEstInchange(): void

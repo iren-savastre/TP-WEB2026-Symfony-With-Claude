@@ -31,3 +31,19 @@ registration:
 catalog:
   category:
     invalid: 'Ongeldige categorie.'
+    name_not_blank: 'De naam is verplicht.'
+    name_unique: 'Er bestaat al een categorie met deze naam.'
+  product:
+    category_required: 'De categorie is verplicht.'
+    family_required: 'De familie is verplicht.'
+    name_not_blank: 'De naam is verplicht.'
+    description_not_blank: 'De beschrijving is verplicht.'
+    price_positive: 'De prijs moet strikt positief zijn.'
+    stock_not_negative: 'De voorraad mag niet negatief zijn.'
+    stock_too_high: 'De voorraad mag niet hoger zijn dan {{ compared_value }}.'
+    year_too_old: 'Het bouwjaar moet {{ compared_value }} of later zijn.'
+    year_in_future: 'Het bouwjaar mag niet in de toekomst liggen.'
+  stock_adjustment:
+    quantity_required: 'Geef een hoeveelheid op.'
+    not_zero: 'De aanpassing mag niet nul zijn.'
+    out_of_range: 'De aanpassing moet tussen {{ min }} en {{ max }} liggen.'
