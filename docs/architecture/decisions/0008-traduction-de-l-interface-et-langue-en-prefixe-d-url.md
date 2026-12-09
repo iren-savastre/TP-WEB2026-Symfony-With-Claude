@@ -1,6 +1,6 @@
 # 0008 — Traduction de l'interface (fr, en, nl) et langue en préfixe d'URL
 
-- **Statut :** Proposé le 2026-12-07 (étape 14, branche `feature/14-traductions`)
+- **Statut :** Proposé le 2026-12-07 (étape 14, branche `feature/14-traductions`). **Amendé par l'ADR 0010** (2026-12-09) : ajout du roumain `ro` (pluriels `few`, diacritiques à virgule, format des prix et des dates) et précision sur la portée de `debug:translation --only-missing` (§8) ; le reste de la décision est inchangé.
 - **Date :** 2026-12-07
 - **Auteur :** agent `architecte`
 

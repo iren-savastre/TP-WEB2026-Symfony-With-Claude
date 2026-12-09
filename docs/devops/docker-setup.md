@@ -150,10 +150,10 @@ Fichier : `.github/workflows/ci.yml`, déclenché sur chaque `push` et `pull_req
 
 La CI ne déploie rien.
 
-### Contrôle des traductions (étape 14, ADR 0008 §8)
+### Contrôle des traductions (étape 14, ADR 0008 §8 ; `ro` ajouté à l'étape 16, ADR 0010)
 
 Étape « Contrôle des traductions », juste après les lint :
 - `lint:translations` : syntaxe des catalogues (ICU comprise), toutes langues.
-- `debug:translation <en|nl> --domain=<messages|validators|emails> --only-missing`, pour chaque langue et chaque domaine du projet. La commande sort en **code 65** si un message utilisé dans le code ou les gabarits n'existe dans aucun catalogue (fautes de frappe, clé oubliée) ; l'étape échoue alors. Le repli sur le français (`fallbacks: [fr]`) fait qu'une clé absente seulement en `en` ou `nl` n'est **pas** signalée : ce cas est couvert par le test PHPUnit `tests/Unit/Traductions/PariteCataloguesTest.php` (mêmes clés, aucune valeur vide, mêmes paramètres ICU / `{{ param }}` en fr, en et nl), complété par `EnumsTraduisiblesTest` (clés dynamiques des enums) et `LanguesDeclareesTest` (`AppLocale` = `framework.enabled_locales` = `app.locales`).
+- `debug:translation <en|nl|ro> --domain=<messages|validators|emails> --only-missing`, pour chaque langue (boucle `for locale in en nl ro` dans `.github/workflows/ci.yml`) et chaque domaine du projet. La commande sort en **code 65** si un message utilisé dans le code ou les gabarits n'existe dans aucun catalogue (fautes de frappe, clé oubliée) ; l'étape échoue alors. Le repli sur le français (`fallbacks: [fr]`) fait qu'une clé absente seulement en `en`, `nl` ou `ro` n'est **pas** signalée : ce cas est couvert par le test PHPUnit `tests/Unit/Traductions/PariteCataloguesTest.php` (mêmes clés, aucune valeur vide, mêmes paramètres ICU / `{{ param }}` en fr, en, nl et ro), complété par `EnumsTraduisiblesTest` (clés dynamiques des enums) et `LanguesDeclareesTest` (`AppLocale` = `framework.enabled_locales` = `app.locales`).
 - La commande est **limitée aux domaines du projet** : sans `--domain`, elle remonte 8 messages du domaine `_undefined` (`download`, `paginator.*`) issus des gabarits d'EasyAdmin (pagination du back-office), traduits par le bundle lui-même (`EasyAdminBundle`) et affichés en français. Ils ne sont pas à traduire dans `translations/`.
 - Reproduire en local : `docker compose exec php php bin/console debug:translation en --domain=validators --only-missing; echo $?`. Ne jamais lancer `translation:extract --force` sur les fichiers maintenus à la main.

@@ -95,6 +95,7 @@ Rédigés par l'agent `architecte`. Dossier : `docs/architecture/decisions/`.
 | 0007 | [Formulaires HTML : FormType et DTO mutable](decisions/0007-formulaires-html-formtype-et-dto-mutable.md) | Accepté (2026-12-03) |
 | 0008 | [Traduction de l'interface (fr, en, nl) et langue en préfixe d'URL](decisions/0008-traduction-de-l-interface-et-langue-en-prefixe-d-url.md) | Proposé (2026-12-07), mis en œuvre à l'étape 14 |
 | 0009 | [Familles d'instruments : flûte de Pan et bucium](decisions/0009-familles-flute-de-pan-et-bucium.md) | Proposé (2026-12-09), remplace en partie 0002 |
+| 0010 | [Langue roumaine (`ro`) et livraison en Roumanie](decisions/0010-langue-roumaine-et-livraison-en-roumanie.md) | Proposé (2026-12-09), amende 0008 |
 
 ## Points ouverts
 
