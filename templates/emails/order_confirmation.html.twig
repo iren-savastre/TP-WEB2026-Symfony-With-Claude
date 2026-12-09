@@ -1,5 +1,9 @@
 <h1>{{ 'order_confirmation.heading'|trans({name: order.shippingAddress.fullName}, 'emails') }}</h1>
-<p>{{ 'order_confirmation.payment_received_html'|trans({reference: order.reference|e}, 'emails')|raw }}</p>
+{# Aucun HTML dans les catalogues (audit étape 14, B2) : le texte traduit est échappé en entier, puis la
+   référence, échappée elle aussi par le bloc set, y est insérée en gras. Un paramètre ajouté plus tard reste
+   donc échappé, même si on oublie |e. #}
+{% set reference_html %}<strong>{{ order.reference }}</strong>{% endset %}
+<p>{{ ('order_confirmation.payment_received'|trans({reference: '%reference%'}, 'emails')|e)|replace({'%reference%': reference_html})|raw }}</p>
 
 <table cellpadding="6" cellspacing="0" border="1" style="border-collapse: collapse;">
     <thead>

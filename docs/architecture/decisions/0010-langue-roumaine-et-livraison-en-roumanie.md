@@ -1,6 +1,6 @@
 # 0010 — Langue roumaine (`ro`) et livraison en Roumanie (amende l'ADR 0008)
 
-- **Statut :** Proposé le 2026-12-09 (étape 16, branche `feature/16-roumain`). L'ajout du roumain, la livraison en Roumanie et la relecture des traductions par l'utilisateur sont des choix de l'utilisateur du 2026-12-09 ; les points du §5 restent à trancher par lui.
+- **Statut :** **Accepté le 2026-12-09** (proposé le 2026-12-09 ; étape 16, branche `feature/16-roumain`, mis en œuvre et fusionné dans `main` par la PR n° 6). L'ajout du roumain, la livraison en Roumanie et la relecture des traductions par l'utilisateur sont des choix de l'utilisateur du 2026-12-09 ; les points du §5 ont été tranchés par lui (§5, « Choix de l'utilisateur »).
 - **Date :** 2026-12-09
 - **Auteur :** agent `architecte`
 - **Amende :** ADR 0008 (liste des langues, formats, contrôle des traductions) ; la décision de l'étape 9 sur les pays de livraison (`.claude/MEMORY.md`).
@@ -106,6 +106,17 @@ Noms par `Countries::getName($code, 'ro')` (filtre `country_label`, `CountryType
 4. Noms et descriptions des produits et catégories : la règle « interface seule » (0008) est **maintenue** ; une traduction du contenu (champs par langue, Gedmo/Translatable…) serait une autre étape, avec migration.
 5. Validation du code postal par pays (FR 5 chiffres, BE / LU 4, NL `1234 AB`, RO 6) : non ajoutée ; possible plus tard.
 6. Données de démo : une commande payée en `ro`, livrée en Roumanie, pour un client fictif supplémentaire (recommandé), ou aucune.
+
+**Choix de l'utilisateur (2026-12-09)** :
+
+1. Prix : **`1.234,56 €`** (symbole €, pas `EUR`).
+2. Registre : **vouvoiement** (*dumneavoastră*).
+3. Date : **« 08.12.2026, ora 14:43 »**.
+4. Règle « interface seule » de l'ADR 0008 **maintenue** (noms et descriptions des produits et catégories en français).
+5. **Pas de validation** du code postal par pays.
+6. Un **client de démo roumain**, avec une commande payée en `ro` livrée à București.
+
+En outre, les traductions roumaines ont été **relues et validées telles quelles par l'utilisateur le 2026-12-09**.
 
 ## 6. Alternatives écartées
 

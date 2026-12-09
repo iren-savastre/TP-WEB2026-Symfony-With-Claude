@@ -96,6 +96,8 @@ final class ParcoursLanguesTest extends WebTestCase
     {
         yield 'en' => ['en', 'The first name is required.', 'The email address is not valid.', 'An account already exists with this email address.'];
         yield 'nl' => ['nl', 'De voornaam is verplicht.', 'Het e-mailadres is niet geldig.', 'Er bestaat al een account met dit e-mailadres.'];
+        // Textes roumains validés par l'utilisateur le 2026-12-09 (étape 16).
+        yield 'ro' => ['ro', 'Prenumele este obligatoriu.', 'Adresa de e-mail nu este validă.', 'Există deja un cont cu această adresă de e-mail.'];
     }
 
     #[DataProvider('erreursInscription')]
@@ -132,6 +134,7 @@ final class ParcoursLanguesTest extends WebTestCase
     {
         yield 'en' => ['en', 'The address is required.', 'The town or city is required.', 'has been recorded', 'Payment accepted'];
         yield 'nl' => ['nl', 'Het adres is verplicht.', 'De plaats is verplicht.', 'is geregistreerd', 'Betaling geaccepteerd'];
+        yield 'ro' => ['ro', 'Adresa este obligatorie.', 'Localitatea este obligatorie.', 'a fost înregistrată', 'Plată acceptată'];
     }
 
     #[DataProvider('parcoursDeCommande')]
@@ -197,7 +200,7 @@ final class ParcoursLanguesTest extends WebTestCase
 
     private function texte(string $langue, string $cle): string
     {
-        return ['en' => ['strong' => 'Simulation — no real payment.'], 'nl' => ['strong' => 'Simulatie — geen echte betaling.']][$langue][$cle];
+        return ['en' => ['strong' => 'Simulation — no real payment.'], 'nl' => ['strong' => 'Simulatie — geen echte betaling.'], 'ro' => ['strong' => 'Simulare — nicio plată reală.']][$langue][$cle];
     }
 
     private function em(): EntityManagerInterface
