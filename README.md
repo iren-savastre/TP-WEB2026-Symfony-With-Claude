@@ -33,6 +33,12 @@ Recharger les fixtures (**vide la base de dev**) :
 docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
 ```
 
+Après une mise à jour depuis une version antérieure à l'étape 15 (ADR 0009), **rechargez les fixtures** : sinon le catalogue répond en erreur 500, car la base contient encore les anciennes valeurs `clarinet` / `piano`, que l'enum ne reconnaît plus.
+
+```bash
+docker compose exec php php bin/console doctrine:fixtures:load -n
+```
+
 > Comptes de développement uniquement : ne jamais charger ces fixtures en préproduction ni en production.
 
 ### Commandes disponibles
@@ -50,9 +56,13 @@ alias uphp='docker compose exec php bash'
 
 ## Projet instruments de musique
 
-Choix de la famille ou des sortes d'instruments :
+Choix de la famille ou des sortes d'instruments (étape 15, [ADR 0009](docs/architecture/decisions/0009-familles-flute-de-pan-et-bucium.md), 2026-12-09) :
 
-Les Clarinette et Piano
+- **Flûtes de Pan** : nai roumain, flûtes andines (siku, antara, zampoña), rondador, syrinx.
+- **Buciums** : trompes de berger roumaines (bucium, tulnic, trâmbiță).
+- Accessoires et entretien, communs aux deux familles. Boutique : « Souffle des Carpates » (`app.shop_name` dans `config/services.yaml`).
+
+Historique : ~~Les Clarinette et Piano~~ (choix de l'étape 0, remplacé à l'étape 15).
 
 ## Documentation technique
 
@@ -74,10 +84,10 @@ Les Clarinette et Piano
 
 # E-Commerce Sandbox (Symfony 7.4 LTS)
 
-**Objectif** : Présentation d'une famille d'instruments de musique Les Clarinette et Piano Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
+**Objectif** : Présentation de deux familles d'instruments de musique (flûtes de Pan et buciums). Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-**Public cible** : Passionnés de musique et collectionneurs d'instruments rares, vente de matériel pour Clarinette et  Piano
+**Public cible** : Passionnés de musique et collectionneurs d'instruments rares, vente de flûtes de Pan, de buciums et de leurs accessoires
 
 **Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps mis en dans des langues étrangères :
  anglais, 

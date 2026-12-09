@@ -58,7 +58,7 @@ Composants disponibles sans nouvelle dépendance : `symfony/translation`, `symfo
 - **Enums affichées** (`OrderStatus`, `ProductCondition`, `InstrumentFamily`, `ProductSort`) : implémentent `Symfony\Contracts\Translation\TranslatableInterface` (clé `enum.<enum>.<valeur>`) ; les méthodes `label()` sont **supprimées** (une seule source de vérité) et leurs usages (EasyAdmin, `OrderTransitions`) passent par le traducteur (locale `fr` sous `/admin`).
 - **Flash du front** : `TranslatableMessage` (clé + paramètres), affichés par `{{ message|trans }}`. Les exceptions métier dont le message est montré au client exposent une clé et des paramètres ; le contrôleur construit le `TranslatableMessage` (une exception n'est jamais stockée en session). Les flash du back-office restent des chaînes françaises.
 - Formulaires : libellés en clés (`label: 'checkout.field.city'`) ; noms de pays de `CheckoutType` dans la langue de la requête (`choice_translation_locale` supprimé).
-- Les URL et leurs paramètres ne sont pas traduits (`?famille=piano`, `?tri=prix-croissant`).
+- Les URL et leurs paramètres ne sont pas traduits (`?famille=bucium`, `?tri=prix-croissant`).
 
 ### 6. Formats localisés
 

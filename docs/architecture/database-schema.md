@@ -13,7 +13,7 @@ Contexte technique : Symfony 7.4, PHP 8.5, Doctrine ORM 3.8 / DBAL 4.6, MariaDB 
 | Entité | Table | Clé primaire | Rôle |
 | --- | --- | --- | --- |
 | `User` | `user` | UUIDv7 | Compte client ou administrateur (étape 7). |
-| `Category` | `category` | `int` auto-incrémenté | Type d'article (Instruments, Anches et becs, Partitions…). |
+| `Category` | `category` | `int` auto-incrémenté | Type d'article (Nais roumains, Buciums, Accessoires et entretien…). |
 | `Product` | `product` | UUIDv7 | Article du catalogue (instrument ou matériel). |
 | `Order` | `customer_order` | UUIDv7 | Commande, pilotée par le workflow `order_process`. |
 | `OrderItem` | `order_item` | `int` auto-incrémenté | Ligne de commande **figée** (snapshot). |
@@ -25,7 +25,7 @@ Enums PHP (`src/Enum/`) :
 | --- | --- | --- |
 | `App\Enum\OrderStatus` | `cart`, `pending_payment`, `paid`, `shipped`, `cancelled`, `refunded` | `VARCHAR(20)` via `enumType` |
 | `App\Enum\AppLocale` | `fr`, `en`, `nl` | `VARCHAR(5)` via `enumType` (colonne `customer_order.locale`) |
-| `App\Enum\InstrumentFamily` *(option B)* | `clarinet`, `piano` | `VARCHAR(20)` via `enumType` |
+| `App\Enum\InstrumentFamily` *(option B)* | `pan_flute`, `bucium` (ADR 0009 ; remplace `clarinet` / `piano`) | `VARCHAR(20)` via `enumType` |
 | `App\Enum\ProductCondition` | `new`, `used`, `restored` | `VARCHAR(20)` via `enumType` (colonne `item_condition`) |
 
 Pourquoi `Category` et `OrderItem` gardent un identifiant entier : ils n'apparaissent jamais par leur identifiant dans une URL publique (la catégorie est adressée par son `slug`, la ligne de commande n'est vue qu'à travers sa commande). La règle UUIDv7 de `CLAUDE.md` §4.1 vise `Product`, `Order` et `User`.
@@ -34,7 +34,9 @@ Pourquoi `customer_order` : `ORDER` est un mot réservé SQL ; nommer la table `
 
 ---
 
-## 2. Classification des produits (à trancher)
+## 2. Classification des produits
+
+Option B retenue (ADR 0002). Ses valeurs d'enum ont été amendées par l'ADR 0009 (étape 15) : `pan_flute` et `bucium` remplacent `clarinet` et `piano`. Aucune migration : la colonne reste `VARCHAR(20)`. Le tableau ci-dessous garde les options de l'étape 4 ; ses exemples (clarinettes, pianos) sont historiques, les catégories actuelles sont dans `src/Story/AppStory.php`.
 
 | Option | Modèle | Ce qui change dans ce schéma |
 | --- | --- | --- |

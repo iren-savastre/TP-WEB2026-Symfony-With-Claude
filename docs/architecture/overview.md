@@ -1,6 +1,6 @@
 # Vue d'ensemble de l'architecture
 
-Plateforme e-commerce factice (démonstrateur technique) sur **Symfony 7.4 LTS**, PHP 8.5, MariaDB 11.4, Docker en développement. Le domaine est celui des **clarinettes et pianos**, instruments et matériel (anches, becs, housses, partitions...), vendus à des passionnés et collectionneurs d'instruments rares.
+Plateforme e-commerce factice (démonstrateur technique) sur **Symfony 7.4 LTS**, PHP 8.5, MariaDB 11.4, Docker en développement. Le domaine est celui des **flûtes de Pan et des buciums** (boutique « Souffle des Carpates ») : nais roumains, flûtes andines, buciums et trompes des Carpates, avec leurs accessoires et produits d'entretien, vendus à des passionnés et collectionneurs d'instruments rares. Ce domaine a remplacé celui de l'étape 0 (clarinettes et pianos) à l'étape 15 (ADR 0009).
 
 Règles et contexte : `CLAUDE.md` (§4 et §5). Modèle de données : `docs/architecture/database-schema.md`. Infrastructure : `docs/devops/docker-setup.md`. Décisions : `docs/architecture/decisions/`.
 
@@ -87,12 +87,14 @@ Rédigés par l'agent `architecte`. Dossier : `docs/architecture/decisions/`.
 | N° | Titre | Statut |
 |---|---|---|
 | 0001 | [Identifiants UUIDv7 et montants en centimes entiers](decisions/0001-uuid-v7-et-montants-en-centimes.md) | Accepté (2026-12-03) |
-| 0002 | [Classification des produits](decisions/0002-classification-des-produits.md) | Accepté (2026-12-03), option B : enum `InstrumentFamily` + `Category` plate |
+| 0002 | [Classification des produits](decisions/0002-classification-des-produits.md) | Accepté (2026-12-03), option B : enum `InstrumentFamily` + `Category` plate ; valeurs amendées par 0009 |
 | 0003 | [Snapshot de commande et immutabilité](decisions/0003-snapshot-de-commande-et-immutabilite.md) | Accepté (2026-12-03) |
 | 0004 | [Statut de commande piloté par le workflow](decisions/0004-statut-de-commande-pilote-par-le-workflow.md) | Accepté (2026-12-03), révisé à l'étape 9 |
 | 0005 | [Workflow `order_process` et cycle de vie de la commande](decisions/0005-workflow-order-process-et-cycle-de-vie-de-la-commande.md) | Accepté (2026-12-03) |
 | 0006 | [Contrôle du stock et concurrence](decisions/0006-controle-du-stock-et-concurrence.md) | Accepté (2026-12-03) |
 | 0007 | [Formulaires HTML : FormType et DTO mutable](decisions/0007-formulaires-html-formtype-et-dto-mutable.md) | Accepté (2026-12-03) |
+| 0008 | [Traduction de l'interface (fr, en, nl) et langue en préfixe d'URL](decisions/0008-traduction-de-l-interface-et-langue-en-prefixe-d-url.md) | Proposé (2026-12-07), mis en œuvre à l'étape 14 |
+| 0009 | [Familles d'instruments : flûte de Pan et bucium](decisions/0009-familles-flute-de-pan-et-bucium.md) | Proposé (2026-12-09), remplace en partie 0002 |
 
 ## Points ouverts
 

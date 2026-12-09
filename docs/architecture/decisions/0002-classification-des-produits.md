@@ -1,6 +1,6 @@
 # 0002 — Classification des produits
 
-- **Statut :** Accepté le 2026-12-03 — **option B** retenue par l'utilisateur (enum `InstrumentFamily` + entité `Category` plate)
+- **Statut :** Accepté le 2026-12-03 — **option B** retenue par l'utilisateur (enum `InstrumentFamily` + entité `Category` plate). **Amendé par l'ADR 0009** (2026-12-09) : les familles `clarinet` / `piano` sont remplacées par `pan_flute` / `bucium` ; la structure (option B) reste en vigueur.
 - **Date :** 2026-12-03
 - **Auteur :** agent `architecte`
 
