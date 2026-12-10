@@ -41,7 +41,7 @@ Après une mise à jour depuis une version antérieure à l'étape 15 (ADR 0009)
 docker compose exec php php bin/console doctrine:fixtures:load -n
 ```
 
-> Comptes de développement uniquement : ne jamais charger ces fixtures en préproduction ni en production.
+> Comptes de démonstration : en préproduction, ils se chargent avec la procédure de [`vps-preprod.md`](docs/devops/vps-preprod.md) (§ 7), qui fait aussi changer le mot de passe de l'administrateur, car `password` est public. Ne jamais les charger en production.
 
 ### Commandes disponibles
 
@@ -70,6 +70,8 @@ Historique : ~~Les Clarinette et Piano~~ (choix de l'étape 0, remplacé à l'é
 
 - [Vue d'ensemble de l'architecture](docs/architecture/overview.md)
 - [Stack Docker de développement](docs/devops/docker-setup.md)
+- [Intégration continue (GitHub Actions)](docs/devops/github-actions.md)
+- [Déploiement de la préproduction sur un VPS](docs/devops/vps-preprod.md)
 
 ## Liste des commandes claudes
 
@@ -106,5 +108,5 @@ En `WSL` sous Windows 11, utilisation d'images Docker
 - **Gestion des Images :** `VichUploaderBundle` + `LiipImagineBundle` pour la génération de miniatures, stockées dans `public/uploads/products/`.
 - **Back-office :** `EasyAdminBundle` 5.
 
-**Environnements** : dev (Docker local) → préproduction (GitHub CI) | La production se fera dans un second temps.
+**Environnements** : dev (Docker local) → préproduction (VPS, déployée à la main ; contrôles par GitHub Actions) | La production se fera dans un second temps.
 

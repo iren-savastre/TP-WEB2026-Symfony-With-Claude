@@ -143,6 +143,8 @@ docker build -f docker/php/Dockerfile --target prod -t ecommerce-preprod-php .
 
 ## Intégration continue (GitHub Actions)
 
+Description complète, reproduction en local et lecture d'un échec : [github-actions.md](github-actions.md).
+
 Fichier : `.github/workflows/ci.yml`, déclenché sur chaque `push` et `pull_request`. Les actions sont épinglées par SHA de commit.
 
 - Job `tests` : `shivammathur/setup-php` (PHP 8.5, extensions `intl`, `pdo_mysql`, `gd`, `zip`, `opcache`...), service MariaDB 11.4, cache Composer, puis `composer validate --strict --no-check-publish`, `composer install`, `lint:container`, `lint:twig templates/`, `lint:yaml config/ translations/`, contrôle des traductions (étape 14, voir ci-dessous), création de la base `app_test` (suffixe `_test` ajouté par Doctrine en env `test`), `doctrine:migrations:migrate`, `doctrine:schema:validate`, `cache:warmup` (env test, requis par PHPStan : `containerXmlPath`), `vendor/bin/phpstan analyse`, `bin/phpunit`. `DATABASE_URL` est fournie en variable d'environnement du job (identifiants jetables de la base éphémère).
