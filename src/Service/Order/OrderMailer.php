@@ -23,6 +23,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Le message est mis en file NON rendu et sérialisé dans `messenger_messages` : son contexte ne contient que des
  * valeurs simples (OrderEmailView), jamais d'entité, pour ne pas y copier le graphe Doctrine chargé (User et hash
  * de son mot de passe compris ; audit de sécurité de l'étape 17, M1).
+ *
+ * Le nom de la boutique (expéditeur et corps ; les objets de commande ne le citent pas) est traduit ICI dans la
+ * langue de la commande (clé « brand.name » du domaine « messages », amendement de l'ADR 0009) et voyage en chaîne
+ * dans le contexte : le worker n'a rien à traduire de plus, et l'en-tête From, construit avant la mise en file,
+ * porte le même nom.
  */
 final class OrderMailer
 {
@@ -31,8 +36,6 @@ final class OrderMailer
         private readonly TranslatorInterface $translator,
         #[Autowire('%app.shop_email%')]
         private readonly string $shopEmail,
-        #[Autowire('%app.shop_name%')]
-        private readonly string $shopName,
     ) {
     }
 
@@ -57,16 +60,17 @@ final class OrderMailer
         // Langue de la commande (et non celle de la requête courante) : BodyRenderer rend le gabarit dans
         // cette locale, y compris dans le worker (ADR 0008 §7).
         $locale = $view->locale;
+        $shopName = $this->translator->trans('brand.name', [], 'messages', $locale);
 
         $this->mailer->send(
             (new TemplatedEmail())
                 ->locale($locale)
-                ->from(new Address($this->shopEmail, $this->shopName))
+                ->from(new Address($this->shopEmail, $shopName))
                 ->to($view->customerEmail)
                 ->subject($this->translator->trans($email->subjectKey(), ['reference' => $view->reference], 'emails', $locale))
                 ->htmlTemplate($email->htmlTemplate())
                 ->textTemplate($email->textTemplate())
-                ->context(['order' => $view, 'shopName' => $this->shopName] + $context),
+                ->context(['order' => $view, 'shopName' => $shopName] + $context),
         );
     }
 }

@@ -21,6 +21,9 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
  * de la requête, et le worker n'a aucune URL à générer (DEFAULT_URI n'intervient pas). Le message est mis en file
  * NON rendu : son contexte ne contient que des valeurs simples (chaîne, entier), jamais d'entité (ADR 0011 §8).
  * Le contenu est fixe : salutation neutre, ni prénom ni texte saisi par l'inscrit.
+ *
+ * Le nom de la boutique est traduit ICI dans la langue de la requête (clé « brand.name » du domaine « messages »,
+ * amendement de l'ADR 0009) : chaîne simple, la même pour l'expéditeur, l'objet et le corps.
  */
 final class EmailVerificationMailer
 {
@@ -31,8 +34,6 @@ final class EmailVerificationMailer
         private readonly ClockInterface $clock,
         #[Autowire('%app.shop_email%')]
         private readonly string $shopEmail,
-        #[Autowire('%app.shop_name%')]
-        private readonly string $shopName,
     ) {
     }
 
@@ -48,10 +49,12 @@ final class EmailVerificationMailer
             ['_locale' => $locale->value],
         );
 
+        $shopName = $this->translator->trans('brand.name', [], 'messages', $locale->value);
+
         $context = [
             'verificationUrl' => $signature->getSignedUrl(),
             'expiresInHours' => max(1, (int) ceil(($signature->getExpiresAt()->getTimestamp() - $this->clock->now()->getTimestamp()) / 3600)),
-            'shopName' => $this->shopName,
+            'shopName' => $shopName,
         ];
 
         $this->assertScalaires($context);
@@ -59,9 +62,9 @@ final class EmailVerificationMailer
         $this->mailer->send(
             (new TemplatedEmail())
                 ->locale($locale->value)
-                ->from(new Address($this->shopEmail, $this->shopName))
+                ->from(new Address($this->shopEmail, $shopName))
                 ->to($user->getEmail())
-                ->subject($this->translator->trans('email_verification.subject', ['shop_name' => $this->shopName], 'emails', $locale->value))
+                ->subject($this->translator->trans('email_verification.subject', ['shop_name' => $shopName], 'emails', $locale->value))
                 ->htmlTemplate('emails/email_verification.html.twig')
                 ->textTemplate('emails/email_verification.txt.twig')
                 ->context($context),

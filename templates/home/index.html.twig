@@ -5,7 +5,7 @@
 {% block body %}
     <section class="hero">
         <h1>{{ 'home.hero.title'|trans }}</h1>
-        <p>{{ 'home.hero.text'|trans({shop_name: shop_name}) }}</p>
+        <p>{{ 'home.hero.text'|trans({shop_name: 'brand.name'|trans}) }}</p>
         <p>
             <a class="button" href="{{ path('app_catalog') }}">{{ 'catalog.browse'|trans }}</a>
             {% for family in enum('App\\Enum\\InstrumentFamily').cases() %}

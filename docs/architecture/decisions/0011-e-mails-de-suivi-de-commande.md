@@ -118,3 +118,7 @@ Les quatre questions ouvertes de la proposition ont été tranchées ainsi :
 4. Nouvelles traductions roumaines **relues et validées telles quelles** par l'utilisateur (§7).
 
 Audit de sécurité de l'étape 17 : correction de M1 par (a) et (b) et de B1 demandée par l'utilisateur ; B2 et B3 consignés pour plus tard (§8).
+
+## Amendement du 2026-12-10
+
+Le paramètre `app.shop_name` cité plus haut (§ « Décision ») est supprimé : le nom de la boutique est désormais traduit (clé `brand.name` du domaine `messages`) et `OrderMailer` (langue de la commande) comme `EmailVerificationMailer` (langue de la requête) le traduisent à la construction de l'e-mail, pour l'expéditeur et le contexte `shopName` (chaîne scalaire). Voir l'amendement du 2026-12-10 de l'ADR 0009. Le reste de la décision est inchangé.

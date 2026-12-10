@@ -10,7 +10,6 @@ use App\Form\RegistrationType;
 use App\Service\Security\EmailAlreadyUsedException;
 use App\Service\Security\RegistrationThrottle;
 use App\Service\Security\UserRegistration;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -27,8 +26,6 @@ final class RegistrationController extends AbstractController
         private readonly RegistrationThrottle $registrationThrottle,
         private readonly Security $security,
         private readonly TranslatorInterface $translator,
-        #[Autowire('%app.shop_name%')]
-        private readonly string $shopName,
     ) {
     }
 
@@ -59,7 +56,9 @@ final class RegistrationController extends AbstractController
             }
 
             $this->security->login($user, 'form_login', 'main');
-            $this->addFlash('success', new TranslatableMessage('flash.registration.welcome', ['first_name' => $user->getFirstName(), 'shop_name' => $this->shopName]));
+            // Nom de la boutique traduit à l'affichage du flash, dans la langue de la page qui l'affiche
+            // (TranslatableMessage traduit ses paramètres traduisibles ; amendement de l'ADR 0009).
+            $this->addFlash('success', new TranslatableMessage('flash.registration.welcome', ['first_name' => $user->getFirstName(), 'shop_name' => new TranslatableMessage('brand.name')]));
             $this->addFlash('info', new TranslatableMessage('flash.registration.verify_email', ['email' => $user->getEmail()]));
 
             return $this->redirectToRoute('app_home');

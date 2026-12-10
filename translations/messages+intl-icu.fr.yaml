@@ -4,6 +4,8 @@
 # Clés sémantiques en anglais, snake_case ; ce fichier est maintenu à la main (jamais « translation:extract --force »).
 
 brand:
+  # Nom de la boutique, traduit : seule source de vérité (site, flash, e-mails ; amendement de l'ADR 0009).
+  # Les autres textes le reçoivent par le paramètre ICU {shop_name}.
   name: 'Souffle des Carpates'
 
 layout:

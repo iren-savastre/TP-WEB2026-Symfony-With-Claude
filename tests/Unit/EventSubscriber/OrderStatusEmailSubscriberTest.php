@@ -41,10 +41,11 @@ final class OrderStatusEmailSubscriberTest extends TestCase
         $traducteur->method('trans')->willReturnCallback(function (string $cle, array $parametres = [], ?string $domaine = null, ?string $langue = null): string {
             $this->traductions[] = [$cle, $parametres, $domaine, $langue];
 
-            return 'objet traduit : '.$cle;
+            // Nom de la boutique : clé « brand.name » du domaine « messages », traduite dans la langue de la commande.
+            return 'brand.name' === $cle ? 'nom traduit ('.$langue.')' : 'objet traduit : '.$cle;
         });
 
-        return new OrderStatusEmailSubscriber(new OrderMailer($mailer, $traducteur, 'boutique@example.com', 'Souffle des Carpates'));
+        return new OrderStatusEmailSubscriber(new OrderMailer($mailer, $traducteur, 'boutique@example.com'));
     }
 
     private function commande(AppLocale $langue = AppLocale::Ro): Order
@@ -89,13 +90,13 @@ final class OrderStatusEmailSubscriberTest extends TestCase
         self::assertSame('nl', $email->getLocale(), 'Langue de la commande, pas celle de la requête.');
         self::assertSame('client@example.com', $email->getTo()[0]->getAddress());
         self::assertSame('boutique@example.com', $email->getFrom()[0]->getAddress());
-        self::assertSame('Souffle des Carpates', $email->getFrom()[0]->getName());
+        self::assertSame('nom traduit (nl)', $email->getFrom()[0]->getName(), 'Expéditeur nommé dans la langue de la commande.');
         self::assertSame('objet traduit : '.$nom.'.subject', $email->getSubject());
-        self::assertSame([[$nom.'.subject', ['reference' => $commande->getReference()], 'emails', 'nl']], $this->traductions, 'Objet traduit dans la langue de la commande.');
+        self::assertSame([['brand.name', [], 'messages', 'nl'], [$nom.'.subject', ['reference' => $commande->getReference()], 'emails', 'nl']], $this->traductions, 'Nom et objet traduits dans la langue de la commande.');
         self::assertSame('emails/'.$nom.'.html.twig', $email->getHtmlTemplate());
         self::assertSame('emails/'.$nom.'.txt.twig', $email->getTextTemplate());
         self::assertEquals(OrderEmailView::fromOrder($commande), $email->getContext()['order'] ?? null, 'Vue en valeurs simples de la commande, jamais l\'entité (M1).');
-        self::assertSame('Souffle des Carpates', $email->getContext()['shopName'] ?? null);
+        self::assertSame('nom traduit (nl)', $email->getContext()['shopName'] ?? null, 'Nom déjà traduit, en chaîne, dans le contexte.');
         self::assertArrayNotHasKey('reason', $email->getContext());
     }
 
@@ -119,7 +120,7 @@ final class OrderStatusEmailSubscriberTest extends TestCase
         self::assertSame('en', $email->getLocale());
         self::assertSame('emails/order_cancelled.html.twig', $email->getHtmlTemplate());
         self::assertSame('emails/order_cancelled.txt.twig', $email->getTextTemplate());
-        self::assertSame([['order_cancelled.subject', ['reference' => $commande->getReference()], 'emails', 'en']], $this->traductions);
+        self::assertSame([['brand.name', [], 'messages', 'en'], ['order_cancelled.subject', ['reference' => $commande->getReference()], 'emails', 'en']], $this->traductions);
         // Chaîne et non enum : le contexte du gabarit est sérialisé vers le worker.
         self::assertSame($raison->value, $email->getContext()['reason'] ?? null);
         self::assertEquals(OrderEmailView::fromOrder($commande), $email->getContext()['order'] ?? null, 'Vue en valeurs simples de la commande, jamais l\'entité (M1).');

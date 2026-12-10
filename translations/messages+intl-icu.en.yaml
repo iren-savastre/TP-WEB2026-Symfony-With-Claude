@@ -2,7 +2,7 @@
 # ICU message format: {param} are parameters; avoid an ASCII apostrophe right before « { » or « } ».
 
 brand:
-  name: 'Souffle des Carpates'
+  name: 'Breath of the Carpathians'
 
 layout:
   skip_link: 'Skip to content'

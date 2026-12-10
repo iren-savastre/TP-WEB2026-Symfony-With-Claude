@@ -2,7 +2,7 @@
 # ICU-berichtformaat: {param} zijn parameters; vermijd een ASCII-apostrof vlak voor « { » of « } ».
 
 brand:
-  name: 'Souffle des Carpates'
+  name: 'Adem van de Karpaten'
 
 layout:
   skip_link: 'Naar de inhoud'

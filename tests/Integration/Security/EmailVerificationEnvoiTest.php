@@ -87,8 +87,10 @@ final class EmailVerificationEnvoiTest extends KernelTestCase
         self::assertCount(1, $courriel->getTo());
         self::assertSame('zebulon@example.com', $courriel->getTo()[0]->getAddress(), 'Destinataire = adresse saisie (normalisée), rien d\'autre.');
         self::assertSame('', $courriel->getTo()[0]->getName(), 'Aucun nom (texte saisi) dans l\'en-tête To.');
+        $traducteur = self::getContainer()->get('translator');
+        $nom = $traducteur->trans('brand.name', [], 'messages', $langue->value);
         self::assertSame(
-            self::getContainer()->get('translator')->trans('email_verification.subject', ['shop_name' => 'Souffle des Carpates'], 'emails', $langue->value),
+            $traducteur->trans('email_verification.subject', ['shop_name' => $nom], 'emails', $langue->value),
             $courriel->getSubject(),
         );
         self::assertStringNotContainsStringIgnoringCase('Zébulon', (string) $courriel->getSubject());
@@ -106,7 +108,7 @@ final class EmailVerificationEnvoiTest extends KernelTestCase
 
         $emails = $this->emailsVerificationEnFile();
         self::assertSame('Confirmez votre adresse e-mail chez Souffle des Carpates', $emails[0]->getSubject());
-        self::assertSame('Confirmați adresa dumneavoastră de e-mail la Souffle des Carpates', $emails[1]->getSubject());
+        self::assertSame('Confirmați adresa dumneavoastră de e-mail la Suflul Carpaților', $emails[1]->getSubject());
     }
 
     public function testLeContexteEstStrictementScalaireEtLeLienAbsoluEtSigne(): void
@@ -123,7 +125,7 @@ final class EmailVerificationEnvoiTest extends KernelTestCase
             self::assertTrue(\is_scalar($valeur), \sprintf('« %s » doit être scalaire, %s reçu.', $cle, get_debug_type($valeur)));
         }
         self::assertSame(24, $contexte['expiresInHours']);
-        self::assertSame('Souffle des Carpates', $contexte['shopName']);
+        self::assertSame('Suflul Carpaților', $contexte['shopName'], 'Nom de la boutique déjà traduit dans la langue de l\'e-mail (chaîne).');
 
         $url = $contexte['verificationUrl'];
         self::assertStringStartsWith('http', $url, 'Lien absolu.');
@@ -172,6 +174,49 @@ final class EmailVerificationEnvoiTest extends KernelTestCase
         self::assertStringNotContainsString('{', $texte);
     }
 
+    /**
+     * Noms validés par l'utilisateur (amendement de l'ADR 0009, 2026-12-10).
+     *
+     * @return iterable<string, array{AppLocale, string}>
+     */
+    public static function nomsDeLaBoutique(): iterable
+    {
+        yield 'fr' => [AppLocale::Fr, 'Souffle des Carpates'];
+        yield 'en' => [AppLocale::En, 'Breath of the Carpathians'];
+        yield 'nl' => [AppLocale::Nl, 'Adem van de Karpaten'];
+        yield 'ro' => [AppLocale::Ro, 'Suflul Carpaților'];
+    }
+
+    #[DataProvider('nomsDeLaBoutique')]
+    public function testLeNomDeLaBoutiqueEstTraduitDansLExpediteurLObjetEtLeCorpsMemeRenduParLeWorker(AppLocale $langue, string $nom): void
+    {
+        self::bootKernel();
+        self::getContainer()->get(UserRegistration::class)->register($this->donnees(), $langue);
+        $courriel = $this->emailsVerificationEnFile()[0];
+
+        self::assertSame($nom, $courriel->getFrom()[0]->getName(), 'Nom de l\'expéditeur dans la langue de l\'e-mail.');
+        self::assertSame('boutique@example.com', $courriel->getFrom()[0]->getAddress());
+        self::assertStringContainsString($nom, (string) $courriel->getSubject());
+        self::assertSame($nom, $courriel->getContext()['shopName']);
+
+        // Comme dans le worker : message désérialisé, rendu hors requête, avec une autre langue courante.
+        $copie = unserialize(serialize($courriel));
+        self::assertInstanceOf(TemplatedEmail::class, $copie);
+        self::getContainer()->get('translator')->setLocale(AppLocale::Fr === $langue ? 'en' : 'fr');
+        $this->rendre($copie);
+
+        $html = (string) $copie->getHtmlBody();
+        $texte = (string) $copie->getTextBody();
+        self::assertStringContainsString(htmlspecialchars($nom, \ENT_QUOTES), $html, 'Nom traduit dans le corps HTML.');
+        self::assertStringContainsString($nom, $texte, 'Nom traduit dans le corps texte.');
+        foreach (['Souffle des Carpates', 'Breath of the Carpathians', 'Adem van de Karpaten', 'Suflul Carpaților'] as $autre) {
+            if ($autre !== $nom) {
+                self::assertStringNotContainsString($autre, $html, 'Aucun nom d\'une autre langue.');
+                self::assertStringNotContainsString($autre, $texte, 'Aucun nom d\'une autre langue.');
+            }
+        }
+    }
+
     public function testLePluralIcuDuLienAuSingulierQuandIlResteUneHeure(): void
     {
         self::bootKernel();
@@ -213,7 +258,6 @@ final class EmailVerificationEnvoiTest extends KernelTestCase
             self::getContainer()->get(\SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface::class),
             self::getContainer()->get('clock'),
             'boutique@example.com',
-            'Souffle des Carpates',
         );
         $service = new UserRegistration(
             self::getContainer()->get(EntityManagerInterface::class),

@@ -65,3 +65,11 @@ Pourquoi un nouvel ADR plutôt qu'une réécriture de 0002 : 0002 est **accepté
 - **Migration de données `clarinet` → `pan_flute`, `piano` → `bucium`** : fabriquerait des produits incohérents (une clarinette classée flûte de Pan) ; aucune base de production à préserver.
 - **Contrainte `CHECK` ou type `ENUM` SQL** : non retenue à l'étape 4, et chaque changement de famille exigerait une migration ; la validation reste dans l'enum PHP.
 - **Familles en table (entité `InstrumentFamily`)** : rendrait les familles éditables mais déplacerait les libellés en base, hors du système de traduction par clés (ADR 0008) ; surdimensionné pour deux familles.
+
+## Note d'amendement (2026-12-10) — nom de la boutique traduit
+
+Choix de l'utilisateur (2026-12-09, roumain validé le 2026-12-10) : le nom de la boutique (§6, point 1) est **traduit** sur le front et dans les e-mails : fr « Souffle des Carpates », en « Breath of the Carpathians », nl « Adem van de Karpaten », ro « Suflul Carpaților » (virgule souscrite). Le back-office reste en français. Le reste de la décision est inchangé.
+
+- **Source unique** : la clé `brand.name` du domaine `messages` (`translations/messages+intl-icu.*.yaml`). Le paramètre `app.shop_name` et la variable globale Twig `shop_name` sont supprimés. Les textes qui citent le nom (domaines `messages` et `emails`) le reçoivent toujours par le paramètre ICU `{shop_name}` : le nom n'est pas recopié dans le domaine `emails`.
+- **Site** : les gabarits passent `'brand.name'|trans` au paramètre `{shop_name}` ; le flash de bienvenue porte un `TranslatableMessage('brand.name')` en paramètre, traduit à l'affichage dans la langue de la page.
+- **E-mails** : `OrderMailer` (langue de la commande) et `EmailVerificationMailer` (langue de la requête) traduisent `brand.name` **à la construction de l'e-mail**, dans la langue de l'e-mail, et utilisent cette même chaîne pour le nom de l'expéditeur (`From`), l'objet et le contexte `shopName`. L'en-tête `From` est construit avant la mise en file : le traduire au rendu dans le worker ne le changerait pas. Le contexte reste strictement scalaire (ADR 0011 §8) ; le contrôle existant est conservé.
