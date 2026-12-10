@@ -3,8 +3,10 @@
 # au lieu de monté, pas de phpMyAdmin/Mailpit, secrets obligatoires, volumes persistants). Un override
 # ferait hériter par erreur des mots de passe de dev et des montages du code.
 #
-# Usage (voir docs/devops/vps-preprod.md) :
-#   docker compose -f compose.prod.yaml --env-file .env.prod.local up -d --build
+# Usage : suivre l'ordre de docs/devops/vps-preprod.md (§ 6). Sur une base vide, ne PAS lancer
+# directement `up -d --build` : démarrer d'abord `database`, appliquer les migrations, puis tout
+# le reste, sinon le worker redémarre en boucle (tables absentes).
+#   docker compose -f compose.prod.yaml --env-file .env.prod.local <commande>
 # Aucune valeur par défaut pour les secrets : une variable absente fait échouer la commande.
 name: ecommerce-preprod
 
