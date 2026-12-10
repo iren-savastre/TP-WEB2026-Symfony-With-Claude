@@ -39,7 +39,7 @@ Aucun secret n'est versionné ni embarqué dans l'image. `compose.prod.yaml` n'a
 | `APP_SECRET` | Secret Symfony (CSRF, remember-me, URL signées). |
 | `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_ROOT_PASSWORD` | Base MariaDB ; `DATABASE_URL` en est déduite par le compose. Mots de passe sans caractère à encoder dans une URL (hexadécimal). |
 | `MAILER_DSN` | Relais SMTP réel. |
-| `TRUSTED_HOSTS` | Regex **ancrée** du nom d'hôte public, ex. `'^preprod\.example\.com$'` (entre quotes simples dans le fichier d'environnement). |
+| `TRUSTED_HOSTS` | Regex **ancrée** du nom d'hôte public, ex. `'^preprod\.example\.com$'` (entre quotes simples dans le fichier d'environnement). **Exacte, jamais `.*`** : les liens de vérification d'adresse e-mail sont construits avec l'hôte de la requête (ADR 0012, audit étape 18, B1) ; une valeur trop large permettrait de faire envoyer par la boutique un e-mail dont le lien pointe vers un autre domaine. |
 | `TRUSTED_PROXIES` | Défaut `172.30.0.1` (passerelle du sous-réseau fixé). **Sans elle, cookies sans `Secure` et limiteurs partagés derrière le proxy.** |
 | `DEFAULT_URI` | URL publique (`https://...`) pour les URL générées hors requête (worker, e-mails). |
 | `SHOP_EMAIL` | Adresse d'expédition des e-mails. |

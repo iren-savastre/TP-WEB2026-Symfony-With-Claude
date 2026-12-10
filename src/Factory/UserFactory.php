@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Factory;
 
 use App\Entity\User;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
@@ -36,7 +37,15 @@ final class UserFactory extends PersistentObjectFactory
             'lastName' => self::faker()->lastName(),
             'plainPassword' => self::DEFAULT_PASSWORD,
             'roles' => [],
+            // Vérifié par défaut (ADR 0012) : les comptes de démo et les tests existants restent utilisables.
+            'emailVerified' => true,
         ];
+    }
+
+    /** Compte dont l'adresse e-mail n'est pas encore vérifiée. */
+    public function unverified(): static
+    {
+        return $this->with(['emailVerified' => false]);
     }
 
     public function admin(): static
@@ -52,6 +61,10 @@ final class UserFactory extends PersistentObjectFactory
                 ->setFirstName($attributes['firstName'])
                 ->setLastName($attributes['lastName'])
                 ->setRoles($attributes['roles']);
+
+            if ($attributes['emailVerified']) {
+                $user->markEmailVerified(Clock::get()->now());
+            }
 
             return $user->setPassword($this->passwordHasher->hashPassword($user, $attributes['plainPassword']));
         });

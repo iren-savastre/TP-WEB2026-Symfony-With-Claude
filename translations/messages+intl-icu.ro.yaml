@@ -151,6 +151,11 @@ account:
   role:
     admin: 'Administrator'
     customer: 'Client'
+  verification:
+    title: 'Verificarea adresei de e-mail'
+    verified: 'E-mail verificat'
+    unverified: 'E-mail neverificat'
+    hint: 'Atât timp cât adresa dumneavoastră nu este confirmată, nu puteți plasa o comandă.'
   orders:
     title: 'Comenzile mele'
     history_link: 'Consultați istoricul comenzilor'
@@ -223,6 +228,16 @@ flash:
     already_processed: 'Această comandă a fost deja procesată.'
   registration:
     welcome: 'Bine ați venit la {shop_name}, {first_name}!'
+    verify_email: 'Un e-mail de confirmare a fost trimis la {email}: deschideți linkul din el pentru a putea plasa o comandă.'
+  email_verification:
+    verified: 'Adresa dumneavoastră de e-mail a fost confirmată. Acum puteți plasa o comandă.'
+    already_verified: 'Adresa dumneavoastră de e-mail este deja confirmată.'
+    expired: 'Acest link de verificare a expirat. Solicitați unul nou din contul dumneavoastră.'
+    invalid: 'Acest link de verificare nu este valid.'
+    wrong_account: 'Acest link nu corespunde contului în care sunteți conectat. Conectați-vă cu contul care l-a primit sau solicitați un link nou.'
+    resent: 'Un nou e-mail de verificare a fost trimis la {email}.'
+    too_many: 'Prea multe solicitări: încercați din nou peste {minutes, plural, one {# minut} few {# minute} other {# de minute}}.'
+    session_expired: 'Sesiunea dumneavoastră a expirat, vă rugăm să încercați din nou.'
 
 enum:
   order_status:
@@ -249,3 +264,13 @@ enum:
 format:
   datetime: 'd.m.Y, \o\r\a H:i'
   datetime_short: 'd.m.Y H:i'
+
+# Verificarea adresei de e-mail (ADR 0012): pagina "confirmați adresa" (comandă) și butonul de retrimitere.
+email_verification:
+  sending: 'Se trimite…'
+  resend: 'Retrimiteți e-mailul de verificare'
+  required:
+    title: 'Confirmați adresa dumneavoastră de e-mail'
+    message: 'Pentru a plasa o comandă, confirmați mai întâi adresa dumneavoastră de e-mail ({email}) deschizând linkul pe care vi l-am trimis. Linkul are o perioadă de valabilitate limitată.'
+    hint: 'Nu îl găsiți? Verificați dosarul de spam sau solicitați un nou e-mail.'
+    account_link: 'Mergeți la contul meu'

@@ -1,0 +1,7 @@
+{# Bouton de renvoi de l'e-mail de vérification (ADR 0012 §4) : jeton CSRF stateless « email_verification ».
+   data-controller sur le champ : le script csrf-protection ne repère que input[data-controller="csrf-protection"]
+   ou input[name="_csrf_token"] ; sans lui, pas de double-submit (voir le piège CSRF de la mémoire du projet). #}
+<form method="post" action="{{ path('app_verify_email_resend') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('email_verification') }}" data-controller="csrf-protection">
+    <button class="button" type="submit" data-turbo-submits-with="{{ 'email_verification.sending'|trans }}">{{ 'email_verification.resend'|trans }}</button>
+</form>

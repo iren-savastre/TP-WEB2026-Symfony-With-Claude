@@ -25,6 +25,7 @@ use Zenstruck\Foundry\Story;
  * Comptes de démo (mot de passe : « password ») :
  *  - admin@example.com  (ROLE_ADMIN)
  *  - client@example.com (ROLE_USER)
+ *  - nouveau@example.com (ROLE_USER, adresse e-mail non vérifiée : commande impossible, ADR 0012)
  *
  * Les images sources sont versionnées dans src/DataFixtures/images/ et copiées dans
  * public/uploads/products/ (ce dossier reste ignoré par Git). Une photo par produit (Wikimedia Commons,
@@ -72,6 +73,8 @@ final class AppStory extends Story
             'marc' => UserFactory::createOne(['email' => 'marc.lefevre@example.com', 'firstName' => 'Marc', 'lastName' => 'Lefèvre']),
             'sofia' => UserFactory::createOne(['email' => 'sofia.janssens@example.com', 'firstName' => 'Sofia', 'lastName' => 'Janssens']),
             'ioana' => UserFactory::createOne(['email' => 'ioana.popescu@example.com', 'firstName' => 'Ioana', 'lastName' => 'Popescu']),
+            // Compte non vérifié (ADR 0012) : montre le parcours « confirmez votre adresse » (e-mail dans Mailpit).
+            'nouveau' => UserFactory::new()->unverified()->create(['email' => 'nouveau@example.com', 'firstName' => 'Nina', 'lastName' => 'Nouvelle']),
         ];
 
         foreach ($users as $key => $user) {

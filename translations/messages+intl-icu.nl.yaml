@@ -146,6 +146,11 @@ account:
   role:
     admin: 'Beheerder'
     customer: 'Klant'
+  verification:
+    title: 'Verificatie van het e-mailadres'
+    verified: 'E-mailadres geverifieerd'
+    unverified: 'E-mailadres niet geverifieerd'
+    hint: 'Zolang uw adres niet is bevestigd, kunt u geen bestelling plaatsen.'
   orders:
     title: 'Mijn bestellingen'
     history_link: 'Mijn bestelgeschiedenis bekijken'
@@ -218,6 +223,16 @@ flash:
     already_processed: 'Deze bestelling is al verwerkt.'
   registration:
     welcome: 'Welkom bij {shop_name}, {first_name}!'
+    verify_email: 'Er is een bevestigingse-mail verzonden naar {email}: open de link erin om een bestelling te kunnen plaatsen.'
+  email_verification:
+    verified: 'Uw e-mailadres is bevestigd. U kunt nu een bestelling plaatsen.'
+    already_verified: 'Uw e-mailadres is al bevestigd.'
+    expired: 'Deze verificatielink is verlopen. Vraag vanuit uw account een nieuwe aan.'
+    invalid: 'Deze verificatielink is ongeldig.'
+    wrong_account: 'Deze link hoort niet bij het account waarmee u bent ingelogd. Log in met het account dat de link heeft ontvangen, of vraag een nieuwe link aan.'
+    resent: 'Er is een nieuwe verificatie-e-mail verzonden naar {email}.'
+    too_many: 'Te veel aanvragen: probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.'
+    session_expired: 'Uw sessie is verlopen, probeer het opnieuw.'
 
 enum:
   order_status:
@@ -243,3 +258,13 @@ enum:
 format:
   datetime: 'd-m-Y \o\m H:i'
   datetime_short: 'd-m-Y H:i'
+
+# Verificatie van het e-mailadres (ADR 0012): pagina "bevestig uw adres" (bestelling) en knop om opnieuw te verzenden.
+email_verification:
+  sending: 'Bezig met verzenden…'
+  resend: 'Verificatie-e-mail opnieuw verzenden'
+  required:
+    title: 'Bevestig uw e-mailadres'
+    message: 'Om een bestelling te plaatsen, bevestigt u eerst uw e-mailadres ({email}) via de link die wij u hebben gestuurd. De link is beperkt geldig.'
+    hint: 'Niet gevonden? Controleer uw spammap of vraag een nieuwe e-mail aan.'
+    account_link: 'Naar mijn account'

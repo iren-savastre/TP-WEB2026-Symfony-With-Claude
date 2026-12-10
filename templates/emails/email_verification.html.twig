@@ -1,0 +1,9 @@
+{# Variables scalaires seulement (aucune entité : le message est sérialisé en file, ADR 0011 §8) :
+   verificationUrl (string), expiresInHours (int), shopName (string). Salutation neutre : ni prénom ni texte saisi par
+   l'inscrit (ADR 0012 §2). Aucun HTML dans les catalogues : le texte traduit est échappé, le lien est composé ici. #}
+<p>{{ 'email_verification.greeting'|trans({}, 'emails') }}</p>
+<p>{{ 'email_verification.body'|trans({shop_name: shopName}, 'emails') }}</p>
+<p><a href="{{ verificationUrl }}">{{ 'email_verification.link_label'|trans({}, 'emails') }}</a></p>
+<p>{{ 'email_verification.expires'|trans({hours: expiresInHours}, 'emails') }}</p>
+<p>{{ 'email_verification.not_you'|trans({}, 'emails') }}</p>
+<p>{{ 'email_verification.team'|trans({shop_name: shopName}, 'emails') }}<br><small>{{ 'email_verification.disclaimer'|trans({}, 'emails') }}</small></p>

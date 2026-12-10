@@ -146,6 +146,11 @@ account:
   role:
     admin: 'Administrator'
     customer: 'Customer'
+  verification:
+    title: 'Email address verification'
+    verified: 'Email verified'
+    unverified: 'Email not verified'
+    hint: 'Until your address is confirmed, you cannot place an order.'
   orders:
     title: 'My orders'
     history_link: 'View my order history'
@@ -218,6 +223,16 @@ flash:
     already_processed: 'This order has already been processed.'
   registration:
     welcome: 'Welcome to {shop_name}, {first_name}!'
+    verify_email: 'A confirmation email has been sent to {email}: open the link it contains to be able to place an order.'
+  email_verification:
+    verified: 'Your email address is confirmed. You can now place an order.'
+    already_verified: 'Your email address is already confirmed.'
+    expired: 'This verification link has expired. Request a new one from your account.'
+    invalid: 'This verification link is not valid.'
+    wrong_account: 'This link does not match the account you are signed in to. Sign in with the account that received it, or request a new link.'
+    resent: 'A new verification email has been sent to {email}.'
+    too_many: 'Too many requests: please try again in {minutes, plural, one {# minute} other {# minutes}}.'
+    session_expired: 'Your session has expired, please try again.'
 
 enum:
   order_status:
@@ -243,3 +258,13 @@ enum:
 format:
   datetime: 'd/m/Y \a\t H:i'
   datetime_short: 'd/m/Y H:i'
+
+# Email address verification (ADR 0012): "confirm your address" page (checkout) and resend button.
+email_verification:
+  sending: 'Sending…'
+  resend: 'Resend the verification email'
+  required:
+    title: 'Confirm your email address'
+    message: 'To place an order, first confirm your email address ({email}) by opening the link we sent you. The link has a limited validity period.'
+    hint: 'Cannot find it? Check your spam folder or request a new email.'
+    account_link: 'Go to my account'

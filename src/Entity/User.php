@@ -53,6 +53,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
+    /** Date de vérification de l'adresse e-mail ; null tant qu'elle n'est pas vérifiée (ADR 0012). */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emailVerifiedAt = null;
+
     /** @var Collection<int, Order> */
     #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'user')]
     private Collection $orders;
@@ -76,7 +80,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmail(string $email): static
     {
-        $this->email = mb_strtolower(trim($email));
+        $nouvelle = mb_strtolower(trim($email));
+
+        // Une date de vérification vaut pour une adresse : si l'adresse change, elle n'est plus vérifiée.
+        if ($nouvelle !== $this->email) {
+            $this->emailVerifiedAt = null;
+        }
+        $this->email = $nouvelle;
+
+        return $this;
+    }
+
+    public function isEmailVerified(): bool
+    {
+        return null !== $this->emailVerifiedAt;
+    }
+
+    public function getEmailVerifiedAt(): ?\DateTimeImmutable
+    {
+        return $this->emailVerifiedAt;
+    }
+
+    /**
+     * Marque l'adresse comme vérifiée. Sans effet si elle l'est déjà : la date d'origine est conservée.
+     */
+    public function markEmailVerified(\DateTimeImmutable $at): static
+    {
+        $this->emailVerifiedAt ??= $at;
 
         return $this;
     }

@@ -178,4 +178,23 @@ final class AppStoryTest extends KernelTestCase
             self::assertSame('BE', $commande->getShippingAddress()->getCountryCode(), 'Adresse belge : '.$commande->getReference());
         }
     }
+
+    /** ADR 0012 : seul le compte « nouveau » est non vérifié, il montre le parcours de confirmation de l'adresse. */
+    public function testSeulNouveauExampleComEstNonVerifieEtLesAutresComptesDeDemoLeSont(): void
+    {
+        AppStory::load();
+
+        $utilisateurs = $this->em()->getRepository(User::class)->findAll();
+        $nonVerifies = [];
+        foreach ($utilisateurs as $utilisateur) {
+            if (!$utilisateur->isEmailVerified()) {
+                $nonVerifies[] = $utilisateur->getEmail();
+            }
+        }
+
+        self::assertSame(['nouveau@example.com'], $nonVerifies, 'Seul nouveau@example.com est non vérifié.');
+        foreach (['admin@example.com', 'client@example.com'] as $email) {
+            self::assertTrue($this->em()->getRepository(User::class)->findOneBy(['email' => $email])->isEmailVerified(), $email.' doit être vérifié.');
+        }
+    }
 }

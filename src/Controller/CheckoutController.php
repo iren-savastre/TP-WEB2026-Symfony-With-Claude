@@ -11,6 +11,7 @@ use App\Payment\PaymentGatewayInterface;
 use App\Service\CartService;
 use App\Service\Order\CheckoutService;
 use App\Service\Order\Exception\CartChangedException;
+use App\Service\Order\Exception\EmailNotVerifiedException;
 use App\Service\Order\Exception\EmptyCartException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,6 +34,11 @@ final class CheckoutController extends AbstractController
     #[Route('/commande/validation', name: 'app_checkout', methods: ['GET', 'POST'])]
     public function index(Request $request, #[CurrentUser] User $user): Response
     {
+        // Adresse non vérifiée : aucune commande (ADR 0012 §2) ; la page propose le renvoi du lien.
+        if (!$user->isEmailVerified()) {
+            return $this->render('checkout/email_not_verified.html.twig', [], new Response(status: Response::HTTP_FORBIDDEN));
+        }
+
         $view = $this->cart->buildView();
         if ($view->isEmpty()) {
             $this->addFlash('warning', new TranslatableMessage('flash.checkout.cart_empty'));
@@ -46,6 +52,9 @@ final class CheckoutController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $order = $this->checkout->placeOrder($user, $form->getData(), AppLocale::tryFrom($request->getLocale()) ?? AppLocale::Fr);
+            } catch (EmailNotVerifiedException) {
+                // Filet de sécurité (défense en profondeur) : déjà traité plus haut.
+                return $this->render('checkout/email_not_verified.html.twig', [], new Response(status: Response::HTTP_FORBIDDEN));
             } catch (EmptyCartException $e) {
                 $this->addFlash('warning', new TranslatableMessage(EmptyCartException::TRANSLATION_KEY));
 

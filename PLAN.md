@@ -198,11 +198,18 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] Relecture des nouvelles traductions roumaines par l'utilisateur (validées telles quelles).
 - [x] Audit de sécurité : M1 (entité et hash du mot de passe sérialisés dans `messenger_messages`) corrigé par `OrderEmailView` et `User::__serialize()` ; B1 (test d'échappement) ajouté ; contexte d'`OrderMailer` contrôlé à l'exécution.
 
+## Étape 18 — Vérification de l'adresse e-mail à l'inscription
+
+**Agents :** `architecte` → `dev-symfony` + `testeur` → `auditeur-securite` → `verificateur`
+
+- [x] Conception (ADR 0012, accepté le 2026-12-10) : mécanisme, effet d'un compte non vérifié, renvoi du lien, comptes existants et de démo.
+- [x] Lien de vérification par e-mail (4 langues), champ en base et migration.
+- [x] Tests ; audit (origine : audit étape 17, B2) : B1 et B3 corrigés (liaison à l'hôte testée, 10 renvois par jour), B2 et B4 acceptés ; roumain relu par l'utilisateur.
+
 ## Plus tard
 
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
 - [x] Expédition simulée (transition `shipped`) et remboursements (`refunded`) — boutons du back-office depuis l'étape 11 (`AdminOrderTransitions`).
-- [ ] Vérification de l'adresse e-mail à l'inscription (audit étape 17, B2 : relais d'e-mails vers un tiers).
 - [ ] Idées écartées de l'étape 17 (2026-12-09) : remboursement par la passerelle (`PaymentGatewayInterface::refund()`), numéro de suivi et transporteur, remise en stock au remboursement (contraire à l'ADR 0006).
 - [ ] Production.
 

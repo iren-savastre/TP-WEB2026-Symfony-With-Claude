@@ -10,6 +10,8 @@
         <dd>{{ app.user.firstName }} {{ app.user.lastName }}</dd>
         <dt>{{ 'account.email'|trans }}</dt>
         <dd>{{ app.user.email }}</dd>
+        <dt>{{ 'account.verification.title'|trans }}</dt>
+        <dd>{{ (app.user.emailVerified ? 'account.verification.verified' : 'account.verification.unverified')|trans }}</dd>
         <dt>{{ 'account.profile'|trans }}</dt>
         <dd>
             {% for role in app.user.roles %}
@@ -17,6 +19,14 @@
             {% endfor %}
         </dd>
     </dl>
+
+    {% if not app.user.emailVerified %}
+        <section aria-labelledby="verification">
+            <h2 id="verification">{{ 'account.verification.title'|trans }}</h2>
+            <p class="muted">{{ 'account.verification.hint'|trans }}</p>
+            {{ include('email_verification/_resend_form.html.twig') }}
+        </section>
+    {% endif %}
 
     <section aria-labelledby="commandes">
         <h2 id="commandes">{{ 'account.orders.title'|trans }}</h2>

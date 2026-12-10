@@ -1,0 +1,13 @@
+{# Version texte : voir email_verification.html.twig (valeurs scalaires seulement). -#}
+{{ 'email_verification.greeting'|trans({}, 'emails') }}
+
+{{ 'email_verification.body'|trans({shop_name: shopName}, 'emails') }}
+
+{{ 'email_verification.link_label'|trans({}, 'emails') }}
+{{ verificationUrl }}
+
+{{ 'email_verification.expires'|trans({hours: expiresInHours}, 'emails') }}
+{{ 'email_verification.not_you'|trans({}, 'emails') }}
+
+{{ 'email_verification.team'|trans({shop_name: shopName}, 'emails') }}
+{{ 'email_verification.disclaimer'|trans({}, 'emails') }}
