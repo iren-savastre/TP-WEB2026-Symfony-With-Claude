@@ -29,7 +29,8 @@ use Zenstruck\Foundry\Story;
  *
  * Les images sources sont versionnées dans src/DataFixtures/images/ et copiées dans
  * public/uploads/products/ (ce dossier reste ignoré par Git). Une photo par produit (Wikimedia Commons,
- * licences libres) : auteurs et licences dans src/DataFixtures/images/CREDITS.md.
+ * licences libres) : auteurs et licences dans config/photo_credits.yaml (source unique, page « Crédits photos »)
+ * et src/DataFixtures/images/CREDITS.md ; un produit ajouté ou renommé avec photo doit y être reporté (CreditsPhotosTest).
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story

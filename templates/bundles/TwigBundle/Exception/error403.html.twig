@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{# Page 403 de la boutique (étape 21), affichée hors mode debug (ex. : client connecté sur /admin). #}
+
+{% block title %}{{ 'error.forbidden.title'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'bundles/TwigBundle/Exception/_message.html.twig' with {title: 'error.forbidden.title', text: 'error.forbidden.text'} %}
+{% endblock %}

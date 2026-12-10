@@ -42,12 +42,18 @@
                         {% endif %}
                     </ul>
                 </nav>
+                {# Menu déroulant natif (<details>) : fonctionne sans JavaScript, au clavier, et ne dépend
+                   pas de la longueur des textes traduits du reste de l'en-tête. #}
                 <nav class="lang-switcher" aria-label="Langue / Language / Taal / Limbă">
-                    <ul class="nav">
-                        {% for l in app_locales() %}
-                            <li><a href="{{ locale_url(l.value) }}" hreflang="{{ l.value }}" lang="{{ l.value }}" data-turbo="false"{% if l.value == app.request.locale %} aria-current="true"{% endif %}>{{ l.nativeName }}</a></li>
-                        {% endfor %}
-                    </ul>
+                    {% set current_locale = app_locales()|filter(l => l.value == app.request.locale)|first %}
+                    <details class="lang-menu">
+                        <summary><span aria-hidden="true">🌐</span> {{ current_locale ? current_locale.nativeName : app.request.locale }}</summary>
+                        <ul>
+                            {% for l in app_locales() %}
+                                <li><a href="{{ locale_url(l.value) }}" hreflang="{{ l.value }}" lang="{{ l.value }}" data-turbo="false"{% if l.value == app.request.locale %} aria-current="true"{% endif %}>{{ l.nativeName }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </details>
                 </nav>
             </div>
         </header>
@@ -68,6 +74,7 @@
             <div class="container">
                 <p>{{ 'layout.footer.tagline'|trans({shop_name: 'brand.name'|trans}) }}</p>
                 <p class="muted">{{ 'layout.footer.demo'|trans }}</p>
+                <p class="muted"><a href="{{ path('app_photo_credits') }}" class="footer-credits-link">{{ 'layout.footer.photo_credits'|trans }}</a></p>
             </div>
         </footer>
     </body>

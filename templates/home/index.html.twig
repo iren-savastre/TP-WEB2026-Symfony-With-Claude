@@ -31,7 +31,8 @@
     {#
         Sections « Découvrir » (étape 20) : texte de présentation, lien vers la famille du catalogue,
         photo libre servie par AssetMapper (assets/images/decouvrir/) et crédit affiché sous la photo
-        (obligatoire pour CC BY-SA). Sources et licences : src/DataFixtures/images/CREDITS.md, « Page d'accueil ».
+        (obligatoire pour CC BY-SA). Auteur, licence et page Commons : config/photo_credits.yaml (source unique,
+        étape 21), lus par la fonction photo_credit() ; aussi listés sur la page « Crédits photos ».
     #}
     {% set decouvertes = [
         {
@@ -39,24 +40,17 @@
             image: 'images/decouvrir/bucium-trambita-fluier-bucovine-1932.jpg',
             width: 1600,
             height: 1067,
-            author: 'Nicolae Ionescu',
-            license: 'CC BY-SA 4.0',
-            license_url: 'https://creativecommons.org/licenses/by-sa/4.0/',
-            source_url: 'https://commons.wikimedia.org/wiki/File:%C3%8Enmorm%C3%A2ntare_la_Liuzii_Humorului_(Bucovina)._Tr%C3%A2mbi%C8%9Ba_%C8%99i_fluierul_(1932).jpg',
         },
         {
             family: constant('App\\Enum\\InstrumentFamily::PanFlute'),
             image: 'images/decouvrir/nai-de-concert.jpg',
             width: 1200,
             height: 800,
-            author: 'Zserghei',
-            license: null,
-            license_url: null,
-            source_url: 'https://commons.wikimedia.org/wiki/File:Nai_big.jpg',
         },
     ] %}
     {% for decouverte in decouvertes %}
         {% set cle = 'home.discover.' ~ decouverte.family.value %}
+        {% set credit = photo_credit('assets/' ~ decouverte.image) %}
         <section class="discover{{ loop.index is even ? ' discover-reverse' }}" id="decouvrir-{{ decouverte.family.value }}" aria-labelledby="decouvrir-{{ decouverte.family.value }}-titre">
             <div class="discover-text">
                 <h2 id="decouvrir-{{ decouverte.family.value }}-titre">{{ (cle ~ '.title')|trans }}</h2>
@@ -66,13 +60,13 @@
             <figure class="discover-figure">
                 <img src="{{ asset(decouverte.image) }}" alt="{{ (cle ~ '.photo_alt')|trans }}" width="{{ decouverte.width }}" height="{{ decouverte.height }}" loading="lazy" decoding="async">
                 <figcaption class="photo-credit">
-                    {{ 'home.discover.credit.photo_by'|trans({author: decouverte.author}) }},
-                    {% if decouverte.license_url %}
-                        <a href="{{ decouverte.license_url }}" rel="license">{{ decouverte.license }}</a>,
+                    {{ 'home.discover.credit.photo_by'|trans({author: credit.author ?? 'photo_credits.author_unknown'|trans}) }},
+                    {% if credit.license.url %}
+                        <a href="{{ credit.license.url }}" rel="license">{{ credit.license.value }}</a>,
                     {% else %}
                         {{ 'home.discover.credit.public_domain'|trans }},
                     {% endif %}
-                    <a href="{{ decouverte.source_url }}">{{ 'home.discover.credit.source'|trans }}</a>
+                    <a href="{{ credit.sourceUrl }}">{{ 'home.discover.credit.source'|trans }}</a>
                 </figcaption>
             </figure>
         </section>

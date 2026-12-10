@@ -14,6 +14,7 @@ layout:
   footer:
     tagline: '{shop_name} — naiuri și buciume pentru pasionați și colecționari.'
     demo: 'Magazin demonstrativ: nu se efectuează nicio plată reală.'
+    photo_credits: 'Credite foto'
 
 nav:
   main_label: 'Navigare principală'
@@ -289,3 +290,33 @@ email_verification:
     message: 'Pentru a plasa o comandă, confirmați mai întâi adresa dumneavoastră de e-mail ({email}) deschizând linkul pe care vi l-am trimis. Linkul are o perioadă de valabilitate limitată.'
     hint: 'Nu îl găsiți? Verificați dosarul de spam sau solicitați un nou e-mail.'
     account_link: 'Mergeți la contul meu'
+
+photo_credits:
+  title: 'Credite foto'
+  intro: 'Fotografiile acestui magazin demonstrativ provin de pe Wikimedia Commons și sunt publicate sub licențe libere: domeniu public, CC0, CC BY sau CC BY-SA. Ele au fost modificate (decupate și redimensionate); fotografiile sub licența CC BY-SA sunt distribuite sub aceeași licență.'
+  fictional: 'Magazinul este fictiv: niciunul dintre aceste produse nu este scos efectiv la vânzare. Mărcile vizibile în unele fotografii aparțin proprietarilor lor.'
+  products_title: 'Fotografiile produselor'
+  home_title: 'Fotografiile paginii principale'
+  home_page: 'Pagina principală'
+  source: 'Fișier sursă'
+  author: 'Autor'
+  author_unknown: 'necunoscut (neprecizat pe Commons)'
+  license: 'Licență'
+  public_domain: 'Domeniu public'
+  remark_label: 'Observație'
+  remark:
+    related_instrument: 'Fotografie a unui instrument înrudit: {instrument}'
+    illustration: 'Fotografie cu rol ilustrativ'
+
+error:
+  code: 'Eroare {code}'
+  home_link: 'Înapoi la pagina principală'
+  not_found:
+    title: 'Pagina nu a fost găsită'
+    text: 'Pagina solicitată nu există sau nu mai este disponibilă.'
+  forbidden:
+    title: 'Acces interzis'
+    text: 'Nu aveți permisiunea de a accesa această pagină.'
+  generic:
+    title: 'A apărut o eroare'
+    text: 'Această pagină nu poate fi afișată momentan. Vă rugăm să încercați din nou peste câteva momente.'

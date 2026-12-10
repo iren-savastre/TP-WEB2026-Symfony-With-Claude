@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{#
+    Page « Crédits photos » (étape 21) : attribution exigée par les licences CC BY / CC BY-SA.
+    Données : config/photo_credits.yaml (source unique), via App\Service\Credits\PhotoCreditCatalog.
+    Titres de fichiers, auteurs et libellés de licence restent tels qu'indiqués sur Wikimedia Commons.
+#}
+
+{% block title %}{{ 'photo_credits.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'photo_credits.title'|trans }}</h1>
+    <p>{{ 'photo_credits.intro'|trans }}</p>
+    <p>{{ 'photo_credits.fictional'|trans }}</p>
+
+    <section aria-labelledby="credits-produits">
+        <h2 id="credits-produits">{{ 'photo_credits.products_title'|trans }}</h2>
+        <ul class="credits-list">
+            {% for credit in product_credits %}
+                {% include 'credits/_entry.html.twig' %}
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section aria-labelledby="credits-accueil">
+        <h2 id="credits-accueil">{{ 'photo_credits.home_title'|trans }}</h2>
+        <ul class="credits-list">
+            {% for credit in home_credits %}
+                {% include 'credits/_entry.html.twig' %}
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

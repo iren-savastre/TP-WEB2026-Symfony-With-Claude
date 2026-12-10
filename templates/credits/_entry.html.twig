@@ -1,0 +1,29 @@
+{# Une photo créditée (App\Service\Credits\PhotoCredit) ; miniature décorative : le nom est écrit juste à côté. #}
+<li class="credit-entry">
+    {% if credit.isHomePage %}
+        <img src="{{ asset(credit.assetPath) }}" alt="" width="300" height="300" loading="lazy" decoding="async">
+    {% else %}
+        <img src="{{ credit.file|imagine_filter('product_thumb') }}" alt="" width="300" height="300" loading="lazy" decoding="async">
+    {% endif %}
+    <div>
+        <h3>{{ credit.isHomePage ? 'photo_credits.home_page'|trans : credit.productName }}</h3>
+        <dl class="credit-details">
+            <dt>{{ 'photo_credits.source'|trans }}</dt>
+            <dd><a href="{{ credit.sourceUrl }}" class="credit-source">{{ credit.sourceTitle }}</a></dd>
+            <dt>{{ 'photo_credits.author'|trans }}</dt>
+            <dd>{{ credit.author ?? 'photo_credits.author_unknown'|trans }}</dd>
+            <dt>{{ 'photo_credits.license'|trans }}</dt>
+            <dd>
+                {% if credit.license.url %}
+                    <a href="{{ credit.license.url }}" rel="license">{{ credit.license.value }}</a>
+                {% else %}
+                    {{ 'photo_credits.public_domain'|trans }}
+                {% endif %}
+            </dd>
+            {% if credit.remark %}
+                <dt>{{ 'photo_credits.remark_label'|trans }}</dt>
+                <dd>{{ ('photo_credits.remark.' ~ credit.remark.value)|trans({instrument: credit.instrument ?? ''}) }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</li>

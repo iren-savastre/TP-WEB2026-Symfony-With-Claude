@@ -64,6 +64,8 @@ Choix de la famille ou des sortes d'instruments (étape 15, [ADR 0009](docs/arch
 - **Buciums** : trompes de berger roumaines (bucium, tulnic, trâmbiță).
 - Accessoires et entretien, communs aux deux familles. Boutique : « Souffle des Carpates », nom traduit sur le front et dans les e-mails (en « Breath of the Carpathians », nl « Adem van de Karpaten », ro « Suflul Carpaților » ; clé `brand.name` des catalogues `translations/messages+intl-icu.*.yaml`), back-office en français.
 
+Photos de démonstration : photos libres de Wikimedia Commons, créditées sur la page publique **« Crédits photos »** (http://localhost:8000/fr/credits-photos, lien dans le pied de page, 4 langues). Source unique des crédits : `config/photo_credits.yaml` ; version lisible : [`src/DataFixtures/images/CREDITS.md`](src/DataFixtures/images/CREDITS.md).
+
 Historique : ~~Les Clarinette et Piano~~ (choix de l'étape 0, remplacé à l'étape 15).
 
 ## Documentation technique

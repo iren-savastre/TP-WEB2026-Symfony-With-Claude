@@ -1,0 +1,17 @@
+{#
+    Contenu commun des pages d'erreur (étape 21) : code, titre, message traduits et liens vers l'accueil et le
+    catalogue dans la langue de la page. Aucun détail technique : ni message d'exception, ni trace.
+    Variables : title, text (clés du domaine « messages ») ; status_code (fourni par le rendu d'erreur de Symfony).
+    La langue est celle de la requête (préfixe d'URL, voir App\EventSubscriber\ErrorPageLocaleSubscriber),
+    ramenée au français si elle n'est pas une langue du front (back-office…).
+#}
+{% set langue = app.request.locale in app_locales()|map(l => l.value) ? app.request.locale : 'fr' %}
+<section class="error-page" aria-labelledby="erreur-titre">
+    <p class="error-code">{{ 'error.code'|trans({code: status_code ~ ''}) }}</p>
+    <h1 id="erreur-titre">{{ title|trans }}</h1>
+    <p>{{ text|trans }}</p>
+    <p class="error-links">
+        <a class="button" href="{{ path('app_home', {_locale: langue}) }}">{{ 'error.home_link'|trans }}</a>
+        <a class="button button-secondary" href="{{ path('app_catalog', {_locale: langue}) }}">{{ 'catalog.browse'|trans }}</a>
+    </p>
+</section>
