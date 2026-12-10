@@ -58,6 +58,30 @@ final class OrderMailerTest extends TestCase
         self::assertSame('admin', $courriel->getContext()['reason']);
     }
 
+    public function testLeNomDeLaBoutiqueEstTraduitDansLaLangueDeLaCommandeEtVoyageEnChaine(): void
+    {
+        $mailer = $this->createStub(MailerInterface::class);
+        $mailer->method('send')->willReturnCallback(function (RawMessage $message): void {
+            $this->envoyes[] = $message;
+        });
+        $traducteur = $this->createStub(TranslatorInterface::class);
+        $traducteur->method('trans')->willReturnCallback(static fn (string $cle, array $parametres = [], ?string $domaine = null, ?string $langue = null): string => match ([$cle, $domaine, $langue]) {
+            ['brand.name', 'messages', 'ro'] => 'Suflul Carpaților',
+            ['brand.name', 'messages', 'fr'] => 'Souffle des Carpates',
+            default => 'Objet',
+        });
+
+        (new OrderMailer($mailer, $traducteur, 'boutique@example.com'))
+            ->send((new Order(AppLocale::Ro))->setCustomerEmail('client@example.com'), OrderEmail::Shipped);
+
+        self::assertCount(1, $this->envoyes);
+        $courriel = $this->envoyes[0];
+        self::assertInstanceOf(TemplatedEmail::class, $courriel);
+        self::assertSame('Suflul Carpaților', $courriel->getFrom()[0]->getName(), 'Expéditeur dans la langue de la commande, pas en français.');
+        self::assertSame('boutique@example.com', $courriel->getFrom()[0]->getAddress());
+        self::assertSame('Suflul Carpaților', $courriel->getContext()['shopName'] ?? null, 'Nom déjà traduit, en chaîne simple (ADR 0011 §8).');
+    }
+
     private function mailer(): OrderMailer
     {
         $mailer = $this->createStub(MailerInterface::class);
@@ -67,7 +91,7 @@ final class OrderMailerTest extends TestCase
         $traducteur = $this->createStub(TranslatorInterface::class);
         $traducteur->method('trans')->willReturn('Objet');
 
-        return new OrderMailer($mailer, $traducteur, 'boutique@example.com', 'Souffle des Carpates');
+        return new OrderMailer($mailer, $traducteur, 'boutique@example.com');
     }
 
     private function commande(): Order

@@ -1,8 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
-    globals:
-        # Nom de la boutique, pour le paramètre ICU {shop_name} des textes qui le citent (ADR 0009).
-        shop_name: '%app.shop_name%'
+    # Le nom de la boutique n'est plus une variable globale : il est traduit (clé « brand.name » du domaine
+    # « messages », amendement de l'ADR 0009) et passé au paramètre ICU {shop_name} par les gabarits.
 
 when@test:
     twig:

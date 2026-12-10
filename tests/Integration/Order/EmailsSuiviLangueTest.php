@@ -46,6 +46,14 @@ final class EmailsSuiviLangueTest extends KernelTestCase
 
     private const string PRODUIT = 'Nai Zamfir 22 tuburi';
 
+    /** Noms de la boutique validés par l'utilisateur (amendement de l'ADR 0009, 2026-12-10). */
+    private const array NOMS = [
+        'fr' => 'Souffle des Carpates',
+        'en' => 'Breath of the Carpathians',
+        'nl' => 'Adem van de Karpaten',
+        'ro' => 'Suflul Carpaților',
+    ];
+
     private function em(): EntityManagerInterface
     {
         return self::getContainer()->get(EntityManagerInterface::class);
@@ -175,6 +183,8 @@ final class EmailsSuiviLangueTest extends KernelTestCase
         self::assertInstanceOf(TemplatedEmail::class, $courriel);
         self::assertSame($l, $courriel->getLocale());
         self::assertSame('julien@example.com', $courriel->getTo()[0]->getAddress());
+        self::assertSame(self::NOMS[$l], $courriel->getFrom()[0]->getName(), 'Expéditeur nommé dans la langue de la commande.');
+        self::assertSame(self::NOMS[$l], $courriel->getContext()['shopName'] ?? null, 'Nom déjà traduit (chaîne) dans le contexte.');
         self::assertSame(null === $objet ? $t($section.'.subject', ['reference' => $reference]) : \sprintf($objet, $reference), $courriel->getSubject());
 
         $this->rendre($courriel);
@@ -192,7 +202,7 @@ final class EmailsSuiviLangueTest extends KernelTestCase
             self::assertStringContainsString(self::PRODUIT, $corps, $format);
             self::assertStringContainsString($prixUnitaire, $corps, 'Prix unitaire au format de la langue : '.$format);
             self::assertStringContainsString($total, $corps, 'Total au format de la langue : '.$format);
-            self::assertStringContainsString($e($t('order_email.team', ['shop_name' => 'Souffle des Carpates'])), $corps, $format);
+            self::assertStringContainsString($e($t('order_email.team', ['shop_name' => self::NOMS[$l]])), $corps, $format);
             self::assertStringContainsString($e($t('order_email.disclaimer')), $corps, $format);
             if (AppLocale::Fr !== $langue) {
                 self::assertStringNotContainsString($e($this->traducteur()->trans($section.'.body', ['reference' => $reference], 'emails', 'fr')), $corps, 'Aucun texte français : '.$format);
@@ -270,6 +280,7 @@ final class EmailsSuiviLangueTest extends KernelTestCase
         $courriel = $decode->getMessage();
         self::assertInstanceOf(TemplatedEmail::class, $courriel);
         self::assertSame('ro', $courriel->getLocale());
+        self::assertSame('Suflul Carpaților', $courriel->getFrom()[0]->getName(), 'Expéditeur roumain après désérialisation.');
 
         $this->rendre($courriel);
         $html = (string) $courriel->getHtmlBody();
@@ -281,6 +292,8 @@ final class EmailsSuiviLangueTest extends KernelTestCase
             self::assertStringContainsString(self::PRODUIT, $corps, 'Lignes présentes après désérialisation : '.$format);
             self::assertStringContainsString("617,28\u{00A0}€", $corps, $format);
             self::assertStringContainsString($total, $corps, $format);
+            self::assertStringContainsString('Suflul Carpaților', $corps, 'Nom roumain de la boutique rendu par le worker : '.$format);
+            self::assertStringNotContainsString('Souffle des Carpates', $corps, 'Aucun nom français : '.$format);
         }
         self::assertStringContainsString($this->traducteur()->trans($section.'.body', ['reference' => $reference], 'emails', 'ro'), $texte);
         if ('expédiée' === $email) {

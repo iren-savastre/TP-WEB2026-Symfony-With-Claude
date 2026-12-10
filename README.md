@@ -62,7 +62,7 @@ Choix de la famille ou des sortes d'instruments (étape 15, [ADR 0009](docs/arch
 
 - **Flûtes de Pan** : nai roumain, flûtes andines (siku, antara, zampoña), rondador, syrinx.
 - **Buciums** : trompes de berger roumaines (bucium, tulnic, trâmbiță).
-- Accessoires et entretien, communs aux deux familles. Boutique : « Souffle des Carpates » (`app.shop_name` dans `config/services.yaml`).
+- Accessoires et entretien, communs aux deux familles. Boutique : « Souffle des Carpates », nom traduit sur le front et dans les e-mails (en « Breath of the Carpathians », nl « Adem van de Karpaten », ro « Suflul Carpaților » ; clé `brand.name` des catalogues `translations/messages+intl-icu.*.yaml`), back-office en français.
 
 Historique : ~~Les Clarinette et Piano~~ (choix de l'étape 0, remplacé à l'étape 15).
 

@@ -206,6 +206,13 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] Lien de vérification par e-mail (4 langues), champ en base et migration.
 - [x] Tests ; audit (origine : audit étape 17, B2) : B1 et B3 corrigés (liaison à l'hôte testée, 10 renvois par jour), B2 et B4 acceptés ; roumain relu par l'utilisateur.
 
+## Étape 19 — Nom de la boutique traduit
+
+**Agents :** `dev-symfony` + `testeur` → `verificateur`
+
+- [x] Nom traduit (fr « Souffle des Carpates », en « Breath of the Carpathians », nl « Adem van de Karpaten », ro « Suflul Carpaților », roumain relu par l'utilisateur) : clé `brand.name`, seule source ; site dans la langue de la page, e-mails dans la langue de l'e-mail, back-office en français.
+- [x] Tests (824 OK) et vérification.
+
 ## Plus tard
 
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.

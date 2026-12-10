@@ -57,7 +57,7 @@ final class LanguesFrontTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="'.$locale.'"]');
         self::assertSelectorTextContains('main', $texte);
-        self::assertSelectorTextContains('.brand', 'Souffle des Carpates');
+        self::assertSelectorTextSame('.brand', $this->traduire('brand.name', $locale), 'Nom de la boutique dans la langue de l\'URL.');
     }
 
     #[DataProvider('accueils')]
@@ -70,8 +70,9 @@ final class LanguesFrontTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', $texteAccueil);
-        self::assertSelectorTextContains('.brand', 'Souffle des Carpates');
-        self::assertSelectorTextContains('.site-footer', 'Souffle des Carpates');
+        $nom = $this->traduire('brand.name', $locale);
+        self::assertSelectorTextSame('.brand', $nom);
+        self::assertSelectorTextContains('.site-footer', $nom);
         self::assertSelectorTextNotContains('body', '{shop_name}');
         self::assertSelectorTextNotContains('body', 'brand.name');
         self::assertSelectorTextNotContains('body', 'layout.footer.tagline');
