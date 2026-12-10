@@ -57,3 +57,14 @@ order_cancelled:
     out_of_stock: 'Unul sau mai multe articole nu mai erau disponibile în momentul plății dumneavoastră.'
     admin: 'Anularea a fost efectuată de magazinul nostru.'
   no_charge: 'Nu v-a fost debitată nicio sumă.'
+
+# Verificarea adresei de e-mail (ADR 0012): conținut fix, fără prenume și fără text introdus de persoana care s-a înregistrat.
+email_verification:
+  subject: 'Confirmați adresa dumneavoastră de e-mail la {shop_name}'
+  greeting: 'Bună ziua,'
+  body: 'Vă mulțumim pentru înregistrarea la {shop_name}. Pentru a putea plasa o comandă, confirmați adresa dumneavoastră de e-mail deschizând linkul de mai jos.'
+  link_label: 'Confirm adresa mea de e-mail'
+  expires: 'Acest link este valabil {hours, plural, one {# oră} few {# ore} other {# de ore}}. Trebuie să fiți conectat la contul dumneavoastră pentru a-l valida.'
+  not_you: 'Dacă nu dumneavoastră ați creat acest cont, ignorați acest mesaj: nicio comandă nu va putea fi plasată cu această adresă.'
+  team: 'Echipa {shop_name}'
+  disclaimer: 'Magazin fictiv (demonstrator tehnic).'

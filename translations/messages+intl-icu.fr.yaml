@@ -148,6 +148,11 @@ account:
   role:
     admin: 'Administrateur'
     customer: 'Client'
+  verification:
+    title: 'Vérification de l''adresse e-mail'
+    verified: 'E-mail vérifié'
+    unverified: 'E-mail non vérifié'
+    hint: 'Tant que votre adresse n''est pas confirmée, vous ne pouvez pas passer commande.'
   orders:
     title: 'Mes commandes'
     history_link: "Consulter l'historique de mes commandes"
@@ -220,6 +225,16 @@ flash:
     already_processed: 'Cette commande a déjà été traitée.'
   registration:
     welcome: 'Bienvenue chez {shop_name}, {first_name} !'
+    verify_email: 'Un e-mail de confirmation a été envoyé à {email} : ouvrez le lien qu''il contient pour pouvoir passer commande.'
+  email_verification:
+    verified: 'Votre adresse e-mail est confirmée. Vous pouvez maintenant passer commande.'
+    already_verified: 'Votre adresse e-mail est déjà confirmée.'
+    expired: 'Ce lien de vérification a expiré. Demandez-en un nouveau depuis votre compte.'
+    invalid: 'Ce lien de vérification n''est pas valide.'
+    wrong_account: 'Ce lien ne correspond pas au compte connecté. Connectez-vous avec le compte qui l''a reçu, ou demandez un nouveau lien.'
+    resent: 'Un nouvel e-mail de vérification a été envoyé à {email}.'
+    too_many: 'Trop de demandes : réessayez dans {minutes, plural, one {# minute} other {# minutes}}.'
+    session_expired: 'Votre session a expiré, veuillez réessayer.'
 
 enum:
   order_status:
@@ -246,3 +261,13 @@ enum:
 format:
   datetime: 'd/m/Y à H:i'
   datetime_short: 'd/m/Y H:i'
+
+# Vérification de l'adresse e-mail (ADR 0012) : page « confirmez votre adresse » (checkout) et bouton de renvoi.
+email_verification:
+  sending: 'Envoi en cours…'
+  resend: 'Renvoyer l''e-mail de vérification'
+  required:
+    title: 'Confirmez votre adresse e-mail'
+    message: 'Pour passer commande, confirmez d''abord votre adresse e-mail ({email}) en ouvrant le lien que nous vous avons envoyé. Ce lien a une durée de validité limitée.'
+    hint: 'Vous ne le trouvez pas ? Vérifiez vos courriers indésirables ou demandez un nouvel e-mail.'
+    account_link: 'Aller à mon compte'

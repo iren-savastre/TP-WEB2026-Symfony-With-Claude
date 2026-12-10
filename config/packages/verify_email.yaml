@@ -1,0 +1,4 @@
+# Vérification de l'adresse e-mail à l'inscription (ADR 0012).
+symfonycasts_verify_email:
+    # Durée de validité du lien : 24 h (le défaut du bundle est 1 h).
+    lifetime: 86400

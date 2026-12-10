@@ -10,3 +10,4 @@ framework:
             - authenticate
             - logout
             - fake_payment
+            - email_verification

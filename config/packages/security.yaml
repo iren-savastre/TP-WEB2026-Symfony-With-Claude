@@ -61,6 +61,7 @@ security:
         - { path: '^/(%app.locales%)/paiement', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/(%app.locales%)/mon-compte/commandes', roles: IS_AUTHENTICATED_FULLY }
         - { path: '^/(%app.locales%)/mon-compte', roles: ROLE_USER }
+        - { path: '^/(%app.locales%)/verification-email', roles: ROLE_USER }
 
 when@test:
     security:

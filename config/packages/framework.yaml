@@ -19,6 +19,16 @@ framework:
             policy: sliding_window
             limit: 10
             interval: '1 hour'
+        # Renvoi de l'e-mail de vérification : au plus 3 par heure et par compte (clé = UUID, ADR 0012 §4).
+        email_verification:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+        # Plafond journalier du même renvoi : 10 par jour et par compte (clé = UUID, ADR 0012 §4).
+        email_verification_daily:
+            policy: sliding_window
+            limit: 10
+            interval: '1 day'
 
     #esi: true
     #fragments: true

@@ -57,3 +57,14 @@ order_cancelled:
     out_of_stock: 'Een of meer artikelen waren niet meer beschikbaar op het moment van uw betaling.'
     admin: 'De annulering is uitgevoerd door onze winkel.'
   no_charge: 'Er is geen bedrag afgeschreven.'
+
+# Verificatie van het e-mailadres (ADR 0012): vaste inhoud, zonder voornaam of door de aanmelder getypte tekst.
+email_verification:
+  subject: 'Bevestig uw e-mailadres bij {shop_name}'
+  greeting: 'Goedendag,'
+  body: 'Bedankt voor uw registratie bij {shop_name}. Om een bestelling te kunnen plaatsen, bevestigt u uw e-mailadres via de onderstaande link.'
+  link_label: 'Mijn e-mailadres bevestigen'
+  expires: 'Deze link is {hours, plural, one {# uur} other {# uur}} geldig. U moet ingelogd zijn op uw account om hem te bevestigen.'
+  not_you: 'Hebt u zich niet zelf geregistreerd, negeer dan dit bericht: met dit adres kan geen bestelling worden geplaatst.'
+  team: 'Het team van {shop_name}'
+  disclaimer: 'Fictieve winkel (technische demonstrator).'

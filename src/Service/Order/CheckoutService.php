@@ -14,6 +14,7 @@ use App\Repository\OrderRepository;
 use App\Repository\ProductRepository;
 use App\Service\CartService;
 use App\Service\Order\Exception\CartChangedException;
+use App\Service\Order\Exception\EmailNotVerifiedException;
 use App\Service\Order\Exception\EmptyCartException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -51,11 +52,17 @@ class CheckoutService
     /**
      * @param AppLocale $locale langue de la requête, figée dans la commande (e-mails ultérieurs)
      *
+     * @throws EmailNotVerifiedException adresse e-mail du compte non vérifiée (avant toute écriture)
      * @throws EmptyCartException    panier vide
      * @throws CartChangedException  produit retiré, stock insuffisant ou total différent de celui affiché
      */
     public function placeOrder(User $user, CheckoutData $data, AppLocale $locale = AppLocale::Fr): Order
     {
+        // Adresse non vérifiée : aucune écriture ni aucun e-mail de commande vers une adresse non prouvée (ADR 0012 §2).
+        if (!$user->isEmailVerified()) {
+            throw new EmailNotVerifiedException();
+        }
+
         // Tous les contrôles qui peuvent échouer précèdent la transaction : une exception dans
         // wrapInTransaction() fermerait l'EntityManager (ADR 0005).
         $quantities = $this->cart->getQuantities();

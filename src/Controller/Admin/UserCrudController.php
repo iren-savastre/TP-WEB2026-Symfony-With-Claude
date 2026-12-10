@@ -64,5 +64,9 @@ final class UserCrudController extends AbstractCrudController
 
         yield DateTimeField::new('createdAt', 'Créé le')
             ->hideOnForm();
+
+        // Lecture seule : la date n'est posée que par le lien de vérification (ADR 0012).
+        yield DateTimeField::new('emailVerifiedAt', 'E-mail vérifié le')
+            ->hideOnForm();
     }
 }

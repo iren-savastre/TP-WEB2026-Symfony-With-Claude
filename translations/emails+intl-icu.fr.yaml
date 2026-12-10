@@ -57,3 +57,14 @@ order_cancelled:
     out_of_stock: "Un ou plusieurs articles n'étaient plus disponibles au moment de votre paiement."
     admin: "L'annulation a été effectuée par notre boutique."
   no_charge: "Aucun montant n'a été débité."
+
+# Vérification de l'adresse e-mail (ADR 0012) : e-mail au contenu fixe, sans prénom ni texte saisi par l'inscrit.
+email_verification:
+  subject: 'Confirmez votre adresse e-mail chez {shop_name}'
+  greeting: 'Bonjour,'
+  body: 'Merci de votre inscription chez {shop_name}. Pour pouvoir passer commande, confirmez votre adresse e-mail en ouvrant le lien ci-dessous.'
+  link_label: 'Confirmer mon adresse e-mail'
+  expires: 'Ce lien est valable {hours, plural, one {# heure} other {# heures}}. Vous devez être connecté à votre compte pour le valider.'
+  not_you: "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message : aucune commande ne pourra être passée avec cette adresse."
+  team: "L'équipe {shop_name}"
+  disclaimer: 'Boutique fictive (démonstrateur technique).'

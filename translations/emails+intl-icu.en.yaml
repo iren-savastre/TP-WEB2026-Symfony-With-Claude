@@ -57,3 +57,14 @@ order_cancelled:
     out_of_stock: 'One or more items were no longer available at the time of your payment.'
     admin: 'The cancellation was made by our shop.'
   no_charge: 'No amount has been charged.'
+
+# Email address verification (ADR 0012): fixed content, no first name or text typed by the person who registered.
+email_verification:
+  subject: 'Confirm your email address at {shop_name}'
+  greeting: 'Hello,'
+  body: 'Thank you for signing up with {shop_name}. To be able to place an order, confirm your email address by opening the link below.'
+  link_label: 'Confirm my email address'
+  expires: 'This link is valid for {hours, plural, one {# hour} other {# hours}}. You must be signed in to your account to confirm it.'
+  not_you: 'If you did not create this account, ignore this message: no order can be placed with this address.'
+  team: 'The {shop_name} team'
+  disclaimer: 'Fictitious shop (technical demonstrator).'

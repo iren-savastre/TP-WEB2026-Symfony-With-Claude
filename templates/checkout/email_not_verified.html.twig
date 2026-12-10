@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'email_verification.required.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'email_verification.required.title'|trans }}</h1>
+
+    <p class="flash flash-warning" role="alert">{{ 'email_verification.required.message'|trans({email: app.user.email}) }}</p>
+    <p class="muted">{{ 'email_verification.required.hint'|trans }}</p>
+
+    {{ include('email_verification/_resend_form.html.twig') }}
+
+    <p><a href="{{ path('app_account') }}">{{ 'email_verification.required.account_link'|trans }}</a></p>
+{% endblock %}

@@ -24,10 +24,10 @@ Les formulaires HTML utilisent `FormType` + DTO mutable (`src/Form/`, `src/Dto/`
 | Module | Composants principaux | Notes |
 |---|---|---|
 | Catalogue (public) | `CatalogController`, `CatalogService`, `ProductRepository`, `ProductSort` | Filtres, tri, pagination ; URL des fiches avec UUIDv7 ; miniatures LiipImagine (`product_thumb`, `product_detail`). |
-| Authentification | `SecurityController`, `RegistrationController`, `UserRegistration`, `RegistrationThrottle`, `LoginTimingEqualizerSubscriber` | Rôles `ROLE_USER` / `ROLE_ADMIN`. Limitation de débit à l'inscription et à la connexion. |
+| Authentification | `SecurityController`, `RegistrationController`, `UserRegistration`, `RegistrationThrottle`, `LoginTimingEqualizerSubscriber`, `EmailVerificationController`, `EmailVerifier`, `EmailVerificationMailer`, `EmailVerificationThrottle` | Rôles `ROLE_USER` / `ROLE_ADMIN`. Limitation de débit à l'inscription et à la connexion. Vérification de l'adresse e-mail par lien signé (24 h, compte connecté), renvoi limité à 3 par heure et 10 par jour (ADR 0012). |
 | Panier | `CartService` (session, `RequestStack`), `CartController`, `CartLiveComponent`, `AddToCartButtonComponent`, `CartCounterComponent` | Session : paires `[productUuid => quantité]` uniquement. Symfony UX Live Components, sans `fetch()` manuel. Ligne plafonnée à 99. Aucun stock réservé. |
 | Compte client | `AccountController`, `AccountOrderController`, `OrderVoter` | Historique des commandes. Une commande d'un autre client répond en 404. |
-| Checkout | `CheckoutController`, `CheckoutService`, `CheckoutType`, `CheckoutData`, `ShippingAddress` (embarquée) | Commande réservée aux clients connectés (`IS_AUTHENTICATED_FULLY`). Création de la `Order` et des `OrderItem` dans une transaction. Contrôle du stock et du total attendu (ADR 0006). |
+| Checkout | `CheckoutController`, `CheckoutService`, `CheckoutType`, `CheckoutData`, `ShippingAddress` (embarquée) | Commande réservée aux clients connectés (`IS_AUTHENTICATED_FULLY`) dont l'adresse e-mail est vérifiée (`EmailNotVerifiedException`, ADR 0012). Création de la `Order` et des `OrderItem` dans une transaction. Contrôle du stock et du total attendu (ADR 0006). |
 | Workflow `order_process` | `OrderTransitions`, `OrderStatusMarkingStore`, `OrderGuardSubscriber`, `OrderTransition`, `OrderStatus` | Seul écrivain du statut : `OrderStatusMarkingStore` (ADR 0004). Gardes métier en PHP. |
 | Paiement factice | `PaymentGatewayInterface`, `FakePaymentGateway`, `FakePaymentController`, `OrderPaymentService`, `PaymentResult` | Derrière l'interface : migration possible vers Stripe sans toucher aux contrôleurs. Trois issues simulées : succès, échec, abandon. |
 | Post-paiement | `OrderPaidSubscriber` (`workflow.order_process.completed.pay`) | Décrément atomique du stock, puis e-mail de confirmation mis en file. |
@@ -98,6 +98,7 @@ Rédigés par l'agent `architecte`. Dossier : `docs/architecture/decisions/`.
 | 0009 | [Familles d'instruments : flûte de Pan et bucium](decisions/0009-familles-flute-de-pan-et-bucium.md) | Accepté (2026-12-09), remplace en partie 0002 |
 | 0010 | [Langue roumaine (`ro`) et livraison en Roumanie](decisions/0010-langue-roumaine-et-livraison-en-roumanie.md) | Accepté (2026-12-09), amende 0008 |
 | 0011 | [E-mails de suivi de commande : expédiée, remboursée, annulée](decisions/0011-e-mails-de-suivi-de-commande.md) | Accepté (2026-12-09) |
+| 0012 | [Vérification de l'adresse e-mail à l'inscription](decisions/0012-verification-de-l-adresse-e-mail.md) | Accepté (2026-12-10) |
 
 ## Points ouverts
 

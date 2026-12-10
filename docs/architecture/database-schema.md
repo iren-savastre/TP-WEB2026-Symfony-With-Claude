@@ -65,6 +65,7 @@ erDiagram
         varchar100 first_name
         varchar100 last_name
         datetime created_at
+        datetime email_verified_at "null = non vérifiée"
     }
     CATEGORY {
         int id PK
@@ -143,6 +144,7 @@ Implémente `UserInterface` et `PasswordAuthenticatedUserInterface`. Contrainte 
 | `firstName` | `string` | `string(100)` | non | `NotBlank`, `Length(max: 100)` |
 | `lastName` | `string` | `string(100)` | non | `NotBlank`, `Length(max: 100)` |
 | `createdAt` | `\DateTimeImmutable` | `datetime_immutable` | non | constructeur |
+| `emailVerifiedAt` | `?\DateTimeImmutable` | `datetime_immutable` | oui | null tant que l'adresse n'est pas vérifiée ; `markEmailVerified()` ne réécrit jamais une date existante ; `setEmail()` la remet à null si l'adresse change (ADR 0012) |
 | `orders` | `Collection<Order>` | OneToMany inverse (`mappedBy: 'user'`) | — | aucune cascade |
 
 `getUserIdentifier()` renvoie l'e-mail. `eraseCredentials()` est une méthode vide : Symfony 7.4 l'impose encore dans `UserInterface` (dépréciée, retirée en 8.0) ; elle est sans effet car aucun mot de passe en clair n'est conservé dans l'entité.

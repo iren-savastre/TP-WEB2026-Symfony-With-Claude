@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\RegistrationData;
+use App\Enum\AppLocale;
 use App\Form\RegistrationType;
 use App\Service\Security\EmailAlreadyUsedException;
 use App\Service\Security\RegistrationThrottle;
@@ -50,7 +51,7 @@ final class RegistrationController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $user = $this->userRegistration->register($form->getData());
+                $user = $this->userRegistration->register($form->getData(), AppLocale::tryFrom($request->getLocale()) ?? AppLocale::Fr);
             } catch (EmailAlreadyUsedException) {
                 $form->get('email')->addError(new FormError($this->translator->trans(EmailAlreadyUsedException::TRANSLATION_KEY, [], 'validators')));
 
@@ -59,6 +60,7 @@ final class RegistrationController extends AbstractController
 
             $this->security->login($user, 'form_login', 'main');
             $this->addFlash('success', new TranslatableMessage('flash.registration.welcome', ['first_name' => $user->getFirstName(), 'shop_name' => $this->shopName]));
+            $this->addFlash('info', new TranslatableMessage('flash.registration.verify_email', ['email' => $user->getEmail()]));
 
             return $this->redirectToRoute('app_home');
         }
