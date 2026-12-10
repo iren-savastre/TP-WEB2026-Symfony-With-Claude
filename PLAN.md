@@ -213,6 +213,14 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] Nom traduit (fr « Souffle des Carpates », en « Breath of the Carpathians », nl « Adem van de Karpaten », ro « Suflul Carpaților », roumain relu par l'utilisateur) : clé `brand.name`, seule source ; site dans la langue de la page, e-mails dans la langue de l'e-mail, back-office en français.
 - [x] Tests (824 OK) et vérification.
 
+## Étape 20 — Sections « Découvrir » de l'accueil et 5 produits de plus
+
+**Agents :** recherche de photos → `dev-symfony` + `testeur` → `verificateur`
+
+- [x] Sections « Découvrir le bucium » et « Découvrir la flûte de Pan » : texte, photo libre créditée, lien vers le catalogue filtré, 4 langues (roumain relu par l'utilisateur).
+- [x] 5 produits de démo de plus (27 au total), photos Wikimedia Commons créditées dans `CREDITS.md`.
+- [x] Tests (846 OK) et vérification.
+
 ## Plus tard
 
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.

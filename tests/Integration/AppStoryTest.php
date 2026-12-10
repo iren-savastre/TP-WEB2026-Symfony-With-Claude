@@ -64,6 +64,31 @@ final class AppStoryTest extends KernelTestCase
         }
     }
 
+    /** Étape 20 (amendement de l'ADR 0009) : 22 → 27 produits, chacun avec sa photo versionnée. */
+    public function testLeCatalogueDeDemoCompte27ProduitsDontLesCinqAjoutsDeLEtape20(): void
+    {
+        AppStory::load();
+
+        $produits = $this->em()->getRepository(Product::class);
+        self::assertSame(27, $produits->count([]), 'Le catalogue de démo compte 27 produits.');
+        self::assertSame(27, \count(glob(\dirname(__DIR__, 2).'/src/DataFixtures/images/*.jpg') ?: []), 'Une photo versionnée par produit, ni plus ni moins.');
+
+        $ajouts = [
+            'Flûte de Pan des îles Salomon (collection)' => ['flute-de-pan-salomon.jpg', InstrumentFamily::PanFlute],
+            'Nai alto courbé 22 tubes, cadre acajou' => ['nai-alto-courbe-22.jpg', InstrumentFamily::PanFlute],
+            'Bucium courbe décoré au fer' => ['bucium-courbe-decore.jpg', InstrumentFamily::Bucium],
+            'Kougikly russes 8 tubes en roseau' => ['kougikly-russes-8.jpg', InstrumentFamily::PanFlute],
+            'Flûte de Pan d\'Ica à coquillages (collection)' => ['flute-de-pan-ica-coquillages.jpg', InstrumentFamily::PanFlute],
+        ];
+        foreach ($ajouts as $nom => [$image, $famille]) {
+            $produit = $produits->findOneBy(['name' => $nom]);
+            self::assertNotNull($produit, "Produit « $nom » présent.");
+            self::assertSame($image, $produit->getImageFilename(), "Photo de « $nom ».");
+            self::assertSame($famille, $produit->getFamily(), "Famille de « $nom ».");
+            self::assertGreaterThan(0, $produit->getStock(), "Stock de « $nom ».");
+        }
+    }
+
     public function testChaqueFamilleADesProduitsEtChaqueCategorieEstNonVide(): void
     {
         AppStory::load();
