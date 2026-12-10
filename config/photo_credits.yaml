@@ -1,0 +1,205 @@
+# Crédits des photos libres (Wikimedia Commons) : SOURCE UNIQUE (étape 21).
+#
+# Lue par App\Service\Credits\PhotoCreditCatalog (page « Crédits photos » et crédits sous les photos de l'accueil).
+# Ce fichier n'est pas une configuration de bundle : le noyau ne charge que config/packages/ et services.yaml.
+# src/DataFixtures/images/CREDITS.md en est la version lisible, rédigée à la main ; tests/Unit/DataFixtures/CreditsPhotosTest.php
+# vérifie que les trois concordent : ce fichier, CREDITS.md et les photos versionnées (et les noms de produits d'AppStory).
+#
+# Champs :
+#   file         produits : nom du fichier dans src/DataFixtures/images/ (copié dans public/uploads/products/) ;
+#                accueil : chemin depuis la racine du dépôt (assets/images/decouvrir/…, servi par AssetMapper)
+#   product      nom du produit de démo (src/Story/AppStory.php), en français comme en base (ADR 0008) ; produits seulement
+#   source_title titre du fichier sur Commons, tel quel ; source_url : page du fichier sur Commons
+#   author       tel qu'indiqué sur Commons ; ~ si Commons ne l'indique pas (« inconnu », traduit sur la page)
+#   license      Public domain | CC0 | CC BY 3.0 | CC BY 4.0 | CC BY-SA 3.0 | CC BY-SA 4.0 (App\Enum\PhotoLicense)
+#   remark       facultatif : related_instrument (avec instrument : nom de l'instrument photographié) | illustration
+#                (App\Enum\PhotoCreditRemark, traduits) ; les autres notes (retouches) restent dans CREDITS.md
+
+products:
+    - file: antara-laine.jpg
+      product: 'Antara à tressage de laine'
+      source_title: 'Edge pan flute.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Edge_pan_flute.jpg'
+      author: 'Joan'
+      license: 'CC BY 3.0'
+    - file: bucium-ancien-bucovine.jpg
+      product: 'Bucium ancien de Bucovine en écorce'
+      source_title: 'Europeana.eu-951-Culturalia 44b7dd91 485c 4168 8784 635c5de91594-2a3806327d458df4922b46d62220dc7f.tif'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Europeana.eu-951-Culturalia_44b7dd91_485c_4168_8784_635c5de91594-2a3806327d458df4922b46d62220dc7f.tif'
+      author: 'I. I. Frâncu'
+      license: 'CC BY-SA 4.0'
+    - file: bucium-berger-240.jpg
+      product: 'Bucium de berger 2,4 m en épicéa'
+      source_title: '20240812 Trembita.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:20240812_Trembita.jpg'
+      author: 'Basak'
+      license: 'CC0'
+      remark: related_instrument
+      instrument: 'trembita'
+    - file: bucium-ceremonie-300.jpg
+      product: 'Bucium de cérémonie 3 m'
+      source_title: 'Hutsul trembita.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Hutsul_trembita.jpg'
+      author: 'Mikhail Kapychka'
+      license: 'CC BY-SA 4.0'
+      remark: related_instrument
+      instrument: 'trembita'
+    - file: bucium-courbe-decore.jpg
+      product: 'Bucium courbe décoré au fer'
+      source_title: 'Ligawka.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Ligawka.jpg'
+      author: 'Maria Weronika Kmoch'
+      license: 'CC BY 4.0'
+      remark: related_instrument
+      instrument: 'ligawka'
+    - file: bucium-droit-erable.jpg
+      product: 'Bucium droit en érable 2 m'
+      source_title: 'Hutsul musical instrument trembita.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Hutsul_musical_instrument_trembita.jpg'
+      author: 'Mikhail Kapychka'
+      license: 'CC BY-SA 4.0'
+      remark: related_instrument
+      instrument: 'trembita'
+    - file: cire-accord-nai.jpg
+      product: "Cire d'accord pour nai 50 g"
+      source_title: 'Beeswax blocks.JPG'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Beeswax_blocks.JPG'
+      author: 'Mauro Cateb'
+      license: 'CC BY-SA 3.0'
+      remark: illustration
+    - file: flute-andine-ancienne.jpg
+      product: 'Flûte de Pan andine ancienne à cordelettes'
+      source_title: "(Auch) Flûte de pan - roseaux - intermédiaire récent - 'Musée des Amériques' - Auch.jpg"
+      source_url: "https://commons.wikimedia.org/wiki/File:(Auch)_Fl%C3%BBte_de_pan_-_roseaux_-_interm%C3%A9diaire_r%C3%A9cent_-_'Mus%C3%A9e_des_Am%C3%A9riques'_-_Auch.jpg"
+      author: 'Didier Descouens'
+      license: 'Public domain'
+    - file: flute-de-pan-ancienne-bambou.jpg
+      product: 'Flûte de Pan ancienne 5 tubes en bambou'
+      source_title: 'COLLECTIE TROPENMUSEUM Panfluit van bamboe met vijf buizen TMnr H-322.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:COLLECTIE_TROPENMUSEUM_Panfluit_van_bamboe_met_vijf_buizen_TMnr_H-322.jpg'
+      author: 'Tropenmuseum'
+      license: 'CC BY-SA 3.0'
+    - file: flute-de-pan-ica-coquillages.jpg
+      product: "Flûte de Pan d'Ica à coquillages (collection)"
+      source_title: 'Cane panpipe from Peru (AMNH 41.0-1626).jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Cane_panpipe_from_Peru_(AMNH_41.0-1626).jpg'
+      author: 'Crawdad Blues'
+      license: 'CC0'
+    - file: flute-de-pan-salomon.jpg
+      product: 'Flûte de Pan des îles Salomon (collection)'
+      source_title: 'Flute de Pan Des Salomon MHNT ETH AC NH 29 Roquemaurel.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Flute_de_Pan_Des_Salomon_MHNT_ETH_AC_NH_29_Roquemaurel.jpg'
+      author: 'Didier Descouens'
+      license: 'CC BY-SA 4.0'
+    - file: housse-bucium.jpg
+      product: 'Housse de transport pour bucium'
+      source_title: 'AlphornPacked.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:AlphornPacked.jpg'
+      author: 'Theosch'
+      license: 'CC0'
+      remark: illustration
+    - file: huile-lin-bois.jpg
+      product: "Huile de lin pour bois d'instrument 250 ml"
+      source_title: 'Linseed oil.JPG'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Linseed_oil.JPG'
+      author: 'Micahandreadeleon'
+      license: 'CC BY-SA 3.0'
+      remark: illustration
+    - file: kougikly-russes-8.jpg
+      product: 'Kougikly russes 8 tubes en roseau'
+      source_title: 'Кугиклы Россия XIX век Дом-музей Петра Чайковского 19 октября 2024 года.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D1%83%D0%B3%D0%B8%D0%BA%D0%BB%D1%8B_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F_XIX_%D0%B2%D0%B5%D0%BA_%D0%94%D0%BE%D0%BC-%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_%D0%9F%D0%B5%D1%82%D1%80%D0%B0_%D0%A7%D0%B0%D0%B9%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_19_%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8F_2024_%D0%B3%D0%BE%D0%B4%D0%B0.jpg'
+      author: 'Беран2023'
+      license: 'CC0'
+    - file: nai-alto-courbe-22.jpg
+      product: 'Nai alto courbé 22 tubes, cadre acajou'
+      source_title: 'Panflute1.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Panflute1.jpg'
+      author: 'Alexander Kerschhofer (alias Multimann)'
+      license: 'CC BY-SA 3.0'
+    - file: nai-concert-22.jpg
+      product: 'Nai de concert 22 tubes en bambou verni'
+      source_title: 'Nai big.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Nai_big.jpg'
+      author: 'Zserghei'
+      license: 'Public domain'
+    - file: nai-etude-pyrograve.jpg
+      product: "Nai d'étude 20 tubes pyrogravé"
+      source_title: 'Nai small.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Nai_small.jpg'
+      author: ~
+      license: 'Public domain'
+    - file: nai-soprano-12.jpg
+      product: 'Nai soprano 12 tubes'
+      source_title: 'Pan flute Gibonus FP-12.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Pan_flute_Gibonus_FP-12.jpg'
+      author: 'ПростоУчастник'
+      license: 'CC0'
+    - file: rondador-equatorien.jpg
+      product: 'Rondador équatorien'
+      source_title: 'Rondador ecuatoriano.JPG'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Rondador_ecuatoriano.JPG'
+      author: 'Edjoerv'
+      license: 'CC BY-SA 4.0'
+    - file: siku-ancien-grave.jpg
+      product: 'Siku ancien gravé'
+      source_title: "(Auch) Flûte de pan décoré 'Musée des Amériques' - Auch.jpg"
+      source_url: "https://commons.wikimedia.org/wiki/File:(Auch)_Fl%C3%BBte_de_pan_d%C3%A9cor%C3%A9_'Mus%C3%A9e_des_Am%C3%A9riques'_-_Auch.jpg"
+      author: 'Didier Descouens'
+      license: 'Public domain'
+    - file: siku-double-rang.jpg
+      product: 'Siku andin double rangée 13 tubes'
+      source_title: 'Sicu o Sikus.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Sicu_o_Sikus.jpg'
+      author: 'Ana Orero'
+      license: 'CC BY-SA 4.0'
+    - file: siku-toyo.jpg
+      product: 'Siku toyo grand modèle'
+      source_title: 'Zampoña Grande.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Zampo%C3%B1a_Grande.jpg'
+      author: 'DPR LI'
+      license: 'CC BY-SA 4.0'
+    - file: syrinx-roseau-5.jpg
+      product: 'Syrinx en roseau 5 tubes'
+      source_title: 'Erronkariko haurrentzako kanaberazko pan flauta.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Erronkariko_haurrentzako_kanaberazko_pan_flauta.jpg'
+      author: 'Soinuenea'
+      license: 'CC BY-SA 4.0'
+    - file: trambita-carpates.jpg
+      product: 'Trâmbiță des Carpates 2,8 m'
+      source_title: 'Trombity.JPG'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Trombity.JPG'
+      author: 'Bechstein (pl.wikipedia)'
+      license: 'CC BY-SA 3.0'
+      remark: related_instrument
+      instrument: 'trombity'
+    - file: trambita-coudee-bucovine.jpg
+      product: 'Trâmbiță coudée de Bucovine'
+      source_title: 'Trâmbiță.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Tr%C3%A2mbi%C8%9B%C4%83.jpg'
+      author: ~
+      license: 'CC BY-SA 4.0'
+    - file: tulnic-apuseni.jpg
+      product: 'Tulnic des monts Apuseni 1,5 m'
+      source_title: 'Tulnice.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Tulnice.jpg'
+      author: 'Spiridon Ion Cepleanu'
+      license: 'CC BY-SA 4.0'
+    - file: zampona-chromatique.jpg
+      product: 'Zampoña chromatique'
+      source_title: 'Zampoña Cromática.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Zampo%C3%B1a_Crom%C3%A1tica.jpg'
+      author: 'Henrryq'
+      license: 'CC BY-SA 4.0'
+
+home:
+    - file: assets/images/decouvrir/bucium-trambita-fluier-bucovine-1932.jpg
+      source_title: 'Înmormântare la Liuzii Humorului (Bucovina). Trâmbița și fluierul (1932).jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:%C3%8Enmorm%C3%A2ntare_la_Liuzii_Humorului_(Bucovina)._Tr%C3%A2mbi%C8%9Ba_%C8%99i_fluierul_(1932).jpg'
+      author: 'Nicolae Ionescu'
+      license: 'CC BY-SA 4.0'
+    - file: assets/images/decouvrir/nai-de-concert.jpg
+      source_title: 'Nai big.jpg'
+      source_url: 'https://commons.wikimedia.org/wiki/File:Nai_big.jpg'
+      author: 'Zserghei'
+      license: 'Public domain'

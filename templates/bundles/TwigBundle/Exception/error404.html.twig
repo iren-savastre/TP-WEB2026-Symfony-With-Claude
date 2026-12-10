@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{#
+    Page 404 de la boutique (étape 21), affichée hors mode debug. Message volontairement neutre : une commande
+    d'un autre client répond aussi 404 (OrderVoter, ADR 0005) ; rien ne doit révéler qu'une ressource existe.
+    La mise en page commune ne dépend pas de la base (compteur de panier en session, liens de langue repliés
+    sur l'accueil quand aucune route n'a été trouvée).
+#}
+
+{% block title %}{{ 'error.not_found.title'|trans }}{% endblock %}
+
+{% block body %}
+    {% include 'bundles/TwigBundle/Exception/_message.html.twig' with {title: 'error.not_found.title', text: 'error.not_found.text'} %}
+{% endblock %}

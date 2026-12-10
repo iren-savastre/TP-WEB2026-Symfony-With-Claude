@@ -221,6 +221,23 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 - [x] 5 produits de démo de plus (27 au total), photos Wikimedia Commons créditées dans `CREDITS.md`.
 - [x] Tests (846 OK) et vérification.
 
+## Étape 21 — Page « Crédits photos » et pages d'erreur
+
+**Agents :** `dev-symfony` + `testeur` → `verificateur`
+
+- [x] Page « Crédits photos » traduite (lien dans le pied de page), source unique `config/photo_credits.yaml`.
+- [x] Pages d'erreur 404 / 403 / 500 personnalisées et traduites, sans détail technique.
+- [x] Tests (884 OK) et vérification ; roumain relu par l'utilisateur.
+
+## Étape 22 — Contenu du catalogue traduit (ADR 0013)
+
+**Agents :** `architecte` → `dev-symfony` + `migrations` + `admin-crud` → `testeur` → `verificateur`
+
+- [x] Conception (ADR 0013), choix validés par l'utilisateur.
+- [ ] Textes en/nl/ro des 27 produits et 5 catégories (roumain relu par l'utilisateur).
+- [ ] Colonne JSON `translations`, migration, lecture sur le site, back-office, snapshot `OrderItem` dans la langue de la commande.
+- [ ] Tests et vérification.
+
 ## Plus tard
 
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.

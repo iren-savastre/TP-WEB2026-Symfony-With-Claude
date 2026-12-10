@@ -9,6 +9,7 @@ layout:
   footer:
     tagline: '{shop_name} — pan flutes and buciums for enthusiasts and collectors.'
     demo: 'Demonstration shop: no real payment is taken.'
+    photo_credits: 'Photo credits'
 
 nav:
   main_label: 'Main navigation'
@@ -283,3 +284,33 @@ email_verification:
     message: 'To place an order, first confirm your email address ({email}) by opening the link we sent you. The link has a limited validity period.'
     hint: 'Cannot find it? Check your spam folder or request a new email.'
     account_link: 'Go to my account'
+
+photo_credits:
+  title: 'Photo credits'
+  intro: 'The photos in this demonstration shop come from Wikimedia Commons and are published under free licences: public domain, CC0, CC BY or CC BY-SA. They have been modified (cropped and resized); photos under the CC BY-SA licence are shared under the same licence.'
+  fictional: 'The shop is fictional: none of these products is actually for sale. Brand names visible in some photos belong to their respective owners.'
+  products_title: 'Product photos'
+  home_title: 'Home page photos'
+  home_page: 'Home page'
+  source: 'Source file'
+  author: 'Author'
+  author_unknown: 'unknown (not stated on Commons)'
+  license: 'Licence'
+  public_domain: 'Public domain'
+  remark_label: 'Note'
+  remark:
+    related_instrument: 'Photo of a related instrument: {instrument}'
+    illustration: 'Illustrative photo'
+
+error:
+  code: 'Error {code}'
+  home_link: 'Back to the home page'
+  not_found:
+    title: 'Page not found'
+    text: 'The page you requested does not exist or is no longer available.'
+  forbidden:
+    title: 'Access denied'
+    text: 'You are not allowed to access this page.'
+  generic:
+    title: 'An error occurred'
+    text: 'This page cannot be displayed right now. Please try again in a few moments.'

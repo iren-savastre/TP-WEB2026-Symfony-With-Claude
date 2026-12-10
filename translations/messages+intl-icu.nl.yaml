@@ -9,6 +9,7 @@ layout:
   footer:
     tagline: '{shop_name} — panfluiten en buciums voor liefhebbers en verzamelaars.'
     demo: 'Demonstratiewinkel: er wordt geen echte betaling uitgevoerd.'
+    photo_credits: 'Fotoverantwoording'
 
 nav:
   main_label: 'Hoofdnavigatie'
@@ -283,3 +284,33 @@ email_verification:
     message: 'Om een bestelling te plaatsen, bevestigt u eerst uw e-mailadres ({email}) via de link die wij u hebben gestuurd. De link is beperkt geldig.'
     hint: 'Niet gevonden? Controleer uw spammap of vraag een nieuwe e-mail aan.'
     account_link: 'Naar mijn account'
+
+photo_credits:
+  title: 'Fotoverantwoording'
+  intro: "De foto's van deze demonstratiewinkel komen van Wikimedia Commons en zijn gepubliceerd onder een vrije licentie: publiek domein, CC0, CC BY of CC BY-SA. Ze zijn bewerkt (bijgesneden en van formaat veranderd); foto's onder de CC BY-SA-licentie worden onder dezelfde licentie verspreid."
+  fictional: "De winkel is fictief: geen van deze producten is echt te koop. Merknamen die op sommige foto's zichtbaar zijn, behoren toe aan hun eigenaars."
+  products_title: "Productfoto's"
+  home_title: "Foto's van de homepage"
+  home_page: 'Homepage'
+  source: 'Bronbestand'
+  author: 'Auteur'
+  author_unknown: 'onbekend (niet vermeld op Commons)'
+  license: 'Licentie'
+  public_domain: 'Publiek domein'
+  remark_label: 'Opmerking'
+  remark:
+    related_instrument: 'Foto van een verwant instrument: {instrument}'
+    illustration: 'Illustratiefoto'
+
+error:
+  code: 'Fout {code}'
+  home_link: 'Terug naar de homepage'
+  not_found:
+    title: 'Pagina niet gevonden'
+    text: 'De gevraagde pagina bestaat niet of is niet meer beschikbaar.'
+  forbidden:
+    title: 'Toegang geweigerd'
+    text: 'U hebt geen toestemming om deze pagina te bekijken.'
+  generic:
+    title: 'Er is een fout opgetreden'
+    text: 'Deze pagina kan op dit moment niet worden weergegeven. Probeer het over enkele ogenblikken opnieuw.'

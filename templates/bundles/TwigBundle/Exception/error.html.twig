@@ -1,0 +1,34 @@
+{#
+    Page d'erreur générique (500 et autres codes sans gabarit dédié), étape 21, affichée hors mode debug.
+    Gabarit MINIMAL, volontairement indépendant de base.html.twig : une erreur 500 peut venir de la base de données,
+    de la session ou d'un composant ; cette page n'utilise ni base, ni session, ni composant Live, ni sécurité,
+    ni JavaScript. Seuls le traducteur, le routeur et la feuille de style (AssetMapper) sont sollicités.
+#}
+{%- set langue = app.request.locale in app_locales()|map(l => l.value) ? app.request.locale : 'fr' -%}
+<!DOCTYPE html>
+<html lang="{{ langue }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex">
+        <title>{{ 'error.generic.title'|trans }} — {{ 'brand.name'|trans }}</title>
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="container header-inner">
+                <a class="brand" href="{{ path('app_home', {_locale: langue}) }}">{{ 'brand.name'|trans }}</a>
+            </div>
+        </header>
+
+        <main id="contenu" class="container">
+            {% include 'bundles/TwigBundle/Exception/_message.html.twig' with {title: 'error.generic.title', text: 'error.generic.text'} %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p class="muted">{{ 'layout.footer.demo'|trans }}</p>
+            </div>
+        </footer>
+    </body>
+</html>

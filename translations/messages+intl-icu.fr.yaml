@@ -13,6 +13,7 @@ layout:
   footer:
     tagline: '{shop_name} — flûtes de Pan et buciums pour passionnés et collectionneurs.'
     demo: "Boutique de démonstration : aucun paiement réel n'est effectué."
+    photo_credits: 'Crédits photos'
 
 nav:
   main_label: 'Navigation principale'
@@ -289,3 +290,33 @@ email_verification:
     message: 'Pour passer commande, confirmez d''abord votre adresse e-mail ({email}) en ouvrant le lien que nous vous avons envoyé. Ce lien a une durée de validité limitée.'
     hint: 'Vous ne le trouvez pas ? Vérifiez vos courriers indésirables ou demandez un nouvel e-mail.'
     account_link: 'Aller à mon compte'
+
+photo_credits:
+  title: 'Crédits photos'
+  intro: "Les photos de cette boutique de démonstration proviennent de Wikimedia Commons et sont publiées sous licence libre : domaine public, CC0, CC BY ou CC BY-SA. Elles ont été modifiées (recadrées et redimensionnées) ; les photos sous licence CC BY-SA restent diffusées sous la même licence."
+  fictional: "La boutique est fictive : aucun de ces produits n'est réellement en vente. Les noms de marque visibles sur certaines photos appartiennent à leurs propriétaires."
+  products_title: 'Photos des produits'
+  home_title: "Photos de la page d'accueil"
+  home_page: "Page d'accueil"
+  source: 'Fichier source'
+  author: 'Auteur'
+  author_unknown: 'inconnu (non indiqué sur Commons)'
+  license: 'Licence'
+  public_domain: 'Domaine public'
+  remark_label: 'Remarque'
+  remark:
+    related_instrument: "Photo d'un instrument apparenté : {instrument}"
+    illustration: "Photo d'illustration"
+
+error:
+  code: 'Erreur {code}'
+  home_link: "Retour à l'accueil"
+  not_found:
+    title: 'Page introuvable'
+    text: "La page demandée n'existe pas ou n'est plus disponible."
+  forbidden:
+    title: 'Accès refusé'
+    text: "Vous n'avez pas l'autorisation d'accéder à cette page."
+  generic:
+    title: 'Une erreur est survenue'
+    text: 'Cette page ne peut pas être affichée pour le moment. Veuillez réessayer dans quelques instants.'

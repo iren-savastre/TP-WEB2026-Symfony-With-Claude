@@ -1,5 +1,7 @@
 # Crédits des photos de démonstration
 
+> **Source unique : `config/photo_credits.yaml`** (étape 21), lue par le site : page publique « Crédits photos » (`/{langue}/credits-photos`, lien dans le pied de page) et crédits sous les photos de l'accueil. Ce fichier-ci en est la version lisible : toute modification se fait d'abord dans le YAML, puis ici. `tests/Unit/DataFixtures/CreditsPhotosTest.php` échoue si les deux divergent (fichier, titre et lien Commons, auteur, licence, remarques « instrument apparenté » / « photo d'illustration ») ou si une photo versionnée n'a pas son crédit. Les autres précisions de la colonne « Remarque » (retouches) n'existent qu'ici.
+
 Photos des produits de démonstration (fixtures, `src/Story/AppStory.php`), toutes issues de [Wikimedia Commons](https://commons.wikimedia.org/) sous licence libre : domaine public, CC0, CC BY ou CC BY-SA. Chaque fichier a été **modifié** : redimensionné (parfois agrandi) et recadré en 1200 × 800 px (3:2), parfois pivoté de 90° ou complété par un fond uni ou un fond flou ; les photos sous CC BY-SA restent diffusées sous la même licence. Les noms de marque visibles appartiennent à leurs propriétaires ; la boutique est fictive.
 
 Peu de photos libres de buciums existent : certaines fiches montrent un instrument apparenté (trembita, trombity, ligawka) ou une photo d'illustration pour les accessoires, signalés dans la colonne « Remarque ».
