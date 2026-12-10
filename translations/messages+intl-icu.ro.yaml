@@ -61,6 +61,21 @@ home:
     title: 'Cele mai noi produse'
     empty: 'Catalogul este în curs de pregătire.'
     see_all: 'Vedeți întregul catalog'
+  discover:
+    bucium:
+      title: 'Descoperiți buciumul'
+      text: 'Buciumul este un instrument de suflat lung, din lemn, numit și trâmbiță sau tulnic, în funcție de regiune. De secole, ciobanii din munții României cântă din bucium pentru a comunica de la o vale la alta, pentru a aduna turmele și pentru a vesti marile evenimente din viața satului.'
+      link: 'Vedeți buciumele'
+      photo_alt: 'Doi cântăreți din trâmbiță și din fluier, în port popular bucovinean, 1932'
+    pan_flute:
+      title: 'Descoperiți flautul lui Pan'
+      text: 'Flautul lui Pan reunește un șir de tuburi de lungimi diferite, care cântă atunci când suflați peste marginea lor. În România, naiul, cu tuburile așezate în arc, însoțește de multă vreme sărbătorile și dansurile populare; în Anzi, siku și antara îi sunt rude apropiate.'
+      link: 'Vedeți naiurile'
+      photo_alt: 'Nai românesc de concert: tuburi de bambus lăcuit, așezate în arc sub o bandă de lemn închis la culoare'
+    credit:
+      photo_by: 'Fotografie: {author}'
+      public_domain: 'domeniu public'
+      source: 'sursa: Wikimedia Commons'
 
 catalog:
   title: 'Catalog'

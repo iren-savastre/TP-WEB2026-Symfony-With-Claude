@@ -222,6 +222,7 @@ final class AppStory extends Story
             ['Nais roumains', $pf, 'Nai de concert 22 tubes en bambou verni', 'Atelier Doina', null, $n, 89000, 3, 'nai-concert-22', 'Nai courbe de 22 tubes, accordé en sol : sonorité claire et vibrato expressif.'],
             ['Nais roumains', $pf, 'Nai d\'étude 20 tubes pyrogravé', 'Atelier Valea Verde', null, $n, 24900, 8, 'nai-etude-pyrograve', 'Nai robuste et juste au décor pyrogravé, pour les premières années d\'apprentissage.'],
             ['Nais roumains', $pf, 'Nai soprano 12 tubes', 'Atelier Valea Verde', null, $n, 18900, 10, 'nai-soprano-12', 'Petit nai à bandeau de noyer, pour les mélodies aiguës et le voyage.'],
+            ['Nais roumains', $pf, 'Nai alto courbé 22 tubes, cadre acajou', 'Atelier Doina', null, $n, 79000, 2, 'nai-alto-courbe-22', 'Nai alto aux tubes de bambou montés sur un cadre cintré en acajou : un registre plus grave que le soprano, pour l\'accompagnement et le jeu d\'ensemble.'],
             // Flûtes de Pan du monde
             ['Flûtes de Pan du monde', $pf, 'Siku andin double rangée 13 tubes', 'Taller Viento del Lago', null, $n, 4900, 20, 'siku-double-rang', 'Siku en roseau à deux rangées (ira et arca), pour le jeu en dialogue.'],
             ['Flûtes de Pan du monde', $pf, 'Antara à tressage de laine', 'Taller Viento del Lago', null, $n, 6900, 12, 'antara-laine', 'Flûte de Pan andine à une rangée, tubes en bambou liés par une tresse de laine colorée.'],
@@ -232,6 +233,9 @@ final class AppStory extends Story
             ['Flûtes de Pan du monde', $pf, 'Flûte de Pan ancienne 5 tubes en bambou', 'Facteur anonyme', 1930, $r, 29000, 1, 'flute-de-pan-ancienne-bambou', 'Pièce de collection aux ligatures tressées d\'origine, consolidées par notre atelier.'],
             ['Flûtes de Pan du monde', $pf, 'Siku ancien gravé', 'Facteur anonyme', 1960, $r, 39000, 1, 'siku-ancien-grave', 'Tubes gravés de motifs géométriques, ligatures refaites à l\'identique.'],
             ['Flûtes de Pan du monde', $pf, 'Flûte de Pan andine ancienne à cordelettes', 'Facteur anonyme', 1910, $r, 52000, 1, 'flute-andine-ancienne', 'Instrument ancien avec ses cordelettes tressées, stabilisé pour la vitrine.'],
+            ['Flûtes de Pan du monde', $pf, 'Flûte de Pan des îles Salomon (collection)', 'Facteur anonyme', null, $r, 68000, 1, 'flute-de-pan-salomon', 'Pièce de collection des îles Salomon : tubes de bambou de longueurs décroissantes, tenus par un laçage croisé en fibres végétales. Ligatures consolidées, pour la vitrine plutôt que pour le jeu.'],
+            ['Flûtes de Pan du monde', $pf, 'Kougikly russes 8 tubes en roseau', 'Facteur anonyme', null, $u, 34000, 1, 'kougikly-russes-8', 'Flûte de Pan russe à huit tubes de roseau liés par deux rangs de ficelle. Pièce de collection, patine d\'origine.'],
+            ['Flûtes de Pan du monde', $pf, 'Flûte de Pan d\'Ica à coquillages (collection)', 'Facteur anonyme', null, $r, 58000, 1, 'flute-de-pan-ica-coquillages', 'Flûte de Pan de la vallée d\'Ica, au Pérou : tubes de roseau gainés de fil et ornés de petits coquillages. Pièce de collection fragile, stabilisée pour la vitrine.'],
             // Accessoires et entretien (catégorie commune aux deux familles)
             ['Accessoires et entretien', $pf, 'Cire d\'accord pour nai 50 g', 'Atelier Valea Verde', null, $n, 1490, 50, 'cire-accord-nai', 'Cire d\'abeille pure pour régler la hauteur de chaque tube.'],
             ['Accessoires et entretien', $bu, 'Housse de transport pour bucium', 'Atelier Trei Brazi', null, $n, 8900, 8, 'housse-bucium', 'Housse en toile épaisse doublée, avec poignée et bandoulière.'],
@@ -241,6 +245,7 @@ final class AppStory extends Story
             ['Buciums', $bu, 'Bucium droit en érable 2 m', 'Atelier Trei Brazi', null, $n, 52000, 3, 'bucium-droit-erable', 'Bucium clair et léger, facile à transporter.'],
             ['Buciums', $bu, 'Bucium de cérémonie 3 m', 'Atelier Codru', null, $n, 89000, 2, 'bucium-ceremonie-300', 'Grand modèle des fêtes de village, grave et puissant.'],
             ['Buciums', $bu, 'Bucium ancien de Bucovine en écorce', 'Facteur anonyme', 1900, $r, 420000, 1, 'bucium-ancien-bucovine', 'Pièce de musée gainée d\'écorce, fissures stabilisées.'],
+            ['Buciums', $bu, 'Bucium courbe décoré au fer', 'Atelier Codru', null, $u, 46000, 1, 'bucium-courbe-decore', 'Trompe courbe en bois cerclée de liens, ornée de rosaces gravées au fer chaud. Forme apparentée à la ligawka de Pologne ; patine d\'usage.'],
             // Tulnics et trâmbițe
             ['Tulnics et trâmbițe', $bu, 'Tulnic des monts Apuseni 1,5 m', 'Atelier Codru', null, $n, 49000, 3, 'tulnic-apuseni', 'Trompe droite des Moți, jouée traditionnellement par les femmes.'],
             ['Tulnics et trâmbițe', $bu, 'Trâmbiță des Carpates 2,8 m', 'Atelier Trei Brazi', null, $n, 79000, 2, 'trambita-carpates', 'Bois cerclé de laiton, son grave et puissant.'],

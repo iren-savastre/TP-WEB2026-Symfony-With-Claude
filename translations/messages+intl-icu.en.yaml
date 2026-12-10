@@ -56,6 +56,21 @@ home:
     title: 'Latest arrivals'
     empty: 'The catalogue is being prepared.'
     see_all: 'View the whole catalogue'
+  discover:
+    bucium:
+      title: 'Discover the bucium'
+      text: 'The bucium is a long wooden horn, also called trâmbiță or tulnic depending on the region. For centuries, shepherds in the Romanian mountains have played it to call from one valley to the next, gather their flocks and announce the great events of village life.'
+      link: 'Browse buciums'
+      photo_alt: 'Two trâmbiță and fluier players in Bukovinian costume, 1932'
+    pan_flute:
+      title: 'Discover the pan flute'
+      text: 'The pan flute brings together a row of pipes of different lengths, which sing when you blow across their edge. In Romania, the nai, with its pipes set in a curve, has long accompanied festivals and folk dances; in the Andes, the siku and the antara are its cousins.'
+      link: 'Browse pan flutes'
+      photo_alt: 'Romanian concert nai: varnished bamboo pipes set in a curve beneath a dark wooden band'
+    credit:
+      photo_by: 'Photo: {author}'
+      public_domain: 'public domain'
+      source: 'source: Wikimedia Commons'
 
 catalog:
   title: 'Catalogue'

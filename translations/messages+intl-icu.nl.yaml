@@ -56,6 +56,21 @@ home:
     title: 'Nieuw binnen'
     empty: 'De catalogus wordt momenteel samengesteld.'
     see_all: 'Bekijk de hele catalogus'
+  discover:
+    bucium:
+      title: 'Ontdek de bucium'
+      text: 'De bucium is een lange houten hoorn, die afhankelijk van de streek ook trâmbiță of tulnic wordt genoemd. Al eeuwenlang bespelen herders in de Roemeense bergen hem om van het ene dal naar het andere te communiceren, hun kuddes bijeen te brengen en de grote gebeurtenissen van het dorp aan te kondigen.'
+      link: 'Bekijk de buciums'
+      photo_alt: 'Twee bespelers van trâmbiță en fluier in klederdracht uit Boekovina, 1932'
+    pan_flute:
+      title: 'Ontdek de panfluit'
+      text: 'De panfluit bestaat uit een rij pijpen van verschillende lengte, die gaan zingen wanneer u over hun rand blaast. In Roemenië begeleidt de nai, met zijn pijpen in een boog, al lang feesten en volksdansen; in de Andes zijn de siku en de antara verwante instrumenten.'
+      link: 'Bekijk de panfluiten'
+      photo_alt: 'Roemeense concertnai: gelakte bamboepijpen in een boog onder een donkere houten band'
+    credit:
+      photo_by: 'Foto: {author}'
+      public_domain: 'publiek domein'
+      source: 'bron: Wikimedia Commons'
 
 catalog:
   title: 'Catalogus'

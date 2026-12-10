@@ -236,7 +236,7 @@ docker run --rm --user root --network ecommerce-preprod_default \
     chown -R 33:33 /uploads'
 ```
 
-Résultat attendu : `> purging database` puis `> loading App\DataFixtures\AppFixtures` ; 22 produits avec photo (copiées dans le volume `uploads_data`), 5 catégories, des commandes à différents statuts. Durée : environ une minute (téléchargement des dépendances). L'image outil peut ensuite être supprimée : `docker rmi ecommerce-preprod-outils`.
+Résultat attendu : `> purging database` puis `> loading App\DataFixtures\AppFixtures` ; 27 produits avec photo (copiées dans le volume `uploads_data`), 5 catégories, des commandes à différents statuts. Durée : environ une minute (téléchargement des dépendances). L'image outil peut ensuite être supprimée : `docker rmi ecommerce-preprod-outils`.
 
 Comptes créés (mot de passe commun **`password`**, connu de tous puisqu'il figure dans le README) :
 

@@ -60,6 +60,22 @@ home:
     title: 'Dernières arrivées'
     empty: 'Le catalogue est en cours de préparation.'
     see_all: 'Voir tout le catalogue'
+  # Sections « Découvrir » (étape 20) : texte de présentation, photo (asset statique) et crédit affiché.
+  discover:
+    bucium:
+      title: 'Découvrir le bucium'
+      text: "Le bucium est une longue trompe en bois, appelée aussi trâmbiță ou tulnic selon les régions. Depuis des siècles, les bergers des montagnes roumaines en jouent pour communiquer d'une vallée à l'autre, rassembler les troupeaux et annoncer les grands événements du village."
+      link: 'Voir les buciums'
+      photo_alt: 'Deux joueurs de trâmbiță et de fluier en costume de Bucovine, 1932'
+    pan_flute:
+      title: 'Découvrir la flûte de Pan'
+      text: "La flûte de Pan réunit une rangée de tuyaux de longueurs différentes, que l'on fait chanter en soufflant sur leur bord. En Roumanie, le nai, aux tuyaux disposés en arc, accompagne depuis longtemps les fêtes et les danses populaires ; dans les Andes, le siku et l'antara en sont les cousins."
+      link: 'Voir les flûtes de Pan'
+      photo_alt: 'Nai roumain de concert : tuyaux de bambou verni disposés en arc sous un bandeau de bois sombre'
+    credit:
+      photo_by: 'Photo : {author}'
+      public_domain: 'domaine public'
+      source: 'source : Wikimedia Commons'
 
 catalog:
   title: 'Catalogue'
