@@ -6,8 +6,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-10 16:00** — Branche `feature/22-catalogue-traduit` (mise à jour sur `17023c7` après un `fetch` manqué) : **étape 22 commencée**. ADR 0013 copié dans `docs/architecture/decisions/`, **accepté** (choix de l'utilisateur ajoutés). Lancés en parallèle : rédaction des textes (`src/DataFixtures/catalogue_traductions.yaml`, lot 4) et lots techniques 1-3 (entités, migration, front, back-office). Textes rédigés (`src/DataFixtures/catalogue_traductions.yaml`, clés = slugs français) ; **roumain validé tel quel par l'utilisateur le 2026-12-10** (13 points de doute : versions proposées gardées, sauf **syrinx → « siringă »** en roumain, féminin : « Siringă din trestie… », « Siringă mică… inspirată » — pas « seringă », qui veut dire seringue ; et **kougikly → « Flaut de Pan rusesc (kugikly) cu 8 tuburi din trestie »** (mot inconnu en roumain, choix A de l'utilisateur) ; anglais et néerlandais non relus). **Prochaine action** : fin des lots techniques, lecture du YAML par `AppStory`, tests (lot 5), audit court (lot 6), `verificateur` (lot 7), doc et notes d'amendement des ADR 0003/0008/0010.
-- **2026-12-11 09:21** — Branche `feature/22-catalogue-traduit` : **étape 22 terminée, non commitée** (fiche `documentation-dev/2026-12-11_09-21_Etape-22-contenu-du-catalogue-traduit.md`). `verificateur` OK (935 tests) ; audit : B1 corrigé (lecture tolérante), B2 accepté. Commandes de commit / push / PR données à l'utilisateur. **Code figé** : plus de fonctionnalités ; prochaine étape = parcours d'achat vérifié à la main par l'utilisateur (3 paiements + Mailpit) et fiche de révision pour la soutenance.
+- **2026-12-11 10:10** — Sur `main` (`f757eba`), à jour. `/doctor` : installation saine ; 47 % de l'usage venait de sous-agents `general-purpose` sur Opus, faute de passer le `model` de la fiche de l'agent : à faire désormais (noté dans la mémoire locale de Claude). Conseillé : ouvrir Claude Code depuis le dossier du projet et faire `/clear` entre les tâches. **Prochaine session** : parcours d'achat vérifié à la main par l'utilisateur, puis fiche de révision pour la soutenance (sur demande).
+- **2026-12-11 10:22** — Branche `feature/23-couleur-indigo` (depuis `f757eba`) : en-tête et pied de page en bleu indigo (fiche `documentation-dev/2026-12-11_10-22_Etape-23-couleur-indigo-en-tete-et-pied-de-page.md`) ; commandes de commit / push / PR données. **Projet terminé côté code** ; reste le parcours d'achat vérifié à la main par l'utilisateur.
 
 ## À faire
 
@@ -21,6 +21,8 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
 - [ ] Déploiement de préproduction : **fait par le formateur (Mikael) sur son VPS** (précisé par l'utilisateur le 2026-12-09) ; garder `docs/devops/vps-preprod.md` exact et complet pour lui (procédure) ; confirmer sur place l'IP source vue par nginx (`172.30.0.1`, `TRUSTED_PROXIES`) et le comportement derrière le vrai reverse proxy.
 
 ## Décisions
+
+- **2026-12-11 — Couleur de l'en-tête et du pied de page** (choix de l'utilisateur parmi 4 couleurs traditionnelles) : **bleu indigo `#2b3a55`**, texte crème `#f3e9d7`, la même pour les deux ; boutons toujours rouge brique ; liseré brodé non retenu.
 
 - **2026-12-11 — Gel du code après l'étape 22** (décision de l'utilisateur : « on va finir, déjà c'est trop ») : le cahier des charges demande les étapes 0 à 13 ; les étapes 14 à 22 sont en plus et séparées dans le README (« Au-delà du cahier des charges »). Plus aucune fonctionnalité avant le rendu du 14 décembre.
 
