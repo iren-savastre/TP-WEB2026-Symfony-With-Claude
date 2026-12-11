@@ -234,9 +234,11 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 **Agents :** `architecte` → `dev-symfony` + `migrations` + `admin-crud` → `testeur` → `verificateur`
 
 - [x] Conception (ADR 0013), choix validés par l'utilisateur.
-- [ ] Textes en/nl/ro des 27 produits et 5 catégories (roumain relu par l'utilisateur).
-- [ ] Colonne JSON `translations`, migration, lecture sur le site, back-office, snapshot `OrderItem` dans la langue de la commande.
-- [ ] Tests et vérification.
+- [x] Textes en/nl/ro des 27 produits et 5 catégories (roumain relu par l'utilisateur).
+- [x] Colonne JSON `translations`, migration, lecture sur le site, back-office, snapshot `OrderItem` dans la langue de la commande.
+- [x] Tests et vérification (`verificateur` OK, 935 tests ; audit : B1 corrigé, B2 accepté).
+
+**Fin des fonctionnalités** : code figé après l'étape 22 (décision de l'utilisateur, 2026-12-11). Reste : parcours d'achat vérifié à la main, préparation de la soutenance.
 
 ## Plus tard
 

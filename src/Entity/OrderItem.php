@@ -47,6 +47,7 @@ class OrderItem
 
     /**
      * Copie nom, image et prix du produit au moment de l'achat.
+     * Le nom est copié dans la langue de la commande, avec repli sur le français (ADR 0013 § 6, amende ADR 0003).
      */
     public static function snapshot(Order $order, Product $product, int $quantity): self
     {
@@ -57,7 +58,7 @@ class OrderItem
         return new self(
             $order,
             $product,
-            $product->getName(),
+            $product->getNameIn($order->getLocale()),
             $product->getImageFilename(),
             $product->getPriceInCents(),
             $quantity,

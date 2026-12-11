@@ -72,6 +72,7 @@ erDiagram
         varchar100 name UK
         varchar120 slug UK
         smallint position
+        json translations "en, nl, ro (ADR 0013)"
     }
     PRODUCT {
         binary16 id PK "UUIDv7"
@@ -87,6 +88,7 @@ erDiagram
         smallint_unsigned year_of_manufacture "nullable"
         varchar20 item_condition "ProductCondition"
         varchar255 image_filename "nullable"
+        json translations "en, nl, ro (ADR 0013)"
         datetime created_at
         datetime updated_at
     }
@@ -157,9 +159,12 @@ Implémente `UserInterface` et `PasswordAuthenticatedUserInterface`. Contrainte 
 | `name` | `string` | `string(100)`, **unique** | non | `NotBlank`, `Length(max: 100)`, `UniqueEntity` |
 | `slug` | `string` | `string(120)`, **unique** | non | calculé depuis `name` (`AsciiSlugger`), URL `/categorie/{slug}` |
 | `position` | `int` | `smallint` unsigned, défaut 0 | non | ordre d'affichage du menu, `PositiveOrZero` |
+| `translations` | `array<string, array{name?: string}>` | `json` (MariaDB : `LONGTEXT` + `CHECK (json_valid(…))`), sans défaut | non | traductions du nom en `en`, `nl`, `ro` (ADR 0013) ; **jamais `fr`** (le français reste dans `name`) ; `All` + `Collection(name: Length(max: 100))` ; normalisées par `setTranslations()` |
 | `products` | `Collection<Product>` | OneToMany inverse (`mappedBy: 'category'`) | — | aucune cascade |
 
 `__toString()` renvoie `name` (utile pour `AssociationField` d'EasyAdmin).
+
+Traductions (ADR 0013) : `getNameIn(AppLocale|string $locale)` renvoie le nom traduit, ou le français s'il manque (repli silencieux) ; `getMissingTranslations()` liste les langues sans nom (colonne « Traductions » du back-office). `name`, `slug`, `UniqueEntity` et `__toString()` restent **français** : le filtre `?categorie=<slug>` garde le slug français dans toutes les langues.
 
 ### 4.3 `Product` (table `product`)
 
@@ -180,11 +185,14 @@ Classe annotée `#[Vich\Uploadable]` et `#[ORM\HasLifecycleCallbacks]`.
 | `yearOfManufacture` | `?int` | `smallint` unsigned | oui | année de fabrication ; `GreaterThanOrEqual(1700)` et callback refusant une année future |
 | `condition` | `ProductCondition` | `string(20)`, `enumType`, colonne **`item_condition`** (`condition` est un mot réservé SQL), défaut `new` | non | `new` (neuf), `used` (occasion), `restored` (restauré) |
 | `imageFilename` | `?string` | `string(255)` | oui | nom de fichier seul (jamais de BLOB), écrit par Vich |
+| `translations` | `array<string, array{name?: string, description?: string}>` | `json` (MariaDB : `LONGTEXT` + `CHECK (json_valid(…))`), sans défaut | non | traductions du nom et de la description en `en`, `nl`, `ro` (ADR 0013) ; **jamais `fr`** ; `All` + `Collection(name: Length(min: 2, max: 150), description: Length(max: 10000))` — 150 car le nom traduit est copié dans `order_item.product_name` ; normalisées par `setTranslations()` |
 | `imageFile` | `?File` | **non mappé** | oui | `#[Vich\UploadableField(mapping: 'products', fileNameProperty: 'imageFilename')]` + `Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])` |
 | `createdAt` | `\DateTimeImmutable` | `datetime_immutable` | non | constructeur |
 | `updatedAt` | `\DateTimeImmutable` | `datetime_immutable` | non | `PreUpdate` **et** `setImageFile()` (voir §5) |
 
 Index : `idx_product_catalogue (is_active, family)` pour la liste publique ; l'index de `category_id` est créé automatiquement par la clé étrangère ; `idx_product_slug (slug)`.
+
+Traductions du contenu (ADR 0013, migration `Version20261210145732`) : le français reste dans `name` / `description` (back-office, recherche EasyAdmin, slug, `__toString()`) ; le front lit `getNameIn($locale)` / `getDescriptionIn($locale)` (Twig : `product.nameIn(app.locale)`), avec **repli champ par champ** sur le français. `setTranslations()` normalise : seules les langues d'`AppLocale` hors `fr`, champs connus, `trim()`, champs puis langues vides retirés, langues dans l'ordre d'`AppLocale` (JSON stable). `getMissingTranslations()` : langues dont le nom ou la description manque. La colonne fait partie de la ligne : aucune requête ni jointure de plus (pas de N+1) ; pas d'index ni de tri sur les noms traduits. Après la migration, recharger les fixtures (`doctrine:fixtures:load -n`) pour obtenir les textes de démo traduits ; sans rechargement, tout s'affiche en français.
 
 ### 4.4 `Order` (table `customer_order`)
 
@@ -217,7 +225,7 @@ Classe `#[ORM\Entity(readOnly: true)]` ; **toutes les propriétés mappées sont
 | `id` | `?int` | `integer`, PK auto | non | seule propriété non `readonly` (affectée par Doctrine après l'insertion) |
 | `order` | `Order` | ManyToOne, propriétaire, `inversedBy: 'items'`, `JoinColumn(nullable: false, onDelete: 'CASCADE')` | non | |
 | `product` | `?Product` | ManyToOne, `JoinColumn(nullable: true, onDelete: 'SET NULL')` | oui | lien « vivant » (décrémentation du stock, lien vers la fiche) ; peut devenir `null`, l'historique reste lisible grâce au snapshot |
-| `productName` | `string` | `string(150)` | non | **copie** de `Product::name` |
+| `productName` | `string` | `string(150)` | non | **copie** du nom du produit **dans la langue de la commande** (`Product::getNameIn($order->getLocale())`, repli sur le français ; ADR 0013 § 6, amende ADR 0003) ; les commandes antérieures gardent leur nom français |
 | `productImage` | `?string` | `string(255)` | oui | **copie** de `Product::imageFilename` |
 | `unitPriceInCents` | `int` | `integer` unsigned | non | **copie** de `Product::priceInCents` |
 | `quantity` | `int` | `integer` unsigned | non | `Range(min: 1, max: 99)` (contrôle aussi fait par le service de commande) |

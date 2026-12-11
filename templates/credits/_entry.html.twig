@@ -1,4 +1,7 @@
-{# Une photo créditée (App\Service\Credits\PhotoCredit) ; miniature décorative : le nom est écrit juste à côté. #}
+{#
+    Une photo créditée (App\Service\Credits\PhotoCredit) ; miniature décorative : le nom est écrit juste à côté.
+    Nom du produit dans la langue de la page s'il existe en base avec ce fichier (products_by_file), sinon le nom français du YAML (ADR 0013 § 5).
+#}
 <li class="credit-entry">
     {% if credit.isHomePage %}
         <img src="{{ asset(credit.assetPath) }}" alt="" width="300" height="300" loading="lazy" decoding="async">
@@ -6,7 +9,8 @@
         <img src="{{ credit.file|imagine_filter('product_thumb') }}" alt="" width="300" height="300" loading="lazy" decoding="async">
     {% endif %}
     <div>
-        <h3>{{ credit.isHomePage ? 'photo_credits.home_page'|trans : credit.productName }}</h3>
+        {% set credited_product = products_by_file[credit.file] ?? null %}
+        <h3>{{ credit.isHomePage ? 'photo_credits.home_page'|trans : (credited_product ? credited_product.nameIn(app.locale) : credit.productName) }}</h3>
         <dl class="credit-details">
             <dt>{{ 'photo_credits.source'|trans }}</dt>
             <dd><a href="{{ credit.sourceUrl }}" class="credit-source">{{ credit.sourceTitle }}</a></dd>

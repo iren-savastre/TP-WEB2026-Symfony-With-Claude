@@ -1,0 +1,134 @@
+# Traductions du catalogue de démo (ADR 0013, § 9). Le français est dans AppStory ; clés = slugs français.
+#
+# Lu par App\Story\AppStory (Yaml::parseFile) : setTranslations() sur chaque catégorie et chaque produit.
+# Clés : slug calculé par setName() (AsciiSlugger, minuscules) depuis le nom français d'AppStory ;
+# un produit renommé dans AppStory doit être renommé ici (TraductionsCatalogueDemoTest).
+# Règles : marques non traduites ; noms propres d'instruments conservés ; mesures en 2.4 m (en), 2,4 m (nl, ro) ;
+# roumain avec diacritiques à virgule (ș, ț), jamais de cédille ; aucun HTML ; noms ≤ 150 caractères.
+# Anglais britannique (comme les traductions d'interface : « catalogue »).
+
+categories:
+    nais-roumains: { en: 'Romanian nais', nl: 'Roemeense nais', ro: 'Naiuri românești' }
+    flutes-de-pan-du-monde: { en: 'Pan flutes of the world', nl: 'Panfluiten uit de hele wereld', ro: 'Flaute de Pan din lume' }
+    buciums: { en: 'Buciums', nl: 'Buciums', ro: 'Buciume' }
+    tulnics-et-trambite: { en: 'Tulnics and trâmbițe', nl: 'Tulnics en trâmbițe', ro: 'Tulnice și trâmbițe' }
+    accessoires-et-entretien: { en: 'Accessories and care', nl: 'Accessoires en onderhoud', ro: 'Accesorii și întreținere' }
+
+products:
+    # Nais roumains
+    nai-de-concert-22-tubes-en-bambou-verni:
+        en: { name: 'Concert nai, 22 varnished bamboo pipes', description: 'Curved 22-pipe nai tuned in G: a clear tone and expressive vibrato.' }
+        nl: { name: 'Concertnai met 22 pijpen van gelakt bamboe', description: 'Gebogen nai met 22 pijpen, gestemd in G: heldere klank en expressief vibrato.' }
+        ro: { name: 'Nai de concert cu 22 de tuburi din bambus lăcuit', description: 'Nai curbat cu 22 de tuburi, acordat în sol: sunet limpede și vibrato expresiv.' }
+    nai-d-etude-20-tubes-pyrograve:
+        en: { name: 'Student nai, 20 pipes, pyrography decoration', description: 'A sturdy, well-tuned nai with pyrography decoration, for the first years of learning.' }
+        nl: { name: 'Studienai met 20 pijpen en ingebrand decor', description: 'Stevige, zuiver gestemde nai met ingebrand decor, voor de eerste jaren van het leren spelen.' }
+        ro: { name: 'Nai de studiu cu 20 de tuburi, pirogravat', description: 'Nai robust și bine acordat, cu decor pirogravat, pentru primii ani de studiu.' }
+    nai-soprano-12-tubes:
+        en: { name: 'Soprano nai, 12 pipes', description: 'A small nai with a walnut band, for high melodies and for travelling.' }
+        nl: { name: 'Sopraannai met 12 pijpen', description: 'Kleine nai met een band van notenhout, voor hoge melodieën en op reis.' }
+        ro: { name: 'Nai sopran cu 12 tuburi', description: 'Nai mic cu bandă din lemn de nuc, pentru melodii înalte și pentru călătorii.' }
+    nai-alto-courbe-22-tubes-cadre-acajou:
+        en: { name: 'Curved alto nai, 22 pipes, mahogany frame', description: 'Alto nai with bamboo pipes mounted on a curved mahogany frame: a lower register than the soprano, for accompaniment and ensemble playing.' }
+        nl: { name: 'Gebogen altnai met 22 pijpen, frame van mahonie', description: 'Altnai met bamboepijpen op een gebogen frame van mahonie: een lager register dan de sopraan, voor begeleiding en samenspel.' }
+        ro: { name: 'Nai alto curbat cu 22 de tuburi, cadru din mahon', description: 'Nai alto cu tuburi din bambus montate pe un cadru arcuit din mahon: un registru mai grav decât al naiului sopran, pentru acompaniament și cântatul în ansamblu.' }
+
+    # Flûtes de Pan du monde
+    siku-andin-double-rangee-13-tubes:
+        en: { name: 'Andean double-row siku, 13 pipes', description: 'Reed siku with two rows (ira and arca), for playing in dialogue.' }
+        nl: { name: 'Andessiku met dubbele rij, 13 pijpen', description: 'Siku van riet met twee rijen (ira en arca), om in dialoog te spelen.' }
+        ro: { name: 'Siku andin cu rând dublu, 13 tuburi', description: 'Siku din trestie cu două rânduri (ira și arca), pentru cântatul în dialog.' }
+    antara-a-tressage-de-laine:
+        en: { name: 'Antara with wool braiding', description: 'Single-row Andean pan flute, its bamboo pipes bound by a colourful wool braid.' }
+        nl: { name: 'Antara met wollen vlechtwerk', description: 'Andespanfluit met één rij, met bamboepijpen die door een vlecht van gekleurde wol worden samengehouden.' }
+        ro: { name: 'Antara cu împletitură de lână', description: 'Flaut de Pan andin cu un singur rând, cu tuburi din bambus legate printr-o împletitură de lână colorată.' }
+    zampona-chromatique:
+        en: { name: 'Chromatic zampoña', description: 'Two offset rows that give every chromatic note; woven braid trim.' }
+        nl: { name: 'Chromatische zampoña', description: 'Twee verspringende rijen die alle chromatische tonen geven, met geweven band.' }
+        ro: { name: 'Zampoña cromatică', description: 'Două rânduri decalate care dau toate notele cromatice, cu galon țesut.' }
+    siku-toyo-grand-modele:
+        en: { name: 'Toyo siku, large model', description: 'Bass siku with pipes over a metre long, decorated with coloured bands.' }
+        nl: { name: 'Toyo-siku, groot model', description: 'Bassiku met pijpen van meer dan een meter, versierd met gekleurde banden.' }
+        ro: { name: 'Siku toyo, model mare', description: 'Siku bas cu tuburi de peste un metru, împodobit cu benzi colorate.' }
+    rondador-equatorien:
+        en: { name: 'Ecuadorian rondador', description: 'Pan flute from Ecuador with alternating pipes and a characteristic sound in thirds.' }
+        nl: { name: 'Ecuadoraanse rondador', description: 'Panfluit uit Ecuador met afwisselende pijpen en een kenmerkende klank in tertsen.' }
+        ro: { name: 'Rondador ecuadorian', description: 'Flaut de Pan din Ecuador cu tuburi alternate și sunetul caracteristic în terțe.' }
+    syrinx-en-roseau-5-tubes:
+        en: { name: 'Reed syrinx, 5 pipes', description: 'A small syrinx of bound reeds, inspired by pastoral models.' }
+        nl: { name: 'Rieten syrinx met 5 pijpen', description: 'Kleine syrinx van samengebonden riet, geïnspireerd op herdersmodellen.' }
+        ro: { name: 'Siringă din trestie cu 5 tuburi', description: 'Siringă mică din trestie legată, inspirată de modelele păstorești.' }
+    flute-de-pan-ancienne-5-tubes-en-bambou:
+        en: { name: 'Antique bamboo pan flute, 5 pipes', description: 'Collector''s piece with its original braided bindings, reinforced by our workshop.' }
+        nl: { name: 'Antieke panfluit met 5 bamboepijpen', description: 'Verzamelstuk met de oorspronkelijke gevlochten bindingen, verstevigd in onze werkplaats.' }
+        ro: { name: 'Flaut de Pan vechi cu 5 tuburi din bambus', description: 'Piesă de colecție cu legăturile împletite originale, consolidate în atelierul nostru.' }
+    siku-ancien-grave:
+        en: { name: 'Antique engraved siku', description: 'Pipes engraved with geometric patterns; bindings remade exactly as the originals.' }
+        nl: { name: 'Antieke gegraveerde siku', description: 'Pijpen gegraveerd met geometrische motieven, bindingen identiek opnieuw gemaakt.' }
+        ro: { name: 'Siku vechi gravat', description: 'Tuburi gravate cu motive geometrice, legături refăcute identic.' }
+    flute-de-pan-andine-ancienne-a-cordelettes:
+        en: { name: 'Antique Andean pan flute with cords', description: 'An antique instrument with its braided cords, stabilised for display.' }
+        nl: { name: 'Antieke Andespanfluit met koordjes', description: 'Antiek instrument met zijn gevlochten koordjes, gestabiliseerd voor de vitrine.' }
+        ro: { name: 'Flaut de Pan andin vechi, cu șnururi', description: 'Instrument vechi, cu șnururile sale împletite, stabilizat pentru vitrină.' }
+    flute-de-pan-des-iles-salomon-collection:
+        en: { name: 'Solomon Islands pan flute (collector''s piece)', description: 'Collector''s piece from the Solomon Islands: bamboo pipes of decreasing length, held together by criss-cross lacing of plant fibre. Bindings reinforced; for display rather than for playing.' }
+        nl: { name: 'Panfluit van de Salomonseilanden (verzamelstuk)', description: 'Verzamelstuk van de Salomonseilanden: bamboepijpen van aflopende lengte, samengehouden door kruiselings vlechtwerk van plantenvezels. Bindingen verstevigd, eerder voor de vitrine dan om te bespelen.' }
+        ro: { name: 'Flaut de Pan din Insulele Solomon (colecție)', description: 'Piesă de colecție din Insulele Solomon: tuburi din bambus de lungimi descrescătoare, prinse printr-o legătură în cruce din fibre vegetale. Legături consolidate, mai degrabă pentru vitrină decât pentru cântat.' }
+    kougikly-russes-8-tubes-en-roseau:
+        en: { name: 'Russian kougikly, 8 reed pipes', description: 'Russian pan flute with eight reed pipes bound by two rows of string. Collector''s piece, original patina.' }
+        nl: { name: 'Russische kougikly met 8 rieten pijpen', description: 'Russische panfluit met acht rieten pijpen, verbonden door twee rijen touw. Verzamelstuk, oorspronkelijk patina.' }
+        ro: { name: 'Flaut de Pan rusesc (kugikly) cu 8 tuburi din trestie', description: 'Flaut de Pan rusesc cu opt tuburi din trestie, legate cu două rânduri de sfoară. Piesă de colecție, patină originală.' }
+    flute-de-pan-d-ica-a-coquillages-collection:
+        en: { name: 'Ica pan flute with shells (collector''s piece)', description: 'Pan flute from the Ica valley in Peru: reed pipes wrapped in thread and decorated with small shells. A fragile collector''s piece, stabilised for display.' }
+        nl: { name: 'Panfluit uit Ica met schelpjes (verzamelstuk)', description: 'Panfluit uit de vallei van Ica, in Peru: rieten pijpen omwikkeld met draad en versierd met kleine schelpjes. Kwetsbaar verzamelstuk, gestabiliseerd voor de vitrine.' }
+        ro: { name: 'Flaut de Pan din Ica, cu scoici (colecție)', description: 'Flaut de Pan din valea Ica, în Peru: tuburi din trestie înfășurate în fir și împodobite cu scoici mici. Piesă de colecție fragilă, stabilizată pentru vitrină.' }
+
+    # Accessoires et entretien
+    cire-d-accord-pour-nai-50-g:
+        en: { name: 'Nai tuning wax, 50 g', description: 'Pure beeswax for adjusting the pitch of each pipe.' }
+        nl: { name: 'Stemwas voor nai, 50 g', description: 'Zuivere bijenwas om de toonhoogte van elke pijp bij te stellen.' }
+        ro: { name: 'Ceară de acordaj pentru nai, 50 g', description: 'Ceară de albine pură pentru reglarea înălțimii sunetului fiecărui tub.' }
+    housse-de-transport-pour-bucium:
+        en: { name: 'Bucium carrying case', description: 'Lined case in heavy canvas, with handle and shoulder strap.' }
+        nl: { name: 'Draaghoes voor bucium', description: 'Gevoerde hoes van stevig canvas, met handgreep en schouderband.' }
+        ro: { name: 'Husă de transport pentru bucium', description: 'Husă din pânză groasă, căptușită, cu mâner și curea de umăr.' }
+    huile-de-lin-pour-bois-d-instrument-250-ml:
+        en: { name: 'Linseed oil for instrument wood, 250 ml', description: 'Nourishes wood and bark; apply twice a year.' }
+        nl: { name: 'Lijnolie voor instrumenthout, 250 ml', description: 'Voedt het hout en de schors; twee keer per jaar aanbrengen.' }
+        ro: { name: 'Ulei de in pentru lemnul instrumentelor, 250 ml', description: 'Hrănește lemnul și scoarța; se aplică de două ori pe an.' }
+
+    # Buciums
+    bucium-de-berger-2-4-m-en-epicea:
+        en: { name: 'Shepherd''s bucium in spruce, 2.4 m', description: 'A tube of split spruce, hollowed out and then hooped: a sound that carries for several kilometres.' }
+        nl: { name: 'Herdersbucium van sparrenhout, 2,4 m', description: 'Buis van gespleten sparrenhout, uitgehold en daarna met banden omwonden: een klank die kilometers ver draagt.' }
+        ro: { name: 'Bucium ciobănesc din molid, 2,4 m', description: 'Tub din lemn de molid despicat, scobit și apoi legat cu cercuri: un sunet care se aude la câțiva kilometri.' }
+    bucium-droit-en-erable-2-m:
+        en: { name: 'Straight maple bucium, 2 m', description: 'A bright, light bucium, easy to carry.' }
+        nl: { name: 'Rechte bucium van esdoorn, 2 m', description: 'Heldere, lichte bucium, gemakkelijk mee te nemen.' }
+        ro: { name: 'Bucium drept din paltin, 2 m', description: 'Bucium luminos și ușor, simplu de transportat.' }
+    bucium-de-ceremonie-3-m:
+        en: { name: 'Ceremonial bucium, 3 m', description: 'A large model for village festivities, deep and powerful.' }
+        nl: { name: 'Ceremoniële bucium, 3 m', description: 'Groot model voor dorpsfeesten, diep en krachtig van klank.' }
+        ro: { name: 'Bucium de ceremonie, 3 m', description: 'Model mare, pentru sărbătorile satului, cu sunet grav și puternic.' }
+    bucium-ancien-de-bucovine-en-ecorce:
+        en: { name: 'Antique Bukovina bucium in bark', description: 'A museum piece sheathed in bark, with stabilised cracks.' }
+        nl: { name: 'Antieke bucium uit Boekovina, met schors', description: 'Museumstuk omhuld met schors, scheuren gestabiliseerd.' }
+        ro: { name: 'Bucium vechi din Bucovina, îmbrăcat în scoarță', description: 'Piesă de muzeu îmbrăcată în scoarță, cu fisuri stabilizate.' }
+    bucium-courbe-decore-au-fer:
+        en: { name: 'Curved bucium with hot-iron decoration', description: 'Curved wooden horn bound with ties, decorated with rosettes engraved with a hot iron. A shape related to the Polish ligawka; patina from use.' }
+        nl: { name: 'Gebogen bucium met ingebrande versiering', description: 'Gebogen houten hoorn, met banden omwonden en versierd met rozetten die met een heet ijzer zijn ingebrand. Vorm verwant aan de Poolse ligawka; gebruikspatina.' }
+        ro: { name: 'Bucium curbat, decorat cu fierul înroșit', description: 'Corn curbat din lemn, strâns cu legături, împodobit cu rozete gravate cu fierul înroșit. Formă înrudită cu ligawka din Polonia; patină de utilizare.' }
+
+    # Tulnics et trâmbițe
+    tulnic-des-monts-apuseni-1-5-m:
+        en: { name: 'Tulnic from the Apuseni Mountains, 1.5 m', description: 'Straight horn of the Moți people, traditionally played by women.' }
+        nl: { name: 'Tulnic uit het Apusenigebergte, 1,5 m', description: 'Rechte hoorn van de Moți, van oudsher bespeeld door vrouwen.' }
+        ro: { name: 'Tulnic din Munții Apuseni, 1,5 m', description: 'Corn drept al moților, la care cântă, prin tradiție, femeile.' }
+    trambita-des-carpates-2-8-m:
+        en: { name: 'Carpathian trâmbiță, 2.8 m', description: 'Wood bound with brass hoops; a deep, powerful sound.' }
+        nl: { name: 'Trâmbiță uit de Karpaten, 2,8 m', description: 'Hout met messing banden omwonden, diepe en krachtige klank.' }
+        ro: { name: 'Trâmbiță din Carpați, 2,8 m', description: 'Lemn legat cu cercuri de alamă, sunet grav și puternic.' }
+    trambita-coudee-de-bucovine:
+        en: { name: 'Bent trâmbiță from Bukovina', description: 'A model with its tube folded into a U, original patina, rare in collections.' }
+        nl: { name: 'Geknikte trâmbiță uit Boekovina', description: 'Model met een in U-vorm gevouwen buis, oorspronkelijk patina, zeldzaam in verzamelingen.' }
+        ro: { name: 'Trâmbiță cotită din Bucovina', description: 'Model cu tubul îndoit în formă de U, patină originală, rar în colecții.' }

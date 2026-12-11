@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Entity\Product;
+use App\Enum\AppLocale;
 use App\Repository\ProductRepository;
 use App\Service\Cart\CartLine;
 use App\Service\Cart\CartView;
@@ -130,6 +131,9 @@ class CartService
             return new CartView([], 0, 0);
         }
 
+        // Noms dans la langue de la requête (sous /{_locale}/_components pour les Live Components), « fr » hors requête (ADR 0013 § 5).
+        $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? AppLocale::Fr->value;
+
         $products = [];
         foreach ($this->productRepository->findByUuids(array_map(Uuid::fromString(...), array_keys($quantities))) as $product) {
             $products[$product->getId()->toRfc4122()] = $product;
@@ -147,16 +151,16 @@ class CartService
             if (null === $product || !$product->isActive() || $product->getStock() <= 0) {
                 $messages[] = null === $product
                     ? new TranslatableMessage('cart.adjust.removed')
-                    : new TranslatableMessage('cart.adjust.removed_named', ['name' => $product->getName()]);
+                    : new TranslatableMessage('cart.adjust.removed_named', ['name' => $product->getNameIn($locale)]);
                 continue;
             }
 
             if ($quantity > self::MAX_QUANTITY_PER_LINE && $product->getStock() > self::MAX_QUANTITY_PER_LINE) {
                 $quantity = self::MAX_QUANTITY_PER_LINE;
-                $messages[] = new TranslatableMessage('cart.adjust.capped_max', ['name' => $product->getName(), 'count' => $quantity]);
+                $messages[] = new TranslatableMessage('cart.adjust.capped_max', ['name' => $product->getNameIn($locale), 'count' => $quantity]);
             } elseif ($quantity > $product->getStock()) {
                 $quantity = $product->getStock();
-                $messages[] = new TranslatableMessage('cart.adjust.capped_stock', ['name' => $product->getName(), 'count' => $quantity]);
+                $messages[] = new TranslatableMessage('cart.adjust.capped_stock', ['name' => $product->getNameIn($locale), 'count' => $quantity]);
             }
 
             $lineTotal = $product->getPriceInCents() * $quantity;

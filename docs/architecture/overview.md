@@ -24,6 +24,7 @@ Les formulaires HTML utilisent `FormType` + DTO mutable (`src/Form/`, `src/Dto/`
 | Module | Composants principaux | Notes |
 |---|---|---|
 | Catalogue (public) | `CatalogController`, `CatalogService`, `ProductRepository`, `ProductSort` | Filtres, tri, pagination ; URL des fiches avec UUIDv7 ; miniatures LiipImagine (`product_thumb`, `product_detail`). |
+| Contenu traduit du catalogue | colonne JSON `translations` de `Product` et `Category`, `ContentTranslations`, `ContentTranslationsType` (back-office), `src/DataFixtures/catalogue_traductions.yaml` (démo) | Noms et descriptions des produits, noms des catégories en `en`, `nl`, `ro` (ADR 0013) ; le français reste dans `name` / `description` (référence, back-office, slug). Front : `product.nameIn(app.locale)`, `descriptionIn()`, `category.nameIn()`, avec repli silencieux champ par champ sur le français ; aucune requête de plus (colonne de la ligne). URL inchangées : `?categorie=` garde le slug français. Back-office : onglets « Français (référence) » et « Traductions », colonne « Traductions » (« Complètes » / « Manquantes : … »). |
 | Authentification | `SecurityController`, `RegistrationController`, `UserRegistration`, `RegistrationThrottle`, `LoginTimingEqualizerSubscriber`, `EmailVerificationController`, `EmailVerifier`, `EmailVerificationMailer`, `EmailVerificationThrottle` | Rôles `ROLE_USER` / `ROLE_ADMIN`. Limitation de débit à l'inscription et à la connexion. Vérification de l'adresse e-mail par lien signé (24 h, compte connecté), renvoi limité à 3 par heure et 10 par jour (ADR 0012). |
 | Panier | `CartService` (session, `RequestStack`), `CartController`, `CartLiveComponent`, `AddToCartButtonComponent`, `CartCounterComponent` | Session : paires `[productUuid => quantité]` uniquement. Symfony UX Live Components, sans `fetch()` manuel. Ligne plafonnée à 99. Aucun stock réservé. |
 | Compte client | `AccountController`, `AccountOrderController`, `OrderVoter` | Historique des commandes. Une commande d'un autre client répond en 404. |
@@ -42,7 +43,7 @@ Les formulaires HTML utilisent `FormType` + DTO mutable (`src/Form/`, `src/Dto/`
 - **Identifiants** : UUIDv7 (`Symfony\Component\Uid\UuidV7`) pour `User`, `Product`, `Order` (stockés en `BINARY(16)`) ; `int` auto-incrémenté pour `Category` et `OrderItem` (ADR 0001).
 - **Montants** : entiers en centimes (`int`), jamais de `float`. Prix TTC. Livraison offerte : le total est la somme des lignes.
 - **Images** : seul le nom de fichier est stocké (`imageFilename`, `VARCHAR(255)`). Les fichiers sont dans `public/uploads/products/`, servis par nginx.
-- **Snapshot de commande** : `OrderItem` copie `productName`, `productImage` et `unitPriceInCents` au moment de l'achat (ADR 0003).
+- **Snapshot de commande** : `OrderItem` copie `productName`, `productImage` et `unitPriceInCents` au moment de l'achat (ADR 0003) ; le nom est copié **dans la langue de la commande** (ADR 0013 § 6), ce que lisent l'historique client et les e-mails ; le back-office affiche la langue de chaque commande.
 - **Statut** : jamais de `setStatus()`. Le statut ne change que par les transitions de `order_process`. Les dates `paidAt` / `shippedAt` sont posées par le marking store (ADR 0004).
 - **Stock** (ADR 0006) : pas de réservation au panier. Contrôle sans verrou au checkout. Au paiement : verrouillage `SELECT … FOR UPDATE` des produits, triés par identifiant, puis garde `pay` ; rupture → transition `cancel`. Décrément conditionnel (`UPDATE … WHERE stock >= :quantité`) dans l'abonné. Pas de remise en stock au remboursement.
 - **Idempotence du paiement** : `OrderPaymentService::confirm()` ne fait rien si la commande n'est plus `pending_payment` sous verrou.
@@ -101,6 +102,7 @@ Rédigés par l'agent `architecte`. Dossier : `docs/architecture/decisions/`.
 | 0010 | [Langue roumaine (`ro`) et livraison en Roumanie](decisions/0010-langue-roumaine-et-livraison-en-roumanie.md) | Accepté (2026-12-09), amende 0008 |
 | 0011 | [E-mails de suivi de commande : expédiée, remboursée, annulée](decisions/0011-e-mails-de-suivi-de-commande.md) | Accepté (2026-12-09) |
 | 0012 | [Vérification de l'adresse e-mail à l'inscription](decisions/0012-verification-de-l-adresse-e-mail.md) | Accepté (2026-12-10) |
+| 0013 | [Traduction du contenu du catalogue (produits et catégories) en en, nl, ro](decisions/0013-traduction-du-contenu-du-catalogue.md) | Accepté (2026-12-10), mis en œuvre à l'étape 22 ; amende 0003, 0008 et 0010 |
 
 ## Points ouverts
 

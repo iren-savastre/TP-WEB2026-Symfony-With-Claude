@@ -87,11 +87,11 @@ class CheckoutService
             if (null === $product || !$product->isActive() || $product->getStock() <= 0) {
                 $problems[] = null === $product
                     ? ['key' => 'flash.checkout.problem.unavailable', 'parameters' => []]
-                    : ['key' => 'flash.checkout.problem.product_unavailable', 'parameters' => ['name' => $product->getName()]];
+                    : ['key' => 'flash.checkout.problem.product_unavailable', 'parameters' => ['name' => $product->getNameIn($locale)]];
             } elseif ($quantity > $product->getStock()) {
-                $problems[] = ['key' => 'flash.checkout.problem.limited_stock', 'parameters' => ['name' => $product->getName(), 'count' => $product->getStock()]];
+                $problems[] = ['key' => 'flash.checkout.problem.limited_stock', 'parameters' => ['name' => $product->getNameIn($locale), 'count' => $product->getStock()]];
             } elseif ($quantity > CartService::MAX_QUANTITY_PER_LINE) {
-                $problems[] = ['key' => 'flash.checkout.problem.max_quantity', 'parameters' => ['name' => $product->getName(), 'count' => CartService::MAX_QUANTITY_PER_LINE]];
+                $problems[] = ['key' => 'flash.checkout.problem.max_quantity', 'parameters' => ['name' => $product->getNameIn($locale), 'count' => CartService::MAX_QUANTITY_PER_LINE]];
             } else {
                 $order->addItem($product, $quantity);
             }

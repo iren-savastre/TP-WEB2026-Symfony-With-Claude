@@ -6,6 +6,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Order;
 use App\Entity\OrderItem;
+use App\Enum\AppLocale;
 use App\Enum\OrderStatus;
 use App\Enum\OrderTransition;
 use App\Service\Admin\AdminAuditLogger;
@@ -115,6 +116,13 @@ final class OrderCrudController extends AbstractCrudController
 
         yield EmailField::new('customerEmail', 'E-mail')
             ->hideOnIndex();
+
+        // Langue de la commande : les noms des lignes sont copiés dans cette langue (ADR 0013 § 6).
+        yield ChoiceField::new('locale', 'Langue')
+            ->setChoices(array_combine(
+                array_map(static fn (AppLocale $l): string => $l->nativeName().' ('.$l->value.')', AppLocale::cases()),
+                AppLocale::cases(),
+            ));
 
         yield MoneyField::new('totalInCents', 'Total TTC')
             ->setStoredAsCents(true)

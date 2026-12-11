@@ -97,3 +97,7 @@ Composants disponibles sans nouvelle dépendance : `symfony/translation`, `symfo
   - **`format_currency` / `format_datetime` (`twig/intl-extra`)** : nouvelle dépendance, `float` à l'appel, et sortie ICU variable selon la version (CI Ubuntu et image Docker), donc tests fragiles ;
   - **langue préférée sur `User`** à la place de `Order` : la langue d'achat doit rester figée avec la commande ; `User` sans usage actuel ;
   - **message Messenger propre portant la locale** : redondant avec `TemplatedEmail::locale()`, déjà sérialisé.
+
+## Amendement du 2026-12-10 (ADR 0013)
+
+La règle « seule l'interface est traduite » (§ Contexte, point 2) est levée pour le **contenu du catalogue** : noms et descriptions des produits, noms des catégories, traduits en en, nl, ro dans une colonne JSON `translations` (français dans les colonnes existantes, repli sur le français). Les chemins d'URL restent non traduits ; le filtre `?categorie=` garde le slug français. Les marques ne sont pas traduites. Voir l'ADR 0013.

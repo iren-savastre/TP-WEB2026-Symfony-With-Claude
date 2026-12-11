@@ -126,3 +126,7 @@ En outre, les traductions roumaines ont été **relues et validées telles quell
 - **Laisser ICU retomber sur `other`** : grammaticalement faux en roumain pour 2 à 19.
 - **Générer `checkout.address.info` à partir de `DELIVERY_COUNTRIES`** (boucle Twig + `country_label`) : ICU MessageFormat n'a pas de mise en liste (« A, B et C ») ; une phrase par langue, contrôlée par un test, est plus simple.
 - **Fichier de relecture versionné** (tableau fr → ro dans `docs/`) : se désynchroniserait des catalogues ; un tableau généré à la demande, non versionné, suffit.
+
+## Amendement du 2026-12-10 (ADR 0013)
+
+La règle « interface seule » maintenue ici à l'étape 16 est levée par l'ADR 0013 : le contenu du catalogue (produits et catégories) est aussi traduit en roumain, relu par l'utilisateur. Diacritiques à virgule obligatoires dans ces textes aussi (`TraductionsCatalogueDemoTest`).

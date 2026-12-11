@@ -33,3 +33,7 @@
 
 - Le snapshot est pris par `App\Service\Order\CheckoutService` au moment du passage de commande, à partir d'une lecture **rafraîchie** des produits (`Query::HINT_REFRESH`) : le prix copié est celui de la base à cet instant, pas celui d'une entité déjà chargée plus tôt dans la requête (affichage du panier).
 - Toutes les lignes sont ajoutées tant que la commande est dans la place `cart` (en mémoire, jamais persistée dans cet état par l'application), puis la transition `checkout` la fait passer en `pending_payment` : à partir de là, `addItem()` refuse toute nouvelle ligne. Voir ADR 0005.
+
+## Amendement du 2026-12-10 (ADR 0013)
+
+Le nom copié dans `OrderItem::productName` est désormais celui **de la langue de la commande** (`Product::getNameIn($order->getLocale())`, repli sur le français si la traduction manque), et non plus toujours le nom français. Le principe du snapshot (copie figée au passage de commande) est inchangé. Voir l'ADR 0013, § 6.

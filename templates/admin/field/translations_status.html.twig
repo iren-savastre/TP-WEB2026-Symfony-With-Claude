@@ -1,0 +1,7 @@
+{# État des traductions du contenu (ADR 0013 § 4) : field.value = getMissingTranslations() (list<AppLocale>). #}
+{% set missing = field.value %}
+{% if missing is empty %}
+    <span class="badge badge-success">Complètes</span>
+{% else %}
+    <span class="badge badge-warning">Manquantes : {{ missing|map(locale => locale.value)|join(', ') }}</span>
+{% endif %}

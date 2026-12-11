@@ -155,7 +155,10 @@ class ProductRepository extends ServiceEntityRepository
      */
     public function findLatestActive(int $limit): array
     {
+        // Catégorie jointe : affichée en repli de la marque sur la carte, sans requête par produit (ADR 0013 § 5).
         return $this->createQueryBuilder('p')
+            ->addSelect('c')
+            ->innerJoin('p.category', 'c')
             ->andWhere('p.active = true')
             ->andWhere('p.stock > 0')
             ->orderBy('p.createdAt', 'DESC')
@@ -163,5 +166,39 @@ class ProductRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Produits portant ces noms de fichier image, en une requête (page « Crédits photos », ADR 0013 § 5).
+     * Si plusieurs produits partagent un fichier, le premier trouvé l'emporte.
+     *
+     * @param list<string> $filenames
+     *
+     * @return array<string, Product> [nom de fichier => produit]
+     */
+    public function findByImageFilenames(array $filenames): array
+    {
+        if ([] === $filenames) {
+            return [];
+        }
+
+        /** @var list<Product> $products */
+        $products = $this->createQueryBuilder('p')
+            ->andWhere('p.imageFilename IN (:files)')
+            ->setParameter('files', $filenames, ArrayParameterType::STRING)
+            ->orderBy('p.createdAt', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $byFile = [];
+        foreach ($products as $product) {
+            $file = $product->getImageFilename();
+            if (null !== $file && !isset($byFile[$file])) {
+                $byFile[$file] = $product;
+            }
+        }
+
+        return $byFile;
     }
 }
