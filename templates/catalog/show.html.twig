@@ -1,28 +1,28 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ product.name }}{% endblock %}
+{% block title %}{{ product.nameIn(app.locale) }}{% endblock %}
 
 {% block body %}
     <nav class="breadcrumb" aria-label="{{ 'breadcrumb.label'|trans }}">
         <a href="{{ path('app_catalog') }}">{{ 'nav.catalog'|trans }}</a> ›
         <a href="{{ path('app_catalog', {famille: product.family.value}) }}">{{ product.family|trans }}</a> ›
-        <span aria-current="page">{{ product.name }}</span>
+        <span aria-current="page">{{ product.nameIn(app.locale) }}</span>
     </nav>
 
     <article class="detail">
         <div>
             {% if product.imageFilename %}
                 <img src="{{ product.imageFilename | imagine_filter('product_detail') }}"
-                     alt="{{ product.name }}" width="800" height="800">
+                     alt="{{ product.nameIn(app.locale) }}" width="800" height="800">
             {% else %}
-                <div class="no-image" role="img" aria-label="{{ 'product.no_photo_for'|trans({name: product.name}) }}">{{ 'product.no_photo'|trans }}</div>
+                <div class="no-image" role="img" aria-label="{{ 'product.no_photo_for'|trans({name: product.nameIn(app.locale)}) }}">{{ 'product.no_photo'|trans }}</div>
             {% endif %}
         </div>
         <div>
-            <h1>{{ product.name }}</h1>
+            <h1>{{ product.nameIn(app.locale) }}</h1>
             <dl class="specs">
                 <dt>{{ 'product.spec.family'|trans }}</dt><dd>{{ product.family|trans }}</dd>
-                <dt>{{ 'product.spec.category'|trans }}</dt><dd>{{ product.category.name }}</dd>
+                <dt>{{ 'product.spec.category'|trans }}</dt><dd>{{ product.category.nameIn(app.locale) }}</dd>
                 {% if product.brand %}<dt>{{ 'product.spec.brand'|trans }}</dt><dd>{{ product.brand }}</dd>{% endif %}
                 {% if product.yearOfManufacture %}<dt>{{ 'product.spec.year'|trans }}</dt><dd>{{ product.yearOfManufacture }}</dd>{% endif %}
                 <dt>{{ 'product.spec.condition'|trans }}</dt><dd>{{ product.condition|trans }}</dd>
@@ -38,7 +38,7 @@
             {% endif %}
 
             <h2>{{ 'product.description'|trans }}</h2>
-            <p>{{ product.description | nl2br }}</p>
+            <p>{{ product.descriptionIn(app.locale) | nl2br }}</p>
         </div>
     </article>
 {% endblock %}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Admin\Field\ContentTranslationsField;
 use App\Dto\Admin\StockAdjustmentData;
 use App\Entity\Product;
 use App\Enum\InstrumentFamily;
@@ -22,6 +23,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
@@ -134,6 +137,9 @@ final class ProductCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        // Onglets (ADR 0013 § 8) : le français reste la référence (nom et description obligatoires).
+        yield FormField::addTab('Français (référence)');
+
         yield IdField::new('id', 'Identifiant')
             ->hideOnForm();
 
@@ -206,5 +212,18 @@ final class ProductCrudController extends AbstractCrudController
         yield DateTimeField::new('updatedAt', 'Mis à jour le')
             ->hideOnForm()
             ->hideOnIndex();
+
+        yield Field::new('missingTranslations', 'Traductions')
+            ->onlyOnIndex()
+            ->setSortable(false)
+            ->setTemplatePath('admin/field/translations_status.html.twig');
+
+        yield FormField::addTab('Traductions');
+
+        yield ContentTranslationsField::new('translations', false, ['name', 'description'], 150)
+            ->onlyOnForms();
+
+        yield ContentTranslationsField::new('translations', 'Traductions', ['name', 'description'], 150)
+            ->onlyOnDetail();
     }
 }

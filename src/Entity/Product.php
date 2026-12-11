@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\AppLocale;
 use App\Enum\InstrumentFamily;
 use App\Enum\ProductCondition;
 use App\Repository\ProductRepository;
@@ -87,6 +88,22 @@ class Product
     #[Vich\UploadableField(mapping: 'products', fileNameProperty: 'imageFilename')]
     #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxWidth: 4000, maxHeight: 4000)]
     private ?File $imageFile = null;
+
+    /**
+     * Traductions du contenu (ADR 0013) : en, nl, ro. Le français reste dans « name » / « description ».
+     * Normalisées par setTranslations() : jamais de « fr », ni de champ vide, langues dans l'ordre d'AppLocale.
+     *
+     * @var array<string, array{name?: string, description?: string}>
+     */
+    #[ORM\Column(type: Types::JSON)]
+    #[Assert\All([new Assert\Collection(
+        fields: [
+            'name' => new Assert\Optional([new Assert\Length(min: 2, max: 150)]),
+            'description' => new Assert\Optional([new Assert\Length(max: 10000)]),
+        ],
+        allowExtraFields: false,
+    )])]
+    private array $translations = [];
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
@@ -179,6 +196,49 @@ class Product
         $this->description = $description;
 
         return $this;
+    }
+
+    /** Nom dans la langue demandée, sinon le français (repli champ par champ, ADR 0013 § 4). */
+    public function getNameIn(AppLocale|string $locale): string
+    {
+        return $this->translatedField($locale, 'name') ?? $this->name;
+    }
+
+    /** Description dans la langue demandée, sinon le français (repli champ par champ, ADR 0013 § 4). */
+    public function getDescriptionIn(AppLocale|string $locale): string
+    {
+        return $this->translatedField($locale, 'description') ?? $this->description;
+    }
+
+    /** @return array<string, array{name?: string, description?: string}> */
+    public function getTranslations(): array
+    {
+        return $this->translations;
+    }
+
+    /**
+     * Normalise : seules les langues d'AppLocale autres que « fr » et les champs « name » / « description »
+     * sont gardés, valeurs « trim() » ; champs vides puis langues vides retirés ; langues dans l'ordre d'AppLocale.
+     *
+     * @param array<mixed> $translations
+     */
+    public function setTranslations(array $translations): static
+    {
+        /** @var array<string, array{name?: string, description?: string}> $normalized */
+        $normalized = ContentTranslations::normalize($translations, ['name', 'description']);
+        $this->translations = $normalized;
+
+        return $this;
+    }
+
+    /**
+     * Langues (hors « fr ») dont le nom ou la description manque.
+     *
+     * @return list<AppLocale>
+     */
+    public function getMissingTranslations(): array
+    {
+        return ContentTranslations::missing($this->translations, ['name', 'description']);
     }
 
     public function getPriceInCents(): int
@@ -283,6 +343,16 @@ class Product
         }
 
         return $this;
+    }
+
+    private function translatedField(AppLocale|string $locale, string $field): ?string
+    {
+        $code = $locale instanceof AppLocale ? $locale->value : $locale;
+        $entry = $this->translations[$code] ?? null;
+        $value = \is_array($entry) ? ($entry[$field] ?? null) : null;
+
+        // Tolère une valeur non textuelle écrite en base hors de setTranslations() (audit étape 22, B1).
+        return \is_string($value) && '' !== $value ? $value : null;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

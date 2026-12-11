@@ -2,14 +2,14 @@
     <a class="card-link" href="{{ path('app_product_show', {id: product.id}) }}">
         {% if product.imageFilename %}
             <img src="{{ product.imageFilename | imagine_filter('product_thumb') }}"
-                 alt="{{ product.name }}" width="300" height="300" loading="lazy">
+                 alt="{{ product.nameIn(app.locale) }}" width="300" height="300" loading="lazy">
         {% else %}
-            <div class="no-image" role="img" aria-label="{{ 'product.no_photo_for'|trans({name: product.name}) }}">{{ 'product.no_photo'|trans }}</div>
+            <div class="no-image" role="img" aria-label="{{ 'product.no_photo_for'|trans({name: product.nameIn(app.locale)}) }}">{{ 'product.no_photo'|trans }}</div>
         {% endif %}
-        <h3>{{ product.name }}</h3>
+        <h3>{{ product.nameIn(app.locale) }}</h3>
     </a>
     <p class="muted">
-        {{ product.brand ?? product.category.name }}{% if product.yearOfManufacture %} · {{ product.yearOfManufacture }}{% endif %}
+        {{ product.brand ?? product.category.nameIn(app.locale) }}{% if product.yearOfManufacture %} · {{ product.yearOfManufacture }}{% endif %}
     </p>
     <p><span class="badge">{{ product.condition|trans }}</span></p>
     <p class="price">{{ product.priceInCents | price }}</p>

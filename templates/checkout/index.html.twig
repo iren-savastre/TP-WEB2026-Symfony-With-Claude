@@ -20,7 +20,7 @@
             <tbody>
                 {% for line in cart.lines %}
                     <tr>
-                        <td>{{ line.product.name }}</td>
+                        <td>{{ line.product.nameIn(app.locale) }}</td>
                         <td>{{ line.product.priceInCents | price }}</td>
                         <td>{{ line.quantity }}</td>
                         <td>{{ line.lineTotalInCents | price }}</td>

@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Entity;
 use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\Product;
+use App\Enum\AppLocale;
 use PHPUnit\Framework\TestCase;
 
 final class OrderItemTest extends TestCase
@@ -50,5 +51,33 @@ final class OrderItemTest extends TestCase
         self::assertTrue($propriete->isReadOnly());
         $this->expectException(\Error::class);
         $propriete->setValue($item, 1);
+    }
+
+    /** ADR 0013 § 6 : le nom est copié dans la langue de la commande. */
+    public function testSnapshotCopieLeNomDansLaLangueDeLaCommande(): void
+    {
+        $product = (new Product())->setName('Nai de concert')->setPriceInCents(1000)
+            ->setTranslations(['ro' => ['name' => 'Nai de concert (ro)'], 'en' => ['name' => 'Concert nai']]);
+
+        self::assertSame('Nai de concert (ro)', OrderItem::snapshot(new Order(AppLocale::Ro), $product, 1)->getProductName());
+        self::assertSame('Concert nai', OrderItem::snapshot(new Order(AppLocale::En), $product, 1)->getProductName());
+        self::assertSame('Nai de concert', OrderItem::snapshot(new Order(AppLocale::Fr), $product, 1)->getProductName(), 'Commande fr : nom français.');
+    }
+
+    public function testSnapshotRoSansTraductionCopieLeNomFrancais(): void
+    {
+        $product = (new Product())->setName('Nai de concert')->setPriceInCents(1000)->setTranslations(['en' => ['name' => 'Concert nai']]);
+
+        self::assertSame('Nai de concert', OrderItem::snapshot(new Order(AppLocale::Ro), $product, 1)->getProductName());
+    }
+
+    public function testSnapshotTraduitResteFigeApresModificationDeLaTraduction(): void
+    {
+        $product = (new Product())->setName('Nai')->setPriceInCents(1000)->setTranslations(['ro' => ['name' => 'Nai vechi']]);
+        $item = OrderItem::snapshot(new Order(AppLocale::Ro), $product, 1);
+
+        $product->setTranslations(['ro' => ['name' => 'Nai nou']]);
+
+        self::assertSame('Nai vechi', $item->getProductName());
     }
 }

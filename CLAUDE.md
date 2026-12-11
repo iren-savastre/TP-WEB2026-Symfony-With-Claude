@@ -13,7 +13,7 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Cahier des charges** (périmètre fonctionnel, modules attendus, critères) : `Cahier des charges — TP-WEB2026 Symfony With Claude.md`. **Feuille de route par étapes** (agent à utiliser pour chaque étape) : `PLAN.md`.
 
-**Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Le front est traduit en anglais, néerlandais (étape 14, ADR 0008) et roumain (étape 16, ADR 0010) ; le français reste la langue de référence et le back-office reste en français.
+**Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Le front est traduit en anglais, néerlandais (étape 14, ADR 0008) et roumain (étape 16, ADR 0010) ; le français reste la langue de référence et le back-office reste en français. Le contenu du catalogue (noms et descriptions des produits, noms des catégories) est traduit lui aussi depuis l'étape 22 (ADR 0013, colonne JSON `translations`, repli sur le français).
 
 **État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 

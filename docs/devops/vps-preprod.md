@@ -302,7 +302,9 @@ dc run --rm php php bin/console doctrine:migrations:migrate -n
 dc up -d --wait
 ```
 
-`dc up -d` recrée le `worker` dès que son image a changé : il repart avec le nouveau code. **`messenger:stop-workers` lancé dans le conteneur `php` est sans effet sur le worker** (le signal passe par le cache sur disque de chaque conteneur, non partagé) : pour forcer une relance, `dc restart worker`. Ne pas recharger les fixtures lors d'une mise à jour (elles vident la base). Si la configuration LiipImagine (filtres de miniatures) a changé : `dc exec php php bin/console liip:imagine:cache:remove`.
+`dc up -d` recrée le `worker` dès que son image a changé : il repart avec le nouveau code. **`messenger:stop-workers` lancé dans le conteneur `php` est sans effet sur le worker** (le signal passe par le cache sur disque de chaque conteneur, non partagé) : pour forcer une relance, `dc restart worker`. Ne pas recharger les fixtures lors d'une mise à jour (elles vident la base), **sauf exception ci-dessous**.
+
+**Exception : passage à l'étape 22 (ADR 0013, contenu du catalogue traduit).** La migration `Version20261210145732` ajoute la colonne `translations` (vide) à `product` et `category`, sans copier de données. Sur une préproduction de démonstration (données de démo seulement), **recharger ensuite les fixtures** avec la procédure du § 7 pour obtenir les noms et descriptions traduits en anglais, néerlandais et roumain (puis rechanger le mot de passe de l'administrateur, § 7). Sans rechargement, rien ne casse : tout le contenu du catalogue s'affiche en français dans toutes les langues. Sur une base qui contient des données à garder, ne pas recharger : saisir les traductions dans le back-office (onglet « Traductions » des produits et catégories). Si la configuration LiipImagine (filtres de miniatures) a changé : `dc exec php php bin/console liip:imagine:cache:remove`.
 
 **Retour arrière** :
 

@@ -31,24 +31,24 @@
                             {% else %}
                                 <div class="no-image cart-no-image" aria-hidden="true"></div>
                             {% endif %}
-                            <a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.name }}</a>
+                            <a href="{{ path('app_product_show', {id: product.id}) }}">{{ product.nameIn(app.locale) }}</a>
                         </td>
                         <td>{{ product.priceInCents | price }}</td>
                         <td>
                             <div class="qty-control">
-                                <button type="button" class="button button-secondary" aria-label="{{ 'cart.decrease_aria'|trans({name: product.name}) }}"
+                                <button type="button" class="button button-secondary" aria-label="{{ 'cart.decrease_aria'|trans({name: product.nameIn(app.locale)}) }}"
                                         data-action="live#action" data-live-action-param="decrement" data-live-id-param="{{ id }}">−</button>
                                 <input type="number" min="0" max="{{ product.stock }}" step="1" inputmode="numeric"
-                                       aria-label="{{ 'cart.quantity_aria'|trans({name: product.name}) }}"
+                                       aria-label="{{ 'cart.quantity_aria'|trans({name: product.nameIn(app.locale)}) }}"
                                        data-model="on(change)|quantities[{{ id }}]" value="{{ line.quantity }}">
-                                <button type="button" class="button button-secondary" aria-label="{{ 'cart.increase_aria'|trans({name: product.name}) }}"
+                                <button type="button" class="button button-secondary" aria-label="{{ 'cart.increase_aria'|trans({name: product.nameIn(app.locale)}) }}"
                                         data-action="live#action" data-live-action-param="increment" data-live-id-param="{{ id }}"
                                         {% if line.quantity >= product.stock %}disabled{% endif %}>+</button>
                             </div>
                         </td>
                         <td>{{ line.lineTotalInCents | price }}</td>
                         <td>
-                            <button type="button" class="link-button" aria-label="{{ 'cart.remove_aria'|trans({name: product.name}) }}"
+                            <button type="button" class="link-button" aria-label="{{ 'cart.remove_aria'|trans({name: product.nameIn(app.locale)}) }}"
                                     data-action="live#action" data-live-action-param="remove" data-live-id-param="{{ id }}">{{ 'cart.remove'|trans }}</button>
                         </td>
                     </tr>

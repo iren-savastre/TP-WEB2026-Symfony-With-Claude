@@ -20,7 +20,7 @@
             <select id="f-categorie" name="categorie">
                 <option value="">{{ 'catalog.filter.all'|trans }}</option>
                 {% for category in categories %}
-                    <option value="{{ category.slug }}"{% if query.categorie == category.slug %} selected{% endif %}>{{ category.name }}</option>
+                    <option value="{{ category.slug }}"{% if query.categorie == category.slug %} selected{% endif %}>{{ category.nameIn(app.locale) }}</option>
                 {% endfor %}
             </select>
         </div>

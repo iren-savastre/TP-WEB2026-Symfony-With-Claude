@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Factory;
 
+use App\Entity\ContentTranslations;
 use App\Entity\Product;
 use App\Enum\InstrumentFamily;
 use App\Enum\ProductCondition;
@@ -38,6 +39,8 @@ final class ProductFactory extends PersistentObjectFactory
             'yearOfManufacture' => null,
             'condition' => ProductCondition::New,
             'imageFilename' => null,
+            // Traductions du contenu (ADR 0013) : vides par défaut, le site affiche alors le français.
+            'translations' => [],
         ];
     }
 
@@ -55,7 +58,25 @@ final class ProductFactory extends PersistentObjectFactory
                 ->setBrand($a['brand'])
                 ->setYearOfManufacture($a['yearOfManufacture'])
                 ->setCondition($a['condition'])
-                ->setImageFilename($a['imageFilename']),
+                ->setImageFilename($a['imageFilename'])
+                ->setTranslations($a['translations']),
         );
+    }
+
+    /**
+     * Traductions complètes et reconnaissables (tests) : « <nom français> [en] », « <description> [nl] »…
+     */
+    public function translated(): static
+    {
+        return $this->afterInstantiate(static function (Product $product): void {
+            $translations = [];
+            foreach (ContentTranslations::locales() as $locale) {
+                $translations[$locale->value] = [
+                    'name' => $product->getName().' ['.$locale->value.']',
+                    'description' => $product->getDescription().' ['.$locale->value.']',
+                ];
+            }
+            $product->setTranslations($translations);
+        });
     }
 }

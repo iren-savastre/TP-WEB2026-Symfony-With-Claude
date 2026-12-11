@@ -1,0 +1,19 @@
+{#
+    Traductions du contenu sur la page détail (ADR 0013 § 8) : field.value = getTranslations().
+    Tout est échappé ; une langue absente est signalée (le site affiche alors le français).
+#}
+{% set translations = field.value %}
+<dl class="content-translations">
+    {% for locale in enum('App\\Enum\\AppLocale').cases()|filter(l => l.value != 'fr') %}
+        {% set entry = translations[locale.value] ?? {} %}
+        <dt>{{ locale.nativeName }} ({{ locale.value }})</dt>
+        <dd>
+            {% if entry is empty %}
+                <em>Non traduit : le site affiche le français.</em>
+            {% else %}
+                <strong>{{ entry.name ?? '—' }}</strong>
+                {% if entry.description is defined %}<p>{{ entry.description|nl2br }}</p>{% endif %}
+            {% endif %}
+        </dd>
+    {% endfor %}
+</dl>

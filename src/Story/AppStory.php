@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Story;
 
+use App\Entity\Category;
 use App\Entity\Product;
 use App\Entity\User;
 use App\Enum\AppLocale;
@@ -16,6 +17,7 @@ use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Yaml\Yaml;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 
@@ -31,10 +33,19 @@ use Zenstruck\Foundry\Story;
  * public/uploads/products/ (ce dossier reste ignoré par Git). Une photo par produit (Wikimedia Commons,
  * licences libres) : auteurs et licences dans config/photo_credits.yaml (source unique, page « Crédits photos »)
  * et src/DataFixtures/images/CREDITS.md ; un produit ajouté ou renommé avec photo doit y être reporté (CreditsPhotosTest).
+ *
+ * Contenu traduit (ADR 0013 § 9) : le français est ici ; en, nl, ro sont dans src/DataFixtures/catalogue_traductions.yaml
+ * (clés = slugs français), posés avant createOrders() pour que les commandes en, nl, ro copient les noms traduits.
+ * Un produit ou une catégorie ajouté ou renommé ici doit y être reporté (TraductionsCatalogueDemoTest).
  */
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
 {
+    public const string TRANSLATIONS_FILE = 'src/DataFixtures/catalogue_traductions.yaml';
+
+    /** Catégories de démo (noms français), dans l'ordre d'affichage. */
+    public const array CATEGORIES = ['Nais roumains', 'Flûtes de Pan du monde', 'Buciums', 'Tulnics et trâmbițe', 'Accessoires et entretien'];
+
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -90,29 +101,72 @@ final class AppStory extends Story
      */
     private function createCatalogue(): array
     {
+        $translations = $this->translations();
+
         $categories = [];
-        foreach (['Nais roumains', 'Flûtes de Pan du monde', 'Buciums', 'Tulnics et trâmbițe', 'Accessoires et entretien'] as $position => $name) {
-            $categories[$name] = CategoryFactory::createOne(['name' => $name, 'position' => $position]);
+        foreach (self::CATEGORIES as $position => $name) {
+            $categories[$name] = CategoryFactory::new()
+                ->afterInstantiate(static function (Category $category) use ($translations): void {
+                    $category->setTranslations($translations['categories'][$category->getSlug()] ?? []);
+                })
+                ->create(['name' => $name, 'position' => $position]);
         }
 
         $products = [];
         foreach ($this->catalogue() as [$catName, $family, $name, $brand, $year, $condition, $price, $stock, $image, $description]) {
-            $product = ProductFactory::createOne([
-                'category' => $categories[$catName],
-                'family' => $family,
-                'name' => $name,
-                'brand' => $brand,
-                'yearOfManufacture' => $year,
-                'condition' => $condition,
-                'priceInCents' => $price,
-                'stock' => $stock,
-                'imageFilename' => null !== $image ? $image.'.jpg' : null,
-                'description' => $description,
-            ]);
+            $product = ProductFactory::new()
+                ->afterInstantiate(static function (Product $product) use ($translations): void {
+                    $product->setTranslations($translations['products'][$product->getSlug()] ?? []);
+                })
+                ->create([
+                    'category' => $categories[$catName],
+                    'family' => $family,
+                    'name' => $name,
+                    'brand' => $brand,
+                    'yearOfManufacture' => $year,
+                    'condition' => $condition,
+                    'priceInCents' => $price,
+                    'stock' => $stock,
+                    'imageFilename' => null !== $image ? $image.'.jpg' : null,
+                    'description' => $description,
+                ]);
             $products[$product->getSlug()] = $product;
         }
 
         return $products;
+    }
+
+    /**
+     * Traductions du catalogue de démo, lues dans TRANSLATIONS_FILE ; une catégorie devient [langue => [name => …]].
+     *
+     * @return array{categories: array<string, array<string, array<string, string>>>, products: array<string, array<string, array<string, string>>>}
+     */
+    private function translations(): array
+    {
+        $data = Yaml::parseFile($this->projectDir.'/'.self::TRANSLATIONS_FILE);
+        if (!\is_array($data) || !\is_array($data['categories'] ?? null) || !\is_array($data['products'] ?? null)) {
+            throw new \UnexpectedValueException(self::TRANSLATIONS_FILE.' doit contenir les sections « categories » et « products ».');
+        }
+
+        $categories = [];
+        foreach ($data['categories'] as $slug => $names) {
+            if (!\is_array($names)) {
+                throw new \UnexpectedValueException(\sprintf('%s : la catégorie « %s » doit associer chaque langue à un nom.', self::TRANSLATIONS_FILE, $slug));
+            }
+            // Format compact « slug: { en: '…', nl: '…' } » ; setTranslations() écarte ce qui n'est pas une chaîne.
+            $categories[(string) $slug] = array_map(static fn (mixed $name): array => ['name' => \is_string($name) ? $name : ''], $names);
+        }
+
+        $products = [];
+        foreach ($data['products'] as $slug => $entry) {
+            if (!\is_array($entry)) {
+                throw new \UnexpectedValueException(\sprintf('%s : le produit « %s » doit associer chaque langue à un nom et une description.', self::TRANSLATIONS_FILE, $slug));
+            }
+            /** @var array<string, array<string, string>> $entry */
+            $products[(string) $slug] = $entry;
+        }
+
+        return ['categories' => $categories, 'products' => $products];
     }
 
     /**

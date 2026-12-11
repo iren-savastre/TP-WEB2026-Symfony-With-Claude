@@ -107,4 +107,44 @@ final class EmailConfirmationLangueTest extends KernelTestCase
 
         self::assertSame('fr', $traducteur->getLocale(), 'La locale du contexte appelant est restaurée après le rendu.');
     }
+
+    /** ADR 0013 § 6 : le nom copié dans la commande est celui de sa langue ; l'e-mail le lit sans changement. */
+    public function testLEmailRoumainAfficheLeNomRoumainDuProduit(): void
+    {
+        self::bootKernel();
+        $requete = Request::create('/fr/paiement');
+        $requete->setLocale('fr');
+        self::getContainer()->get(RequestStack::class)->push($requete);
+
+        $produit = $this->creerProduit([
+            'name' => 'Nai de concert 22 tubes',
+            'priceInCents' => 89000,
+            'stock' => 5,
+            'translations' => ['ro' => ['name' => 'Nai de concert cu 22 de tuburi'], 'en' => ['name' => 'Concert nai, 22 pipes']],
+        ]);
+        $commande = OrderFactory::createOne([
+            'user' => UserFactory::createOne(['email' => 'ioana@example.com']),
+            'status' => OrderStatus::PendingPayment,
+            'locale' => AppLocale::Ro,
+            'shippingAddress' => OrderFactory::address('Ioana Popescu', 'Strada Lipscani 10', '030031', 'București', null, 'RO'),
+            'lines' => [[$produit, 1]],
+        ]);
+        self::assertSame('Nai de concert cu 22 de tuburi', $commande->getItems()->first()->getProductName(), 'Snapshot dans la langue de la commande.');
+
+        self::getContainer()->get(OrderPaymentService::class)->confirm($commande);
+
+        $transport = self::getContainer()->get('messenger.transport.async');
+        \assert($transport instanceof InMemoryTransport);
+        $messages = array_values(array_filter($transport->getSent(), static fn ($e): bool => $e->getMessage() instanceof SendEmailMessage));
+        self::assertCount(1, $messages);
+        $courriel = $messages[0]->getMessage()->getMessage();
+        self::assertInstanceOf(TemplatedEmail::class, $courriel);
+        self::getContainer()->get(EventDispatcherInterface::class)
+            ->dispatch(new MessageEvent($courriel, Envelope::create($courriel), 'smtp'));
+
+        foreach (['HTML' => (string) $courriel->getHtmlBody(), 'texte' => (string) $courriel->getTextBody()] as $format => $corps) {
+            self::assertStringContainsString('Nai de concert cu 22 de tuburi', $corps, "Nom roumain dans l'e-mail ($format).");
+            self::assertStringNotContainsString('Nai de concert 22 tubes', $corps, "Pas de nom français dans l'e-mail roumain ($format).");
+        }
+    }
 }

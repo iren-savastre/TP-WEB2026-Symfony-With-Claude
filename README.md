@@ -41,6 +41,13 @@ Après une mise à jour depuis une version antérieure à l'étape 15 (ADR 0009)
 docker compose exec php php bin/console doctrine:fixtures:load -n
 ```
 
+Après une mise à jour depuis une version antérieure à l'étape 22 (ADR 0013, contenu du catalogue traduit), appliquez la migration puis **rechargez les fixtures** : sans rechargement rien ne casse, mais les produits et catégories restent affichés en français dans toutes les langues (les traductions de démo sont lues dans `src/DataFixtures/catalogue_traductions.yaml`).
+
+```bash
+docker compose exec php php bin/console doctrine:migrations:migrate -n
+docker compose exec php php bin/console doctrine:fixtures:load -n
+```
+
 > Comptes de démonstration : en préproduction, ils se chargent avec la procédure de [`vps-preprod.md`](docs/devops/vps-preprod.md) (§ 7), qui fait aussi changer le mot de passe de l'administrateur, car `password` est public. Ne jamais les charger en production.
 
 ### Commandes disponibles
@@ -67,6 +74,24 @@ Choix de la famille ou des sortes d'instruments (étape 15, [ADR 0009](docs/arch
 Photos de démonstration : photos libres de Wikimedia Commons, créditées sur la page publique **« Crédits photos »** (http://localhost:8000/fr/credits-photos, lien dans le pied de page, 4 langues). Source unique des crédits : `config/photo_credits.yaml` ; version lisible : [`src/DataFixtures/images/CREDITS.md`](src/DataFixtures/images/CREDITS.md).
 
 Historique : ~~Les Clarinette et Piano~~ (choix de l'étape 0, remplacé à l'étape 15).
+
+## Au-delà du cahier des charges
+
+Le cahier des charges demande les **étapes 0 à 13** (voir [PLAN.md](PLAN.md)) ; la traduction y est « hors périmètre de cette version ». Les **étapes 14 à 22** ont été faites en plus, chacune sur sa branche, avec sa PR, ses tests, son ADR si besoin et sa fiche dans `documentation-dev/` :
+
+| Étape | Ajout |
+| --- | --- |
+| 14 | Traduction de l'interface (fr, en, nl), langue dans l'URL ([ADR 0008](docs/architecture/decisions/0008-traduction-de-l-interface-et-langue-en-prefixe-d-url.md)) |
+| 15 | Nouveaux instruments : flûtes de Pan et buciums ([ADR 0009](docs/architecture/decisions/0009-familles-flute-de-pan-et-bucium.md)) |
+| 16 | Langue roumaine et livraison en Roumanie ([ADR 0010](docs/architecture/decisions/0010-langue-roumaine-et-livraison-en-roumanie.md)) |
+| 17 | E-mails au client : commande expédiée, remboursée, annulée |
+| 18 | Vérification de l'adresse e-mail à l'inscription |
+| 19 | Nom de la boutique traduit |
+| 20 | Sections « Découvrir » de l'accueil et 5 produits de plus |
+| 21 | Page « Crédits photos » et pages d'erreur personnalisées |
+| 22 | Contenu du catalogue (produits, catégories) traduit ([ADR 0013](docs/architecture/decisions/0013-traduction-du-contenu-du-catalogue.md)) |
+
+Le code est figé après l'étape 22 (2026-12-11).
 
 ## Documentation technique
 
