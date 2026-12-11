@@ -6,6 +6,10 @@
     --accent-fg: #ffffff;
     --border: #ddd4c8;
     --card: #ffffff;
+    /* En-tête et pied de page : bleu indigo des teintures et céramiques anciennes (Horezu), texte crème. */
+    --chrome: #2b3a55;
+    --chrome-fg: #f3e9d7;
+    --chrome-muted: #c9d2e3;
 }
 
 * { box-sizing: border-box; }
@@ -33,7 +37,7 @@ h1, h2, h3 { line-height: 1.2; }
 .skip-link { position: absolute; left: -999px; top: 0; background: #fff; padding: .5rem 1rem; z-index: 10; }
 .skip-link:focus { left: 0; }
 
-.site-header { background: var(--accent); color: var(--accent-fg); }
+.site-header { background: var(--chrome); color: var(--chrome-fg); }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding-block: .8rem; }
 .brand { color: var(--accent-fg); font-size: 1.3rem; font-weight: 700; text-decoration: none; }
 .nav { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; }
@@ -55,8 +59,8 @@ h1, h2, h3 { line-height: 1.2; }
 .lang-menu li a[aria-current="true"] { font-weight: 700; }
 .lang-menu li a[aria-current="true"]::before { content: "✓ "; }
 
-.site-footer { background: #2b2420; color: #efe8df; padding-block: 1.5rem; }
-.site-footer .muted { color: #cfc6bb; }
+.site-footer { background: var(--chrome); color: var(--chrome-fg); padding-block: 1.5rem; }
+.site-footer .muted { color: var(--chrome-muted); }
 
 .flash { padding: .75rem 1rem; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
 .flash-success { background: #e6f4ea; border-color: #1e7a3c; color: #0f4d24; }
@@ -141,7 +145,7 @@ form ul { color: #b00020; padding-left: 1rem; }
 }
 
 /* Pied de page : lien « Crédits photos » lisible sur fond sombre (étape 21) */
-.site-footer a { color: #efe8df; }
+.site-footer a { color: var(--chrome-fg); }
 .site-footer a:focus-visible { outline-color: #fff; }
 
 /* Page « Crédits photos » (étape 21) : miniature carrée puis détails du crédit */

@@ -240,6 +240,10 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Fin des fonctionnalités** : code figé après l'étape 22 (décision de l'utilisateur, 2026-12-11). Reste : parcours d'achat vérifié à la main, préparation de la soutenance.
 
+## Étape 23 — Couleur indigo de l'en-tête et du pied de page
+
+- [x] En-tête et pied de page en bleu indigo `#2b3a55`, texte crème (choix de l'utilisateur, 2026-12-11) ; contraste vérifié.
+
 ## Plus tard
 
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
