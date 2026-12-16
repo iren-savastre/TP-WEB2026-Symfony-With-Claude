@@ -3,6 +3,7 @@
 #   - cible `dev`        : CLI + FPM, code monté en volume (compose.yaml)
 #   - cible `prod`       : code et dépendances embarqués, sans Composer ni git (compose.prod.yaml)
 #   - cible `nginx-prod` : nginx qui embarque public/ (assets compilés) issu de l'étape `build`
+#   - cible `nginx-dokploy` : nginx-prod + plages privées de confiance (compose.dokploy.yaml)
 
 # ---------------------------------------------------------------------------
 # Base commune : PHP 8.5 FPM + extensions
@@ -61,7 +62,10 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 # 2. Code, puis autoloader optimisé (classmap-authoritative : aucun accès disque pour l'autoload)
 COPY . .
 RUN composer install --no-dev --optimize-autoloader --classmap-authoritative --no-scripts --prefer-dist \
-    && composer dump-env prod
+    && composer dump-env prod \
+    # .env et .env.local ne servent plus (.env.local.php les remplace) : ne pas laisser d'éventuels secrets
+    # dans l'image (Dokploy écrit ses variables dans un .env à la racine du contexte de build).
+    && rm -f .env .env.local
 
 # 3. Assets (AssetMapper, sans Node.js) puis cache de production.
 # Les variables passées en ligne ne servent qu'à ce que le noyau démarre pendant le chauffage du
@@ -119,6 +123,8 @@ RUN rm -rf /var/www/html/public/uploads/products/* /var/www/html/public/media/ca
 
 COPY docker/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY docker/nginx/prod/hsts.conf /etc/nginx/snippets/hsts.conf
+# Adresses des reverse proxies de confiance (set_real_ip_from) : passerelle du réseau fixe de compose.prod.yaml
+COPY docker/nginx/prod/real-ip.conf /etc/nginx/snippets/real-ip.conf
 # Gabarit : l'entrypoint officiel y substitue ${SERVER_NAME} (envsubst) et écrit conf.d/default.conf
 COPY docker/nginx/prod/default.conf.template /etc/nginx/templates/default.conf.template
 
@@ -126,3 +132,11 @@ ENV NGINX_ENVSUBST_FILTER=^SERVER_NAME$
 
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 \
     CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
+
+# ---------------------------------------------------------------------------
+# Nginx Dokploy : identique, mais le reverse proxy (Traefik) a une adresse inconnue d'avance sur un
+# réseau Docker partagé ; on accepte donc les plages privées (compose.dokploy.yaml)
+# ---------------------------------------------------------------------------
+FROM nginx-prod AS nginx-dokploy
+
+COPY docker/nginx/prod/real-ip-private.conf /etc/nginx/snippets/real-ip.conf

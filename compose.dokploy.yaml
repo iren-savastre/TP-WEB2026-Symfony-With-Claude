@@ -1,0 +1,203 @@
+# Stack de préproduction pour DOKPLOY (https://irina.cf2m.tech/) : fichier AUTONOME, distinct de
+# compose.yaml (dev) et de compose.prod.yaml (VPS « classique » avec reverse proxy sur l'hôte).
+# Procédure complète : docs/devops/dokploy-preprod.md.
+#
+# Particularités par rapport à compose.prod.yaml :
+#   - pas de container_name, pas de nom de projet, pas de sous-réseau fixe : Dokploy impose le nom du
+#     projet Compose (-p) et plusieurs applications partagent l'hôte ;
+#   - aucun port publié sur l'hôte pour le site : HTTPS est assuré par le Traefik de Dokploy, qui
+#     joint nginx par le réseau externe `dokploy-network` (domaine configuré dans l'interface) ;
+#   - migrations automatiques à chaque déploiement (service one-shot `migrate`) ;
+#   - Mailpit dans la stack : aucun e-mail réel ne part ; interface non publique (voir plus bas) ;
+#   - les variables viennent de l'onglet Environment de Dokploy (fichier .env à côté de ce fichier).
+# Aucune valeur par défaut pour les secrets : une variable absente fait échouer le déploiement.
+
+x-php-environment: &php-environment
+  APP_ENV: prod
+  APP_DEBUG: "0"
+  # Nom volontairement différent d'APP_SECRET : le .env écrit par Dokploy se retrouve dans le contexte
+  # de build, et `composer dump-env prod` copierait un APP_SECRET dans l'image. Le secret n'existe
+  # donc, côté application, que dans l'environnement d'exécution.
+  APP_SECRET: ${SF_APP_SECRET:?SF_APP_SECRET obligatoire}
+  APP_SHARE_DIR: var/share
+  DATABASE_URL: "mysql://${DB_USER:?DB_USER obligatoire}:${DB_PASSWORD:?DB_PASSWORD obligatoire}@database:3306/${DB_NAME:?DB_NAME obligatoire}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+  # Mailpit de la stack : capture tout, rien ne sort.
+  MAILER_DSN: "smtp://mailer:1025"
+  # Regex ancrée du nom d'hôte public : '^irina\.cf2m\.tech$' (entre quotes simples dans Dokploy)
+  TRUSTED_HOSTS: ${TRUSTED_HOSTS:?TRUSTED_HOSTS obligatoire}
+  # Traefik arrive depuis une adresse privée du réseau Docker, inconnue d'avance : on fait confiance
+  # aux plages privées (mot-clé Symfony). Le seul chemin vers nginx est Traefik (aucun port publié).
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-PRIVATE_SUBNETS}
+  DEFAULT_URI: https://${SERVER_NAME:?SERVER_NAME obligatoire}
+  SHOP_EMAIL: ${SHOP_EMAIL:?SHOP_EMAIL obligatoire}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: nginx-dokploy
+    image: souffle-dokploy-nginx
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?SERVER_NAME obligatoire}
+    # Pas de `ports:` : Traefik atteint le port 80 du conteneur par dokploy-network.
+    # Dans l'interface Dokploy : Domains > service `nginx`, port 80, HTTPS (Let's Encrypt).
+    networks:
+      - default
+      - dokploy-network
+    volumes:
+      - uploads_data:/var/www/html/public/uploads/products:ro
+      - media_cache_data:/var/www/html/public/media/cache:ro
+    depends_on:
+      php:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: prod
+    image: souffle-dokploy-php
+    environment: *php-environment
+    volumes:
+      - sessions_data:/var/www/html/var/share
+      - logs_data:/var/www/html/var/log
+      - uploads_data:/var/www/html/public/uploads/products
+      - media_cache_data:/var/www/html/public/media/cache
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Migrations Doctrine, exécutées à CHAQUE déploiement avec la nouvelle image, avant php, nginx et
+  # worker (qui attendent sa fin réussie : s'il échoue, le déploiement échoue et l'ancienne version
+  # continue de tourner). Idempotent : sans migration en attente, il ne fait rien.
+  migrate:
+    image: souffle-dokploy-php
+    command: ["php", "bin/console", "doctrine:migrations:migrate", "--no-interaction", "--allow-no-migration"]
+    environment: *php-environment
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Consommateur Messenger : même image que php, donc recréé à chaque déploiement (nouvelle image).
+  # Redémarré périodiquement (limites de temps, de mémoire et de messages).
+  worker:
+    image: souffle-dokploy-php
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "--memory-limit=128M", "--limit=500", "-v"]
+    environment: *php-environment
+    volumes:
+      - sessions_data:/var/www/html/var/share
+      - logs_data:/var/www/html/var/log
+    depends_on:
+      php:
+        condition: service_healthy
+      mailer:
+        condition: service_started
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?DB_NAME obligatoire}
+      MARIADB_USER: ${DB_USER:?DB_USER obligatoire}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD obligatoire}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD obligatoire}
+    volumes:
+      - database_data:/var/lib/mysql
+    # Aucun port publié : accès par `docker exec` sur le VPS.
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Mailpit : capture tous les e-mails (confirmation de commande, vérification de compte).
+  # Son interface web n'a AUCUNE authentification : elle n'est donc pas derrière Traefik. Elle n'est
+  # publiée que sur l'interface locale du VPS (127.0.0.1), donc inaccessible depuis Internet ; on la
+  # consulte par tunnel SSH : ssh -L 8025:127.0.0.1:8025 utilisateur@vps, puis http://localhost:8025.
+  mailer:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    volumes:
+      - mailpit_data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Chargement des données de démo : JAMAIS lancé par le déploiement (profil `demo`). À exécuter une
+  # fois à la main (docs/devops/dokploy-preprod.md, § 8). Les fixtures sont en dépendances de
+  # développement, absentes de l'image de production : on utilise la cible `dev`, avec une copie du
+  # dépôt (monté en lecture seule) travaillée dans le conteneur. Vide d'abord toutes les tables.
+  demo-fixtures:
+    profiles: ["demo"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    image: souffle-dokploy-outils
+    user: root
+    working_dir: /tmp
+    environment:
+      APP_ENV: dev
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      DATABASE_URL: "mysql://${DB_USER:?DB_USER obligatoire}:${DB_PASSWORD:?DB_PASSWORD obligatoire}@database:3306/${DB_NAME:?DB_NAME obligatoire}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+    volumes:
+      - .:/src:ro
+      - uploads_data:/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir /tmp/app
+        tar -C /src --exclude=./vendor --exclude=./var --exclude=./public/uploads/products -cf - . | tar -C /tmp/app -xf -
+        cd /tmp/app
+        rm -rf public/uploads/products && ln -s /uploads public/uploads/products
+        composer install --no-interaction --no-progress --no-scripts -q
+        php bin/console doctrine:fixtures:load -n
+        chown -R 33:33 /uploads
+
+networks:
+  # Réseau de Traefik, créé par Dokploy : externe, jamais créé ni supprimé par cette stack.
+  dokploy-network:
+    external: true
+
+volumes:
+  database_data:
+  sessions_data:
+  logs_data:
+  uploads_data:
+  media_cache_data:
+  mailpit_data:
