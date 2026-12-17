@@ -2,6 +2,8 @@
 
 **État : prêt à déployer, pas encore déployé.** Le déploiement est fait par le formateur sur son propre VPS, en suivant ce document de haut en bas, sans autre aide. L'état à déployer est la branche `main` (dernier état audité par `auditeur-securite` : étape 18). Les commandes de ce document ont été relues par rapport aux fichiers du dépôt ; la procédure de chargement des données de démo (§ 7) a été essayée sur une base jetable.
 
+Variante avec Dokploy (Traefik, Let's Encrypt, migrations automatiques) : voir [`dokploy-preprod.md`](dokploy-preprod.md).
+
 Fichiers concernés : `compose.prod.yaml` (stack autonome, projet Compose `ecommerce-preprod`), `docker/php/Dockerfile` (cibles `prod`, `nginx-prod` et `dev`), `docker/php/php.prod.ini`, `docker/nginx/prod/default.conf.template`, `docker/nginx/prod/hsts.conf`, `docker/nginx/security-headers.conf`, `.dockerignore`.
 
 ## 0. En bref
@@ -33,7 +35,7 @@ Pas de phpMyAdmin ni de Mailpit dans `compose.prod.yaml`. Réseau Docker `ecomme
 
 Volumes nommés persistants (préfixés `ecommerce-preprod_`) : `database_data`, `sessions_data` (**`var/share` entier** : les sessions sont dans `var/share/prod/sessions`), `logs_data` (`var/log`), `uploads_data` (`public/uploads/products`, monté `:ro` dans nginx), `media_cache_data` (`public/media/cache`, `:ro` dans nginx). Le conteneur `php` est le premier à monter ces volumes : ils sont créés avec les droits de `www-data`.
 
-nginx (`default.conf.template`) : `server_tokens off` ; serveur par défaut qui coupe sans réponse (`return 444`) toute requête dont le `Host` n'est pas `SERVER_NAME` ; `client_max_body_size 3M` ; HSTS `max-age=300` (sans `includeSubDomains` ni `preload`) émis seulement si `X-Forwarded-Proto: https` ; `set_real_ip_from 172.30.0.1` (journaux nginx avec la vraie IP client) ; `/healthz` répond 200 pour le healthcheck.
+nginx (`default.conf.template`) : `server_tokens off` ; serveur par défaut qui coupe sans réponse (`return 444`) toute requête dont le `Host` n'est pas `SERVER_NAME` ; `client_max_body_size 3M` ; HSTS `max-age=300` (sans `includeSubDomains` ni `preload`) émis seulement si `X-Forwarded-Proto: https` ; `set_real_ip_from 172.30.0.1` (fichier `docker/nginx/prod/real-ip.conf`, inclus par le gabarit ; journaux nginx avec la vraie IP client) ; `/healthz` répond 200 pour le healthcheck.
 
 ## 3. Variables d'environnement et secrets
 
@@ -135,7 +137,7 @@ server {
 }
 ```
 
-**Adresse source vue par la stack.** Un proxy de l'hôte qui se connecte à `127.0.0.1:8000` arrive dans le conteneur nginx par la passerelle du réseau Docker, `172.30.0.1` : c'est la valeur par défaut de `TRUSTED_PROXIES` et celle de `set_real_ip_from`. **Si le reverse proxy tourne lui-même dans un conteneur** (Traefik, Caddy en Docker…), il n'arrive pas par `172.30.0.1` : il faut alors adapter `TRUSTED_PROXIES` (fichier `.env.prod.local`) **et** `set_real_ip_from` (`docker/nginx/prod/default.conf.template`, puis `dc build nginx && dc up -d`). Contrôle au § 8.
+**Adresse source vue par la stack.** Un proxy de l'hôte qui se connecte à `127.0.0.1:8000` arrive dans le conteneur nginx par la passerelle du réseau Docker, `172.30.0.1` : c'est la valeur par défaut de `TRUSTED_PROXIES` et celle de `set_real_ip_from`. **Si le reverse proxy tourne lui-même dans un conteneur** (Traefik, Caddy en Docker…), il n'arrive pas par `172.30.0.1` : il faut alors adapter `TRUSTED_PROXIES` (fichier `.env.prod.local`) **et** `set_real_ip_from` (`docker/nginx/prod/real-ip.conf`, puis `dc build nginx && dc up -d`). Contrôle au § 8.
 
 Si le sous-réseau `172.30.0.0/24` entre en conflit avec un réseau existant du VPS : modifier ensemble `compose.prod.yaml` (`subnet`), `TRUSTED_PROXIES` et `set_real_ip_from`.
 

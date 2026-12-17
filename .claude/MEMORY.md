@@ -6,12 +6,14 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-11 10:10** — Sur `main` (`f757eba`), à jour. `/doctor` : installation saine ; 47 % de l'usage venait de sous-agents `general-purpose` sur Opus, faute de passer le `model` de la fiche de l'agent : à faire désormais (noté dans la mémoire locale de Claude). Conseillé : ouvrir Claude Code depuis le dossier du projet et faire `/clear` entre les tâches. **Prochaine session** : parcours d'achat vérifié à la main par l'utilisateur, puis fiche de révision pour la soutenance (sur demande).
 - **2026-12-11 10:22** — Branche `feature/23-couleur-indigo` (depuis `f757eba`) : en-tête et pied de page en bleu indigo (fiche `documentation-dev/2026-12-11_10-22_Etape-23-couleur-indigo-en-tete-et-pied-de-page.md`) ; commandes de commit / push / PR données. **Projet terminé côté code** ; reste le parcours d'achat vérifié à la main par l'utilisateur.
+- **2026-12-16 16:49** — Branche `preprod` (`401ec2d`) : préproduction Dokploy préparée pour https://irina.cf2m.tech/ (`compose.dokploy.yaml`, `docs/devops/dokploy-preprod.md`, fiche `documentation-dev/2026-12-16_16-49_Preproduction-Dokploy-irina-cf2m-tech.md`) ; vérificateur OK ; docs à commiter. Base `app` de dev réinstallée (volume `ecommerce-sandbox_database_data` partagé avec un autre projet du même nom Compose). **Prochaine session** : `auditeur-securite`, puis déploiement réel dans Dokploy et contrôles du § 11 de la doc.
 
 ## À faire
 
 Étapes terminées : cochées dans `PLAN.md`.
+
+- [ ] Préproduction Dokploy (irina.cf2m.tech) : passage d'`auditeur-securite`, déploiement réel, puis vérifier sur le serveur : certificat et redirection https, `dokploy-network` déclaré deux fois, IP de Traefik (resserrer `TRUSTED_PROXIES`), cookie `Secure`, noms des champs de l'UI Dokploy.
 
 
 
@@ -21,6 +23,8 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
 - [ ] Déploiement de préproduction : **fait par le formateur (Mikael) sur son VPS** (précisé par l'utilisateur le 2026-12-09) ; garder `docs/devops/vps-preprod.md` exact et complet pour lui (procédure) ; confirmer sur place l'IP source vue par nginx (`172.30.0.1`, `TRUSTED_PROXIES`) et le comportement derrière le vrai reverse proxy.
 
 ## Décisions
+
+- **2026-12-16 — Préproduction Dokploy** (choix de l'utilisateur) : service Docker Compose depuis Git avec un **fichier dédié `compose.dokploy.yaml`** (`compose.prod.yaml` gardé pour le VPS classique) ; **Mailpit dans la stack**, interface sur `127.0.0.1:8025` du VPS (tunnel SSH) ; **données de démo chargées une seule fois à la main** (profil `demo`), mot de passe admin changé ensuite.
 
 - **2026-12-11 — Couleur de l'en-tête et du pied de page** (choix de l'utilisateur parmi 4 couleurs traditionnelles) : **bleu indigo `#2b3a55`**, texte crème `#f3e9d7`, la même pour les deux ; boutons toujours rouge brique ; liseré brodé non retenu.
 
