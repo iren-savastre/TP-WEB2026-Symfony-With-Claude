@@ -131,6 +131,7 @@ Les e-mails sont envoyés par `MAILER_DSN=smtp://mailer:1025` et s'affichent sur
 | `dev` | `compose.yaml` (`php`, `worker`) | PHP 8.5 FPM + extensions, Composer, git, utilisateur aligné sur l'hôte. Le code est monté, pas copié : comportement inchangé. |
 | `build` | étape intermédiaire | `composer install --no-dev --optimize-autoloader --classmap-authoritative --no-scripts`, `composer dump-env prod`, `importmap:install`, `asset-map:compile`, `assets:install`, `cache:warmup`. |
 | `prod` | `compose.prod.yaml` (`php`, `worker`) | Code et cache embarqués, `docker/php/php.prod.ini`, ni Composer ni git, utilisateur `www-data`. |
+| `nginx-dokploy` | `compose.dokploy.yaml` (`nginx`) | `nginx-prod` avec les plages privées comme proxies de confiance (voir `dokploy-preprod.md`). |
 | `nginx-prod` | `compose.prod.yaml` (`nginx`) | nginx qui embarque `public/` (assets compilés) et `docker/nginx/prod/default.conf.template`. |
 
 Versions épinglées : `mlocati/php-extension-installer:2.13.4`, `axllent/mailpit:v1.34.1`, `nginx:1.27-alpine`, `mariadb:11.4`. Le nginx de dev porte aussi `server_tokens off`.

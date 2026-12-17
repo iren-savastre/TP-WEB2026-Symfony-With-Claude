@@ -99,6 +99,7 @@ Le code est figé après l'étape 22 (2026-12-11).
 - [Stack Docker de développement](docs/devops/docker-setup.md)
 - [Intégration continue (GitHub Actions)](docs/devops/github-actions.md)
 - [Déploiement de la préproduction sur un VPS](docs/devops/vps-preprod.md)
+- [Déploiement de la préproduction avec Dokploy](docs/devops/dokploy-preprod.md)
 
 ## Liste des commandes claudes
 
